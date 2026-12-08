@@ -1,0 +1,76 @@
+{
+  "_readme": "工具唯一台账。每条八字段：name / source_url / version_or_commit / license / purpose / install_path / in_repo / verified_date，另可带 notes。分层规则见 docs/CONVENTIONS.md 第四节：L1 自研通用入库、L2 第三方宽松许可的工具本体入库并保留原 LICENSE、L3 第三方 GPL 或大体积不入库仅登记、L4 只服务单个技能的脚本随技能入库、L5 一次性脚本不落仓库。",
+  "updated": "2026-12-09",
+  "layer_policy": {
+    "L1_self_written": "tools/<name>/ —— 本项目自写、跨组件复用，入库",
+    "L2_vendor_permissive": "tools/vendor/<name>/ —— 可执行【工具本体】（MIT/BSD/Apache），入库并保留原 LICENSE 与版权声明。口径：vendor 仅限我们只运行、不当自有知识资产分发的工具本体；【代码片段/文本/素材】即使宽松许可也一律只吸纳方法后自己重写、不入库",
+    "L3_external_gpl_or_bulk": "仓库外目录（如 <仓库外>\\tools\\<name>\\）—— GPL/AGPL 许可或体积过大的工具一律不入库，仅在此登记名称、上游地址与许可证；需要时按其官方仓库的钉死版本自行获取",
+    "L4_skill_private": "skills/<name>/scripts/ —— 只服务单个技能，随技能入库",
+    "L5_disposable": "仓库外工作目录 —— 一次性脚本，不落仓库、不登记"
+  },
+  "third_party": [
+    {
+      "name": "unrpyc",
+      "layer": "L2",
+      "source_url": "https://github.com/CensoredUsername/unrpyc",
+      "version_or_commit": "git tag v2.0.4 / 源码与运行时自报 v2.0.3 / commit 3ae8334ed71a05535927dcc559663d3aca51215b",
+      "license": "MIT (Copyright 2012-2024 Yuri K. Schlesner, CensoredUsername, Jackmcbarn)",
+      "purpose": "把 Ren'Py 编译产物 .rpyc / .rpymc 反编译回可读 .rpy / .rpym，用于自有工程的调试与学习",
+      "install_path": "tools/vendor/unrpyc/",
+      "in_repo": true,
+      "verified_date": "2026-09-09",
+      "notes": "许可证已读 LICENSE 原文首行核实为 MIT，原文见仓库根 NOTICE 第三节。实测适配 Ren'Py 8.x。CLI 无 -o 参数，输出落输入文件同目录；-c 是 --clobber 覆盖。vendor 的是子集：排除 .git/、.github/、__pycache__/、以及上游的回归夹具目录。上游自带 .gitignore 原样保留（忠实 vendoring）。版本口径：上游把 commit 3ae8334 打上 v2.0.4 的 tag 但未同步 bump 源码 __version__（仍为 v2.0.3），两个口径同时为真；引用时写「tag v2.0.4 / 自报 v2.0.3」。教训：判版本不能只看一个信号源。"
+    },
+    {
+      "name": "fontTools",
+      "layer": "L3",
+      "source_url": "https://github.com/fonttools/fonttools",
+      "version_or_commit": "未钉版本",
+      "license": "MIT",
+      "purpose": "skills/vn-localization-audit/tests/make_fixtures.py 用它合成测试字体",
+      "install_path": "pip 环境（未 vendor）",
+      "in_repo": false,
+      "verified_date": "2026-09-09",
+      "notes": "测试用的小体积 .ttf 是 fontTools 合成的夹具，不含任何真实字体设计、不依赖任何项目的真实字体。按「生成物不入库」原则被 .gitignore 的 *.ttf 规则排除；克隆仓库后要跑该技能的回归测试，先执行 make_fixtures.py 再生。"
+    }
+  ],
+  "self_written": [
+    {
+      "name": "dialogue_tab_tool.py",
+      "layer": "L1",
+      "source_url": "本项目自写",
+      "license": "MIT",
+      "purpose": "dialogue.tab 解析体检（表结构 / 健康度 / 重复 identifier 检测）+ 对白回填对账（默认 dry-run，--apply 才写且写前做 SHA256 备份校验）",
+      "install_path": "tools/dialogue-tab/dialogue_tab_tool.py",
+      "in_repo": true,
+      "verified_date": "2026-09-11",
+      "notes": "输出契约合规（JSON 走 stdout、日志走 stderr、参数错误也输出 ok:false 退 1、防假绿灯：tab 路径不存在报错退出）。夹具全部为自拟样本，不模拟任何真实作品译文。"
+    },
+    {
+      "name": "reachability_graph.py",
+      "layer": "L1",
+      "source_url": "本项目自写",
+      "license": "MIT",
+      "purpose": "Ren'Py 静态调用图 / label 可达性分析：补官方 lint 不查 label 可达性的盲区，报不可达与孤儿 label、死分支、入口清单、动态跳转警告；只读不跑引擎",
+      "install_path": "tools/reachability/reachability_graph.py",
+      "in_repo": true,
+      "verified_date": "2026-09-11",
+      "notes": "Python 3 单文件，仅标准库。退出码 0 干净 / 2 有发现 / 1 工具错误。"
+    },
+    {
+      "name": "check_fabricated_names.py",
+      "layer": "L1",
+      "source_url": "本项目自写",
+      "license": "MIT",
+      "purpose": "臆造 API 名黑名单：写 config.* / renpy.* / gui.* 之前先在名单里比对，避免用不存在的 API 生成代码",
+      "install_path": "tools/fabricated-names/check_fabricated_names.py",
+      "in_repo": true,
+      "verified_date": "2026-09-11",
+      "notes": "名单由官方文档与引擎源码逐条核出，只收「确实不存在」的名字；存疑项单列，不混进黑名单。"
+    }
+  ],
+  "pending_promotion": {
+    "_readme": "已经被用过、但还没决定提升到哪一层的工具。提升判据见 docs/CONVENTIONS.md 第四节。",
+    "items": []
+  }
+}

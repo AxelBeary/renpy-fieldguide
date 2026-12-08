@@ -1,0 +1,10 @@
+{
+ "es_ES": {
+  "ellipsis": "…",
+  "dash": "—",
+  "quotes_outer": "«»"
+ },
+ "vi_VN": {
+  "quotes_outer": "“”"
+ }
+}

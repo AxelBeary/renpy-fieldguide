@@ -1,0 +1,175 @@
+Dialogue History &mdash; Ren'Py Documentation
+Ren'Py Visual Novel Engine
+8.5.3 Documentation
+Getting Started
+Quickstart
+GUI Customization Guide
+The Ren'Py Language
+Language Basics
+Labels & Control Flow
+Dialogue and Narration
+Displaying Images
+In-Game Menus
+Python Statements
+Conditional Statements
+Audio
+Audio Filters
+Movie
+Voice
+Text, Displayables, Transforms, and Transitions
+Text
+Translation
+Displayables
+Transforms
+Transform Properties
+Transitions
+Matrixcolor
+Layered Images
+3D Stage
+Live2D Cubism
+Customizing Ren'Py
+Styles
+Style Properties
+Screens and Screen Language
+Screen Actions, Values, and Functions
+Special Screen Names
+Screen Language Optimization
+Configuration Variables
+Preference Variables
+Store Variables
+Custom Mouse Cursors
+Text Shaders
+Tools
+Launcher
+Developer Tools
+Interactive Director
+Automated Testing
+Other Functionality
+NVL-Mode Tutorial
+Speech Bubbles
+Text Input
+Side Images
+Image Gallery, Music Room, and Replay Actions
+Drag and Drop
+Sprites
+Customizing the Keymap
+Achievements
+Dialogue History
+HistoryEntry
+HistoryEntry.kind
+HistoryEntry.who
+HistoryEntry.what
+HistoryEntry.who_args
+HistoryEntry.what_args
+HistoryEntry.window_args
+HistoryEntry.show_args
+HistoryEntry.image_tag
+HistoryEntry.voice
+HistoryEntry.rollback_identifier
+Multiple Character Dialogue
+Splashscreen and Presplash
+Lifecycle of a Running Ren'Py Game
+Python and Ren'Py
+Statement Equivalents
+Saving, Loading, and Rollback
+Persistent Data
+Advanced GUI
+Screens and Python
+Creator-Defined Displayables
+Creator-Defined Statements
+Custom Text Tags
+Character Callbacks
+File Access
+Color Class
+Matrix
+Model-Based Rendering
+Other Functions and Variables
+_ren.py Files - Ren'Py in Python
+HTTPS/HTTP Fetch
+Screenshots
+Building, Updating, and Other Platforms
+Building Distributions
+Android
+iOS
+Web / HTML5
+Chrome OS/Chromebook
+Raspberry Pi
+In-App Purchasing
+HTTPS/HTTP Updater
+Downloader for Large Games on Mobile
+Gestures
+End-User Documentation
+Security
+Dealing with Problems
+Environment Variables
+Self-Voicing
+Library and Tool Developer Documentation
+Template Projects
+Command Line Interface
+Engine Developer Documentation
+Text Editor Integration
+Skins
+Translating Ren'Py
+Changes, License, and Credits
+Changelog (Ren'Py 7.x-)
+Changelog (Ren'Py 6.11 - 6.99)
+Incompatible Changes
+License
+Credits
+Ren'Py Development Sponsors
+Ren'Py Visual Novel Engine
+Dialogue History
+Edit on GitHub
+Dialogue History 
+Ren'Py includes a dialogue history system that stores each line of dialogue
+after it has been shown to the player. This stored dialogue can then be
+retrieved and re-shown to the player.
+The dialogue history system is controlled by two variables.
+The    config.history_length    variable controls the maximum number
+of history entries that are stored, and must be set to enable history
+at all. The    _history    variable can be used to disable and re-enable
+history storage.
+Finally, the    _history_list    variable stores the actual history, as
+a list of HistoryEntry objects. HistoryEntry objects contain data in
+their fields, as defined below.
+class        HistoryEntry   
+kind   
+The kind of character that created this history. Ren'Py sets this
+to "current" while a line of dialogue is displaying, and then
+to either "adv" or "nvl".
+who   
+A string giving the name of the character that is speaking, or None
+if no such string exists.
+what   
+A string giving the dialogue text.
+who_args   
+A dictionary giving the properties that were supplied to the who
+text widget when the dialogue was originally shown.
+what_args   
+A dictionary giving the properties that were supplied to the what
+text widget when the dialogue was originally shown.
+window_args   
+A dictionary giving the properties that were supplied to the
+dialogue window when the dialogue was originally shown.
+show_args   
+A dictionary giving the properties that were supplied to the say
+screen when the dialogue was originally shown.
+image_tag   
+The image tag given to the    Character()   , or None if no such
+tag was given.
+voice   
+This is the object returned from    _get_voice_info()   , storing
+information about the voice that is being played.
+rollback_identifier   
+This is an identifier that can be passed to the    RollbackToIdentifier()
+action, to cause a rollback to the line of script that generated
+this history entry. The rollback only occurs if the location is still in
+the script log, otherwise the action is insensitive.
+Once a HistoryEntry has been created, it is passed to each of the
+callbacks in    config.history_callbacks   , which allows creator-written
+code to add new fields.
+Previous
+Next
+Built with  Sphinx  using a
+theme
+provided by  Read the Docs .

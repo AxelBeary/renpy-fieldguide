@@ -1,0 +1,63 @@
+# =====================================================================
+# .gitattributes —— 行尾与文本属性统一
+#
+# 为什么需要：本机 git 的 core.autocrlf 是 true，直接提交会产生几百条
+#   "LF will be replaced by CRLF the next time Git touches it" 警告，
+#   把真正要紧的输出淹掉（建仓批首次 git add -A 实测刷了 300+ 行）。
+#   仓库级用 eol=lf 钉死即可消除，且不需要改任何人的 git config。
+#
+# 一律用 LF 存储的理由：本仓是纯文本知识库（文档 / 脚本 / 技能 / 子代理配置），
+#   会被 AI 代理逐字节读取与哈希校验。行尾若随平台漂移，跨机器的 SHA256
+#   比对会无意义地失败。
+# =====================================================================
+
+# 默认：自动识别文本，仓库内一律存 LF，检出也是 LF
+* text=auto eol=lf
+
+# PowerShell 脚本例外：Windows 上 CRLF 更稳（老版 PowerShell 对 LF-only 的
+# here-string 与续行处理有过问题），且这些脚本只在 Windows 跑
+*.ps1 text eol=crlf
+*.psm1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# 明确声明为文本的类型（防止 git 因内容含高位字节而误判为 binary）
+*.md    text eol=lf
+*.txt   text eol=lf
+*.json  text eol=lf
+*.yaml  text eol=lf
+*.yml   text eol=lf
+*.py    text eol=lf
+*.rpy   text eol=lf
+*.rpym  text eol=lf
+*.csv   text eol=lf
+*.tsv   text eol=lf
+
+# 二进制：绝不做行尾转换，也不参与文本 diff
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.webp  binary
+*.gif   binary
+*.ttf   binary
+*.otf   binary
+*.woff  binary
+*.woff2 binary
+*.ogg   binary
+*.mp3   binary
+*.wav   binary
+*.flac  binary
+*.opus  binary
+*.mp4   binary
+*.webm  binary
+*.rpa   binary
+*.rpyc  binary
+*.rpymc binary
+*.7z    binary
+*.zip   binary
+*.exe   binary
+*.dll   binary
+
+# 注：不写 `*.rpy diff=rpy` 这类自定义 diff 驱动——它需要在 git config 里定义
+# 驱动才生效，而本仓约定不修改任何人的 git config。写了就是悬空引用。
+# `.rpy` 已在上文声明为 text，默认文本 diff 对审阅演出改动已足够。

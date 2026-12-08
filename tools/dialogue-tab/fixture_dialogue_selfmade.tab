@@ -1,0 +1,9 @@
+Identifier	Character	Dialogue	Filename	Line Number	Ren'Py Script
+demo_1a2b3c4d	guide	自拟样例台词一号	game/tl/zh_hans/demo_script.rpy	12	guide "demo line one"
+demo_5e6f7a8b	guide	自拟样例台词二号(修订版)	game/tl/zh_hans/demo_script.rpy	20	guide "demo line two"
+demo_9c0d1e2f	guide		game/tl/zh_hans/demo_script.rpy	28	guide "demo line three"
+demo_dup0001	guide	自拟样例台词三号	game/tl/zh_hans/demo_script.rpy	36	guide "demo line three"
+demo_dup0001	guide	自拟样例台词三号第二次	game/tl/zh_hans/demo_script.rpy	37	guide "demo line three"
+demo_multi0001	guide	自拟菜单选项甲	game/tl/zh_hans/demo_script.rpy	44	menu:
+demo_absent9999	guide	自拟样例台词本条不在tl	game/tl/zh_hans/demo_script.rpy	52	guide "demo absent"
+demo_badcols	guide	此行列数不足	只有四列

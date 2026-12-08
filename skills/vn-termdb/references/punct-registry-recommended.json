@@ -1,0 +1,310 @@
+{
+  "_comment": "标点推荐模板（punct-registry-recommended.json）——三条硬话，逐条为准：\n1）null＝未拍板≠禁用：某格为 null 只表示这项制式形在本模板里没有可采纳的推荐形（查不到权威、权威两可、或仅 FONT-CONDITIONAL 未实测），读取/生成侧一律按『未锁定』处理，绝不回退技能内置 PROFILES/CANONICAL 默认形（那是伪锁定源），也不得把 null 读成『这门语禁用这个形』。\n2）本文件是『推荐起点』不是『依据源』：它给新项目一个可带走的起手式，不替任何项目拍板。真正的依据源是 NORM-1-规范决策表.md（逐格 URL＋逐字引文在其 §4/§8）；项目采纳某格＝项目自己的拍板，采纳并经当前项目字体实测后，才由 punct_registry_init.py --recommended 把该格升为 status:decided 落进项目登记表。\n3）字体不支持的形不得采纳：本模板的每一格都要经目标项目字体 cmap 实测，凡当前渲染字体显示不出该形的格，生成器必须把它降为 null 并在 basis 附字体证据——『显示不出就维持未拍板』（用户 2026-10-06 拍板）。",
+  "_source": "NORM-1 标点规范决策表（决策表本体不入库；逐格 URL 与逐字引文见各格 basis）§2 一览 / §4 逐格依据 / §8 可直抄 JSON。本模板只收录 12 格 DECIDED；2 格 FONT-CONDITIONAL（fr_FR.spacing.*）与 70 格 AMBIGUOUS 一律留 null，绝不顺手填惯例形。",
+  "_shape": "每格要么是 null（未拍板/未收录），要么是 {form, status, basis}：\n  form：可采纳的形，形状照 punct-registry-schema.md——ellipsis 为形字符串；quotes.outer/inner 为 [开,闭] 两枚；dashes 为允许形数组。\n  status：模板里恒为 'recommended'（推荐起点，非已拍板）。\n  basis：{org, url, quote} 机构名＋URL＋逐字引文，是升 decided 时逐字带入项目登记表的依据。",
+  "_status_legend": "recommended＝推荐、可采纳，但没有项目拍过板；adopted 动作发生在 punct_registry_init.py --recommended，字体实测通过才把该格写进项目登记表并升 status:decided。recommended 本身不等于 decided。",
+  "_decided_keys": [
+    "de_DE.ellipsis",
+    "de_DE.quotes.outer",
+    "fr_FR.quotes.outer",
+    "fr_FR.quotes.inner",
+    "fr_FR.dashes",
+    "id_ID.ellipsis",
+    "id_ID.quotes.outer",
+    "id_ID.quotes.inner",
+    "id_ID.dashes",
+    "ru_RU.quotes.outer",
+    "ru_RU.quotes.inner",
+    "th_TH.ellipsis"
+  ],
+  "de_DE": {
+    "ellipsis": {
+      "form": "…",
+      "status": "recommended",
+      "basis": {
+        "org": "Duden《Richtiges und gutes Deutsch / Sprachratgeber》「Auslassungspunkte」",
+        "url": "https://www.duden.de/sprachwissen/sprachratgeber/Auslassungspunkte",
+        "quote": "Drei Auslassungspunkte werden gesetzt…；Hinter den Auslassungspunkten wird kein Schlusspunkt mehr gesetzt.；页内例句直接排作单字符：„Es war einmal …“（点数三由引文直证，单字符 … 由该页排印形推得；德语正字法官方《Amtliches Regelwerk》不规标点，此为可得最高级）"
+      }
+    },
+    "quotes": {
+      "outer": {
+        "form": [
+          "„",
+          "“"
+        ],
+        "status": "recommended",
+        "basis": {
+          "org": "Duden《Sprachratgeber》「Auslassungspunkte」例句排印",
+          "url": "https://www.duden.de/sprachwissen/sprachratgeber/Auslassungspunkte",
+          "quote": "例句逐字：„Es war einmal …“——开引号 U+201E（DOUBLE LOW-9 QUOTATION MARK）、闭引号 U+201C（LEFT DOUBLE QUOTATION MARK）"
+        }
+      },
+      "inner": null
+    },
+    "dashes": null,
+    "spacing": {
+      "before_high_punct": null,
+      "nbsp_policy": null
+    }
+  },
+  "en_US": {
+    "ellipsis": null,
+    "quotes": {
+      "outer": null,
+      "inner": null
+    },
+    "dashes": null,
+    "spacing": {
+      "before_high_punct": null,
+      "nbsp_policy": null
+    }
+  },
+  "es_ES": {
+    "ellipsis": null,
+    "quotes": {
+      "outer": null,
+      "inner": null
+    },
+    "dashes": null,
+    "spacing": {
+      "before_high_punct": null,
+      "nbsp_policy": null
+    }
+  },
+  "es_419": {
+    "ellipsis": null,
+    "quotes": {
+      "outer": null,
+      "inner": null
+    },
+    "dashes": null,
+    "spacing": {
+      "before_high_punct": null,
+      "nbsp_policy": null
+    }
+  },
+  "fr_FR": {
+    "ellipsis": null,
+    "quotes": {
+      "outer": {
+        "form": [
+          "«",
+          "»"
+        ],
+        "status": "recommended",
+        "basis": {
+          "org": "Prairial / PrairialDoc《Normes typographiques》（法国高校学术出版协作平台，CC BY-SA）",
+          "url": "https://publications-prairial.fr/prairialdoc/index.php?id=262",
+          "quote": "À l'intérieur des guillemets français (« »)；Une espace insécable doit succéder au guillemet ouvrant la citation et précéder le guillemet fermant la citation."
+        }
+      },
+      "inner": {
+        "form": [
+          "“",
+          "”"
+        ],
+        "status": "recommended",
+        "basis": {
+          "org": "Prairial / PrairialDoc《Normes typographiques》",
+          "url": "https://publications-prairial.fr/prairialdoc/index.php?id=262",
+          "quote": "On utilise les guillemets anglais (“ ”) pour une citation de second rang… anglais simples (‘ ’) pour une citation de troisième rang.（二层 “ ”；本工具只有 outer/inner 两槽，三层 ‘ ’ 仅登记叙述）"
+        }
+      }
+    },
+    "dashes": {
+      "form": [
+        "—",
+        "–"
+      ],
+      "status": "recommended",
+      "basis": {
+        "org": "Prairial / PrairialDoc《Normes typographiques》",
+        "url": "https://publications-prairial.fr/prairialdoc/index.php?id=262",
+        "quote": "Le tiret long (cadratin : —) est utilisé pour introduire les répliques successives dans les dialogues… Le tiret moyen (demi cadratin : –) est utilisé pour encadrer les propositions incises.（两形并列、分工不同）"
+      }
+    },
+    "spacing": {
+      "before_high_punct": null,
+      "nbsp_policy": null
+    }
+  },
+  "id_ID": {
+    "ellipsis": {
+      "form": "...",
+      "status": "recommended",
+      "basis": {
+        "org": "Badan Bahasa《EYD V》（SK Badan Bahasa №0424/I/BS.00.01/2022）「tanda elipsis」",
+        "url": "https://ejaan.kemendikdasmen.go.id/eyd/penggunaan-tanda-baca/tanda-elipsis/",
+        "quote": "Tanda elipsis digunakan untuk menunjukkan bahwa dalam suatu kalimat atau kutipan ada bagian yang dihilangkan… Misalnya: Penyebab kemerosotan ... akan diteliti lebih lanjut.；第 4 条句末再加终句点构成 ....（故形定三个 U+002E，不是单字符 …）"
+      }
+    },
+    "quotes": {
+      "outer": {
+        "form": [
+          "“",
+          "”"
+        ],
+        "status": "recommended",
+        "basis": {
+          "org": "Badan Bahasa《EYD V》「Tanda Petik」",
+          "url": "https://ejaan.kemendikdasmen.go.id/eyd/penggunaan-tanda-baca/tanda-petik/",
+          "quote": "目录页逐字：J. Tanda Petik (“…”)；正文页 Misalnya: “Merdeka atau mati!” seru Bung Tomo…（形取 U+201C/U+201D；诚实记录：依赖网页字符呈现层，未从 HTML 字节流复核）"
+        }
+      },
+      "inner": {
+        "form": [
+          "‘",
+          "’"
+        ],
+        "status": "recommended",
+        "basis": {
+          "org": "Badan Bahasa《EYD V》「Tanda Petik Tunggal」",
+          "url": "https://ejaan.kemendikdasmen.go.id/eyd/penggunaan-tanda-baca/tanda-petik/",
+          "quote": "目录页逐字：K. Tanda Petik Tunggal (‘…’)——与外层成对，单引号作内层"
+        }
+      }
+    },
+    "dashes": {
+      "form": [
+        "—"
+      ],
+      "status": "recommended",
+      "basis": {
+        "org": "Badan Bahasa《EYD V》「tanda pisah」",
+        "url": "https://ejaan.kemendikdasmen.go.id/eyd/penggunaan-tanda-baca/tanda-pisah/",
+        "quote": "Tanda pisah dapat digunakan untuk mengapit keterangan… Misalnya: Kemerdekaan bangsa itu—saya yakin akan tercapai—diperjuangkan…（例句直接展示 — 紧贴前后词、不留空格）"
+      }
+    },
+    "spacing": {
+      "before_high_punct": null,
+      "nbsp_policy": null
+    }
+  },
+  "it_IT": {
+    "ellipsis": null,
+    "quotes": {
+      "outer": null,
+      "inner": null
+    },
+    "dashes": null,
+    "spacing": {
+      "before_high_punct": null,
+      "nbsp_policy": null
+    }
+  },
+  "ja_JP": {
+    "ellipsis": null,
+    "quotes": {
+      "outer": null,
+      "inner": null
+    },
+    "dashes": null,
+    "spacing": {
+      "before_high_punct": null,
+      "nbsp_policy": null
+    }
+  },
+  "ko_KR": {
+    "ellipsis": null,
+    "quotes": {
+      "outer": null,
+      "inner": null
+    },
+    "dashes": null,
+    "spacing": {
+      "before_high_punct": null,
+      "nbsp_policy": null
+    }
+  },
+  "pt_BR": {
+    "ellipsis": null,
+    "quotes": {
+      "outer": null,
+      "inner": null
+    },
+    "dashes": null,
+    "spacing": {
+      "before_high_punct": null,
+      "nbsp_policy": null
+    }
+  },
+  "ru_RU": {
+    "ellipsis": null,
+    "quotes": {
+      "outer": {
+        "form": [
+          "«",
+          "»"
+        ],
+        "status": "recommended",
+        "basis": {
+          "org": "gramota.ru《Журнал Грамоты》（«елочки»）",
+          "url": "https://gramota.ru/journal/stati/pravila-i-normy/elochki-ili-lapki-kak-pravilno-ispolzovat-kavychki",
+          "quote": "В русской (и не только) пунктуации есть два основных типа кавычек… „Лапки“ используются обычно как внутренние кавычки, то есть для выделения текста, который уже заключен в «елочки».（外层 « »）"
+        }
+      },
+      "inner": {
+        "form": [
+          "„",
+          "“"
+        ],
+        "status": "recommended",
+        "basis": {
+          "org": "gramota.ru《Журнал Грамоты》（„лапки“）",
+          "url": "https://gramota.ru/journal/stati/pravila-i-normy/elochki-ili-lapki-kak-pravilno-ispolzovat-kavychki",
+          "quote": "同上一句同时定两格：内层 „ “（U+201E/U+201C）。内置无 inner 键，不得回退；照内置会把内层也当 « »"
+        }
+      }
+    },
+    "dashes": null,
+    "spacing": {
+      "before_high_punct": null,
+      "nbsp_policy": null
+    }
+  },
+  "th_TH": {
+    "ellipsis": {
+      "form": "...",
+      "status": "recommended",
+      "basis": {
+        "org": "ราชบัณฑิตยสถาน（Royal Institute）《หลักเกณฑ์การใช้เครื่องหมายวรรคตอนและเครื่องหมายอื่น ๆ ฯ》พิมพ์ครั้งที่ ๗ (แก้ไขเพิ่มเติม) หน้า ๒๘-๓๐",
+        "url": "https://www.orst.go.th/",
+        "quote": "จุดไข่ปลา (ellipsis, dotted line) ชื่อเครื่องหมายวรรคตอนรูปดังนี้ ...（官方页排印即三个 U+002E）。★DIVERGES-FROM-BUILTIN：内置 punct_guard.CANONICAL.ellipsis=“…” 与官方相反，禁止拿它当基准。⚠ NotoSansThai-Regular.ttf 实测连 U+002E 都缺，泰文省略号必须走含 ASCII 点字形的字体。"
+      }
+    },
+    "quotes": {
+      "outer": null,
+      "inner": null
+    },
+    "dashes": null,
+    "spacing": {
+      "before_high_punct": null,
+      "nbsp_policy": null
+    }
+  },
+  "vi_VN": {
+    "ellipsis": null,
+    "quotes": {
+      "outer": null,
+      "inner": null
+    },
+    "dashes": null,
+    "spacing": {
+      "before_high_punct": null,
+      "nbsp_policy": null
+    }
+  },
+  "zh_TW": {
+    "ellipsis": null,
+    "quotes": {
+      "outer": null,
+      "inner": null
+    },
+    "dashes": null,
+    "spacing": {
+      "before_high_punct": null,
+      "nbsp_policy": null
+    }
+  }
+}

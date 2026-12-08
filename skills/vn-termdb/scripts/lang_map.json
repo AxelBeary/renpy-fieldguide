@@ -1,0 +1,31 @@
+{
+  "_comment": "语言码桥表（唯一事实源）：术语库 forms/inflections/bad_forms 的**短码** -> Ren'Py game/tl 目录名（locale 形，与引擎 tl 目录 1:1）。对外一律 locale 形（de_DE/zh_TW/es_419），短码只允许存在于 termdb 词形键内。消费者五处：vn-termdb/scripts/gen_whitelist.py 的 LANG_DIR、vn-termdb/scripts/punct_guard.py 的语言码判定、vn-localization-audit/scripts/mech_lang.py 的 load_terms、audit_all.py（传递）、punct_registry_init.py 的 read_termdb_dirs。五处一律精确整名匹配，禁止按前两字符或 startswith 猜（旧口径会让 es419 被 es 吞并、zhtw 反而解析不出，造成跨语假阳性与整语静默跳过）。",
+  "_usage": "本表是**只读源**（出厂口径），派生不许写回技能目录（落点指进技能目录 [POLLUTION] rc=3）：项目侧 <项目>/AGENTS/docs/lang_map.json 由生产者 gen_whitelist.py --emit-lang-map <项目>/AGENTS/docs/lang_map.json 逐字节派生（audit_all 的 lang_coverage 步在 --allow-write 且项目侧尚无该文件时自动跑，只读档只报命令不写盘），再以各脚本 --lang-map 注入覆盖本表；同内容复跑 [ALREADY] rc=0 不改一字节，项目侧已有不同内容 [CONFLICT] rc=3 拒绝覆盖（项目口径优先，人工核对后删掉复跑）。新增语言＝本表加一行＋标点登记表/子代理档案/路由表逐处补，不要再在脚本里各自硬编码。",
+  "_source": "2026-10-05 落地批 P2-4：内容自 gen_whitelist.LANG_DIR（10 条，2026-09-18 跨语假阳性修复批）逐字迁出，另补 agents 阵容已有而机械层全缺的 it/vi/id/es419 四码（差集依据 （未公开的内部台账） 3.4 与 Q-datachain.md Q6）。 ｜ 2026-10-21 身份库扩语批：补 pl/uk/tr/cs/hu/fil/ptpt/nl/sv/fi 十码（与 ~/.agents/agent-profile/translate/tools 下的随件副本对齐）。",
+  "langs": {
+    "en": "en_US",
+    "ru": "ru_RU",
+    "th": "th_TH",
+    "fr": "fr_FR",
+    "es": "es_ES",
+    "ko": "ko_KR",
+    "pt": "pt_BR",
+    "zhtw": "zh_TW",
+    "ja": "ja_JP",
+    "de": "de_DE",
+    "it": "it_IT",
+    "vi": "vi_VN",
+    "id": "id_ID",
+    "es419": "es_419",
+    "pl": "pl_PL",
+    "uk": "uk_UA",
+    "tr": "tr_TR",
+    "cs": "cs_CZ",
+    "hu": "hu_HU",
+    "fil": "fil_PH",
+    "ptpt": "pt_PT",
+    "nl": "nl_NL",
+    "sv": "sv_SE",
+    "fi": "fi_FI"
+  }
+}

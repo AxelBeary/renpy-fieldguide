@@ -1,0 +1,755 @@
+{
+  "_comment": "14 语 Unicode 区块白名单（2026-10-16 技能施工批初版）。regions 为码位区间（闭区间，十进制）；languages.dirs 为 tl 子目录名匹配（大小写不敏感）。未列出的码位一律归入 'Unassigned/Other'，永不在任何 allowed 里＝必报。新增语言：加 languages 条目即可，不许静默跳过。 ｜ 2026-10-21：补 10 门新语（pl/cs/hu/tr/fi/sv/nl/fil/ptpt 用拉丁块集，uk 用西里尔块集）。",
+  "regions": {
+    "Basic Latin": [
+      0,
+      127
+    ],
+    "Latin-1 Supplement": [
+      128,
+      255
+    ],
+    "Latin Extended-A": [
+      256,
+      383
+    ],
+    "Latin Extended-B": [
+      384,
+      591
+    ],
+    "IPA Extensions": [
+      592,
+      687
+    ],
+    "Spacing Modifier Letters": [
+      688,
+      767
+    ],
+    "Combining Diacritical Marks": [
+      768,
+      879
+    ],
+    "Greek and Coptic": [
+      880,
+      1023
+    ],
+    "Cyrillic": [
+      1024,
+      1279
+    ],
+    "Cyrillic Supplement": [
+      1280,
+      1327
+    ],
+    "Thai": [
+      3584,
+      3711
+    ],
+    "Latin Extended Additional": [
+      7680,
+      7935
+    ],
+    "Latin Extended-C": [
+      11360,
+      11391
+    ],
+    "Latin Extended-D": [
+      42784,
+      43007
+    ],
+    "General Punctuation": [
+      8192,
+      8303
+    ],
+    "Superscripts and Subscripts": [
+      8304,
+      8351
+    ],
+    "Currency Symbols": [
+      8352,
+      8399
+    ],
+    "Letterlike Symbols": [
+      8448,
+      8527
+    ],
+    "Number Forms": [
+      8528,
+      8591
+    ],
+    "Arrows": [
+      8592,
+      8703
+    ],
+    "Mathematical Operators": [
+      8704,
+      8959
+    ],
+    "Miscellaneous Technical": [
+      8960,
+      9215
+    ],
+    "Control Pictures": [
+      9216,
+      9279
+    ],
+    "Optical Character Recognition": [
+      9280,
+      9311
+    ],
+    "Enclosed Alphanumerics": [
+      9312,
+      9471
+    ],
+    "Geometric Shapes": [
+      9632,
+      9727
+    ],
+    "Miscellaneous Symbols": [
+      9728,
+      9983
+    ],
+    "Dingbats": [
+      9984,
+      10175
+    ],
+    "CJK Symbols and Punctuation": [
+      12288,
+      12351
+    ],
+    "Hiragana": [
+      12352,
+      12447
+    ],
+    "Katakana": [
+      12448,
+      12543
+    ],
+    "Bopomofo": [
+      12544,
+      12591
+    ],
+    "Hangul Compatibility Jamo": [
+      12592,
+      12687
+    ],
+    "Kanbun": [
+      12688,
+      12703
+    ],
+    "Enclosed CJK Letters and Months": [
+      12800,
+      13055
+    ],
+    "CJK Compatibility": [
+      13056,
+      13311
+    ],
+    "CJK Unified Ideographs": [
+      19968,
+      40959
+    ],
+    "Yijing Hexagram Symbols": [
+      19904,
+      19967
+    ],
+    "CJK Compatibility Ideographs": [
+      63744,
+      64255
+    ],
+    "Hangul Jamo": [
+      4352,
+      4607
+    ],
+    "Hangul Syllables": [
+      44032,
+      55215
+    ],
+    "Halfwidth and Fullwidth Forms": [
+      65280,
+      65519
+    ],
+    "Specials": [
+      65520,
+      65535
+    ]
+  },
+  "languages": {
+    "en": {
+      "dirs": [
+        "en",
+        "en_US",
+        "en-us",
+        "english"
+      ],
+      "allowed": [
+        "Basic Latin",
+        "Latin-1 Supplement",
+        "General Punctuation",
+        "Superscripts and Subscripts",
+        "Currency Symbols",
+        "Letterlike Symbols",
+        "Number Forms",
+        "Arrows",
+        "Mathematical Operators",
+        "Miscellaneous Technical",
+        "Enclosed Alphanumerics",
+        "Geometric Shapes",
+        "Miscellaneous Symbols",
+        "Dingbats"
+      ]
+    },
+    "zhtw": {
+      "dirs": [
+        "zh_TW",
+        "zhtw",
+        "zh_Hant",
+        "zh-Hant"
+      ],
+      "allowed": [
+        "Basic Latin",
+        "Latin-1 Supplement",
+        "General Punctuation",
+        "Currency Symbols",
+        "Number Forms",
+        "Arrows",
+        "Mathematical Operators",
+        "Enclosed Alphanumerics",
+        "Geometric Shapes",
+        "Miscellaneous Symbols",
+        "Dingbats",
+        "CJK Symbols and Punctuation",
+        "Bopomofo",
+        "CJK Unified Ideographs",
+        "CJK Compatibility Ideographs",
+        "Halfwidth and Fullwidth Forms",
+        "Kanbun",
+        "Enclosed CJK Letters and Months",
+        "Yijing Hexagram Symbols"
+      ]
+    },
+    "ja": {
+      "dirs": [
+        "ja",
+        "ja_JP"
+      ],
+      "allowed": [
+        "Basic Latin",
+        "Latin-1 Supplement",
+        "General Punctuation",
+        "Currency Symbols",
+        "Number Forms",
+        "Arrows",
+        "Mathematical Operators",
+        "Enclosed Alphanumerics",
+        "Geometric Shapes",
+        "Miscellaneous Symbols",
+        "Dingbats",
+        "CJK Symbols and Punctuation",
+        "Hiragana",
+        "Katakana",
+        "CJK Unified Ideographs",
+        "CJK Compatibility Ideographs",
+        "Halfwidth and Fullwidth Forms",
+        "Kanbun",
+        "Enclosed CJK Letters and Months"
+      ]
+    },
+    "ko": {
+      "dirs": [
+        "ko",
+        "ko_KR"
+      ],
+      "allowed": [
+        "Basic Latin",
+        "Latin-1 Supplement",
+        "General Punctuation",
+        "Currency Symbols",
+        "Number Forms",
+        "Arrows",
+        "Mathematical Operators",
+        "Enclosed Alphanumerics",
+        "Geometric Shapes",
+        "Miscellaneous Symbols",
+        "CJK Symbols and Punctuation",
+        "Hangul Jamo",
+        "Hangul Compatibility Jamo",
+        "Hangul Syllables",
+        "CJK Unified Ideographs",
+        "CJK Compatibility Ideographs",
+        "Halfwidth and Fullwidth Forms",
+        "Enclosed CJK Letters and Months"
+      ]
+    },
+    "de": {
+      "dirs": [
+        "de",
+        "de_DE",
+        "de_AT",
+        "de_CH"
+      ],
+      "allowed": [
+        "Basic Latin",
+        "Latin-1 Supplement",
+        "Latin Extended-A",
+        "General Punctuation",
+        "Superscripts and Subscripts",
+        "Currency Symbols",
+        "Letterlike Symbols",
+        "Number Forms",
+        "Arrows",
+        "Mathematical Operators",
+        "Miscellaneous Technical",
+        "Enclosed Alphanumerics",
+        "Geometric Shapes",
+        "Miscellaneous Symbols",
+        "Dingbats"
+      ]
+    },
+    "fr": {
+      "dirs": [
+        "fr",
+        "fr_FR"
+      ],
+      "allowed": [
+        "Basic Latin",
+        "Latin-1 Supplement",
+        "Latin Extended-A",
+        "General Punctuation",
+        "Superscripts and Subscripts",
+        "Currency Symbols",
+        "Letterlike Symbols",
+        "Number Forms",
+        "Arrows",
+        "Mathematical Operators",
+        "Miscellaneous Technical",
+        "Enclosed Alphanumerics",
+        "Geometric Shapes",
+        "Miscellaneous Symbols",
+        "Dingbats"
+      ]
+    },
+    "es": {
+      "dirs": [
+        "es",
+        "es_ES"
+      ],
+      "allowed": [
+        "Basic Latin",
+        "Latin-1 Supplement",
+        "Latin Extended-A",
+        "General Punctuation",
+        "Superscripts and Subscripts",
+        "Currency Symbols",
+        "Letterlike Symbols",
+        "Number Forms",
+        "Arrows",
+        "Mathematical Operators",
+        "Miscellaneous Technical",
+        "Enclosed Alphanumerics",
+        "Geometric Shapes",
+        "Miscellaneous Symbols",
+        "Dingbats"
+      ]
+    },
+    "es419": {
+      "dirs": [
+        "es_419",
+        "es419",
+        "es-MX",
+        "es_MX",
+        "es-419"
+      ],
+      "allowed": [
+        "Basic Latin",
+        "Latin-1 Supplement",
+        "Latin Extended-A",
+        "General Punctuation",
+        "Superscripts and Subscripts",
+        "Currency Symbols",
+        "Letterlike Symbols",
+        "Number Forms",
+        "Arrows",
+        "Mathematical Operators",
+        "Miscellaneous Technical",
+        "Enclosed Alphanumerics",
+        "Geometric Shapes",
+        "Miscellaneous Symbols",
+        "Dingbats"
+      ]
+    },
+    "pt": {
+      "dirs": [
+        "pt",
+        "pt_BR",
+        "pt_PT"
+      ],
+      "allowed": [
+        "Basic Latin",
+        "Latin-1 Supplement",
+        "Latin Extended-A",
+        "General Punctuation",
+        "Superscripts and Subscripts",
+        "Currency Symbols",
+        "Letterlike Symbols",
+        "Number Forms",
+        "Arrows",
+        "Mathematical Operators",
+        "Miscellaneous Technical",
+        "Enclosed Alphanumerics",
+        "Geometric Shapes",
+        "Miscellaneous Symbols",
+        "Dingbats"
+      ]
+    },
+    "ru": {
+      "dirs": [
+        "ru",
+        "ru_RU"
+      ],
+      "allowed": [
+        "Basic Latin",
+        "Latin-1 Supplement",
+        "Cyrillic",
+        "Cyrillic Supplement",
+        "General Punctuation",
+        "Currency Symbols",
+        "Letterlike Symbols",
+        "Number Forms",
+        "Arrows",
+        "Mathematical Operators",
+        "Miscellaneous Technical",
+        "Enclosed Alphanumerics",
+        "Geometric Shapes",
+        "Miscellaneous Symbols",
+        "Dingbats"
+      ]
+    },
+    "th": {
+      "dirs": [
+        "th",
+        "th_TH"
+      ],
+      "allowed": [
+        "Basic Latin",
+        "Latin-1 Supplement",
+        "Thai",
+        "General Punctuation",
+        "Currency Symbols",
+        "Letterlike Symbols",
+        "Number Forms",
+        "Arrows",
+        "Mathematical Operators",
+        "Miscellaneous Technical",
+        "Enclosed Alphanumerics",
+        "Geometric Shapes",
+        "Miscellaneous Symbols",
+        "Dingbats"
+      ]
+    },
+    "id": {
+      "dirs": [
+        "id",
+        "id_ID"
+      ],
+      "allowed": [
+        "Basic Latin",
+        "Latin-1 Supplement",
+        "Latin Extended-A",
+        "General Punctuation",
+        "Superscripts and Subscripts",
+        "Currency Symbols",
+        "Letterlike Symbols",
+        "Number Forms",
+        "Arrows",
+        "Mathematical Operators",
+        "Miscellaneous Technical",
+        "Enclosed Alphanumerics",
+        "Geometric Shapes",
+        "Miscellaneous Symbols",
+        "Dingbats"
+      ]
+    },
+    "it": {
+      "dirs": [
+        "it",
+        "it_IT"
+      ],
+      "allowed": [
+        "Basic Latin",
+        "Latin-1 Supplement",
+        "Latin Extended-A",
+        "General Punctuation",
+        "Superscripts and Subscripts",
+        "Currency Symbols",
+        "Letterlike Symbols",
+        "Number Forms",
+        "Arrows",
+        "Mathematical Operators",
+        "Miscellaneous Technical",
+        "Enclosed Alphanumerics",
+        "Geometric Shapes",
+        "Miscellaneous Symbols",
+        "Dingbats"
+      ]
+    },
+    "vi": {
+      "dirs": [
+        "vi",
+        "vi_VN"
+      ],
+      "allowed": [
+        "Basic Latin",
+        "Latin-1 Supplement",
+        "Latin Extended-A",
+        "Latin Extended-B",
+        "Latin Extended Additional",
+        "Combining Diacritical Marks",
+        "Spacing Modifier Letters",
+        "General Punctuation",
+        "Superscripts and Subscripts",
+        "Currency Symbols",
+        "Letterlike Symbols",
+        "Number Forms",
+        "Arrows",
+        "Mathematical Operators",
+        "Miscellaneous Technical",
+        "Enclosed Alphanumerics",
+        "Geometric Shapes",
+        "Miscellaneous Symbols",
+        "Dingbats"
+      ]
+    },
+    "pl": {
+      "dirs": [
+        "pl",
+        "pl_PL"
+      ],
+      "allowed": [
+        "Basic Latin",
+        "Latin-1 Supplement",
+        "Latin Extended-A",
+        "General Punctuation",
+        "Superscripts and Subscripts",
+        "Currency Symbols",
+        "Letterlike Symbols",
+        "Number Forms",
+        "Arrows",
+        "Mathematical Operators",
+        "Miscellaneous Technical",
+        "Enclosed Alphanumerics",
+        "Geometric Shapes",
+        "Miscellaneous Symbols",
+        "Dingbats"
+      ]
+    },
+    "cs": {
+      "dirs": [
+        "cs",
+        "cs_CZ"
+      ],
+      "allowed": [
+        "Basic Latin",
+        "Latin-1 Supplement",
+        "Latin Extended-A",
+        "General Punctuation",
+        "Superscripts and Subscripts",
+        "Currency Symbols",
+        "Letterlike Symbols",
+        "Number Forms",
+        "Arrows",
+        "Mathematical Operators",
+        "Miscellaneous Technical",
+        "Enclosed Alphanumerics",
+        "Geometric Shapes",
+        "Miscellaneous Symbols",
+        "Dingbats"
+      ]
+    },
+    "hu": {
+      "dirs": [
+        "hu",
+        "hu_HU"
+      ],
+      "allowed": [
+        "Basic Latin",
+        "Latin-1 Supplement",
+        "Latin Extended-A",
+        "General Punctuation",
+        "Superscripts and Subscripts",
+        "Currency Symbols",
+        "Letterlike Symbols",
+        "Number Forms",
+        "Arrows",
+        "Mathematical Operators",
+        "Miscellaneous Technical",
+        "Enclosed Alphanumerics",
+        "Geometric Shapes",
+        "Miscellaneous Symbols",
+        "Dingbats"
+      ]
+    },
+    "tr": {
+      "dirs": [
+        "tr",
+        "tr_TR"
+      ],
+      "allowed": [
+        "Basic Latin",
+        "Latin-1 Supplement",
+        "Latin Extended-A",
+        "General Punctuation",
+        "Superscripts and Subscripts",
+        "Currency Symbols",
+        "Letterlike Symbols",
+        "Number Forms",
+        "Arrows",
+        "Mathematical Operators",
+        "Miscellaneous Technical",
+        "Enclosed Alphanumerics",
+        "Geometric Shapes",
+        "Miscellaneous Symbols",
+        "Dingbats"
+      ]
+    },
+    "fi": {
+      "dirs": [
+        "fi",
+        "fi_FI"
+      ],
+      "allowed": [
+        "Basic Latin",
+        "Latin-1 Supplement",
+        "Latin Extended-A",
+        "General Punctuation",
+        "Superscripts and Subscripts",
+        "Currency Symbols",
+        "Letterlike Symbols",
+        "Number Forms",
+        "Arrows",
+        "Mathematical Operators",
+        "Miscellaneous Technical",
+        "Enclosed Alphanumerics",
+        "Geometric Shapes",
+        "Miscellaneous Symbols",
+        "Dingbats"
+      ]
+    },
+    "sv": {
+      "dirs": [
+        "sv",
+        "sv_SE"
+      ],
+      "allowed": [
+        "Basic Latin",
+        "Latin-1 Supplement",
+        "Latin Extended-A",
+        "General Punctuation",
+        "Superscripts and Subscripts",
+        "Currency Symbols",
+        "Letterlike Symbols",
+        "Number Forms",
+        "Arrows",
+        "Mathematical Operators",
+        "Miscellaneous Technical",
+        "Enclosed Alphanumerics",
+        "Geometric Shapes",
+        "Miscellaneous Symbols",
+        "Dingbats"
+      ]
+    },
+    "nl": {
+      "dirs": [
+        "nl",
+        "nl_NL"
+      ],
+      "allowed": [
+        "Basic Latin",
+        "Latin-1 Supplement",
+        "Latin Extended-A",
+        "General Punctuation",
+        "Superscripts and Subscripts",
+        "Currency Symbols",
+        "Letterlike Symbols",
+        "Number Forms",
+        "Arrows",
+        "Mathematical Operators",
+        "Miscellaneous Technical",
+        "Enclosed Alphanumerics",
+        "Geometric Shapes",
+        "Miscellaneous Symbols",
+        "Dingbats"
+      ]
+    },
+    "fil": {
+      "dirs": [
+        "fil",
+        "fil_PH",
+        "filipino"
+      ],
+      "allowed": [
+        "Basic Latin",
+        "Latin-1 Supplement",
+        "Latin Extended-A",
+        "General Punctuation",
+        "Superscripts and Subscripts",
+        "Currency Symbols",
+        "Letterlike Symbols",
+        "Number Forms",
+        "Arrows",
+        "Mathematical Operators",
+        "Miscellaneous Technical",
+        "Enclosed Alphanumerics",
+        "Geometric Shapes",
+        "Miscellaneous Symbols",
+        "Dingbats"
+      ]
+    },
+    "ptpt": {
+      "dirs": [
+        "ptpt",
+        "pt_PT"
+      ],
+      "allowed": [
+        "Basic Latin",
+        "Latin-1 Supplement",
+        "Latin Extended-A",
+        "General Punctuation",
+        "Superscripts and Subscripts",
+        "Currency Symbols",
+        "Letterlike Symbols",
+        "Number Forms",
+        "Arrows",
+        "Mathematical Operators",
+        "Miscellaneous Technical",
+        "Enclosed Alphanumerics",
+        "Geometric Shapes",
+        "Miscellaneous Symbols",
+        "Dingbats"
+      ]
+    },
+    "uk": {
+      "dirs": [
+        "uk",
+        "uk_UA"
+      ],
+      "allowed": [
+        "Basic Latin",
+        "Latin-1 Supplement",
+        "Cyrillic",
+        "Cyrillic Supplement",
+        "General Punctuation",
+        "Currency Symbols",
+        "Letterlike Symbols",
+        "Number Forms",
+        "Arrows",
+        "Mathematical Operators",
+        "Miscellaneous Technical",
+        "Enclosed Alphanumerics",
+        "Geometric Shapes",
+        "Miscellaneous Symbols",
+        "Dingbats"
+      ]
+    }
+  }
+}

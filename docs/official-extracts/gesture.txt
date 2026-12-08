@@ -1,0 +1,142 @@
+Gestures &mdash; Ren'Py Documentation
+Ren'Py Visual Novel Engine
+8.5.3 Documentation
+Getting Started
+Quickstart
+GUI Customization Guide
+The Ren'Py Language
+Language Basics
+Labels & Control Flow
+Dialogue and Narration
+Displaying Images
+In-Game Menus
+Python Statements
+Conditional Statements
+Audio
+Audio Filters
+Movie
+Voice
+Text, Displayables, Transforms, and Transitions
+Text
+Translation
+Displayables
+Transforms
+Transform Properties
+Transitions
+Matrixcolor
+Layered Images
+3D Stage
+Live2D Cubism
+Customizing Ren'Py
+Styles
+Style Properties
+Screens and Screen Language
+Screen Actions, Values, and Functions
+Special Screen Names
+Screen Language Optimization
+Configuration Variables
+Preference Variables
+Store Variables
+Custom Mouse Cursors
+Text Shaders
+Tools
+Launcher
+Developer Tools
+Interactive Director
+Automated Testing
+Other Functionality
+NVL-Mode Tutorial
+Speech Bubbles
+Text Input
+Side Images
+Image Gallery, Music Room, and Replay Actions
+Drag and Drop
+Sprites
+Customizing the Keymap
+Achievements
+Dialogue History
+Multiple Character Dialogue
+Splashscreen and Presplash
+Lifecycle of a Running Ren'Py Game
+Python and Ren'Py
+Statement Equivalents
+Saving, Loading, and Rollback
+Persistent Data
+Advanced GUI
+Screens and Python
+Creator-Defined Displayables
+Creator-Defined Statements
+Custom Text Tags
+Character Callbacks
+File Access
+Color Class
+Matrix
+Model-Based Rendering
+Other Functions and Variables
+_ren.py Files - Ren'Py in Python
+HTTPS/HTTP Fetch
+Screenshots
+Building, Updating, and Other Platforms
+Building Distributions
+Android
+iOS
+Web / HTML5
+Chrome OS/Chromebook
+Raspberry Pi
+In-App Purchasing
+HTTPS/HTTP Updater
+Downloader for Large Games on Mobile
+Gestures
+renpy.cancel_gesture()
+End-User Documentation
+Security
+Dealing with Problems
+Environment Variables
+Self-Voicing
+Library and Tool Developer Documentation
+Template Projects
+Command Line Interface
+Engine Developer Documentation
+Text Editor Integration
+Skins
+Translating Ren'Py
+Changes, License, and Credits
+Changelog (Ren'Py 7.x-)
+Changelog (Ren'Py 6.11 - 6.99)
+Incompatible Changes
+License
+Credits
+Ren'Py Development Sponsors
+Ren'Py Visual Novel Engine
+Gestures
+Edit on GitHub
+Gestures 
+Ren'Py includes a gesture recognizer that is enabled when a touchscreen
+is used. This makes it possible for gestures to functions that would
+otherwise require a keyboard and mouse.
+The gesture recognizer first classifies swipes into 8 compass directions,
+"n", "ne", "e", "se", "s", "sw", "w", "nw". North is considered to be
+towards the top of the screen. It then concatenates the swipes into a string
+using the "_" as a delimiter. For example, if the player swipes down and
+to the right, the string "s_e" will be produced.
+Assuming    config.dispatch_gesture    is None, what happens next is that
+gesture is mapped to an event using    config.gestures   . If it is found,
+it is queued using    renpy.queue_event()   . Otherwise, the gesture is
+ignored.
+Gesture recognition is only enabled when "touch" is present in
+config.variants   , which should be the case when running on
+a touchscreen device.
+define    config.gestures    =   {   "n_s_w_e_w_e"   :   "progress_screen"   }  
+A map from gesture to the event activated by the gesture.
+define    config.dispatch_gesture    :   Callable  
+The function that is used to dispatch gestures. This function is
+passed the raw gesture string. If it returns non-None, the
+interaction ends.
+renpy.    cancel_gesture   (  )  
+Cancels the current gesture, preventing the gesture from being recognized.
+This should be called by displayables that have gesture-like behavior.
+Previous
+Next
+Built with  Sphinx  using a
+theme
+provided by  Read the Docs .

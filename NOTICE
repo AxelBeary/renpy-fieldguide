@@ -1,0 +1,56 @@
+# NOTICE
+
+本仓库包含自研内容与第三方内容。第三方内容的著作权归各自所有者，本仓库按其许可证条款使用；此处集中列出归属，具体许可原文以各方随附的 LICENSE 为准。
+
+## 1. 自研内容
+
+文档、技巧卡、事实卡、技能说明、脚本与工具：Copyright (c) 2026 AxelBeary，以 MIT License 发布（全文见 `LICENSE`）。
+
+## 2. Ren'Py 官方文档摘录（`docs/official-extracts/`）
+
+该目录下的 `.txt` 是从 Ren'Py 官方文档（https://www.renpy.org/doc/html/）整理的**主题摘录**，内容版权归 Ren'Py 项目及其作者所有，按 MIT 许可证使用。Ren'Py 许可声明原文节选：
+
+    Copyright (C) 2004-2024 Ren'Py Authors.
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy of
+    this software and associated documentation files (the "Software"), to deal in
+    the Software without restriction, including without limitation the rights to
+    use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+    of the Software, and to permit persons to whom the Software is furnished to do
+    so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+
+Ren'Py 引擎本体含 LGPL 授权的部分组件；本仓库**不分发引擎本体**，也不分发其任何二进制部分。使用者需自行从 renpy.org 获取 SDK。
+
+## 3. 第三方工具（`tools/vendor/`）
+
+### 3.1 unrpyc
+
+- 位置：`tools/vendor/unrpyc/`
+- 许可：MIT（原样保留其 `LICENSE` 与各源文件头部版权声明，未作修改）
+- 上游：https://github.com/CensoredUsername/unrpyc
+- 说明：Ren'Py `.rpyc` 反编译工具，供**自有工程**调试与学习使用。本仓库不提供、也不鼓励对第三方商业作品使用该工具。
+
+### 3.2 unrpyc 自带的测试夹具（`tools/vendor/unrpyc/testcases/`）
+
+这些 `.rpy` 文件是上述上游项目分发的测试夹具，取自 Ren'Py 官方示例工程（`the_question`、`tutorial`），版权归 Ren'Py Authors，按 MIT 许可证随上游一并分发。它们**不是**从任何商业作品中提取的。
+
+## 4. 本仓库不分发的内容
+
+- Ren'Py SDK 本体与任何引擎二进制；
+- 任何第三方游戏（商业或开源）的资产、脚本、译文正文、封包，或解包 / 反编译产物；
+- 任何 GPL 授权代码。文中提及 GPL 项目仅作思路来源说明，代码需使用者自行从其官方仓库获取。
+
+## 5. 名称与商标
+
+文中出现的产品、项目、公司名称仅用于识别与评论，其商标与著作权归各自所有者。本仓库与任何被提及的项目方无隶属、赞助或背书关系。

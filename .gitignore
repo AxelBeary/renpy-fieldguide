@@ -1,0 +1,106 @@
+# ===== renpy-fieldguide .gitignore =====
+#
+# 原则：本仓库只收「文档 / 脚本 / 技能配置」三类文本资产。
+#       一切大文件、生成物、二进制素材、版权内容一律排除。
+#
+# 采用「显式排除」而非「白名单反转」——避免一次 git add 失误把版权内容推进索引。
+
+# ---- 1. Ren'Py 运行时生成物 ----
+*.rpyc
+*.rpymc
+*.rpyb
+**/game/cache/
+**/game/saves/
+log.txt
+errors.txt
+traceback.txt
+
+# ---- 2. Python 生成物 ----
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+build/
+dist/
+*.egg-info/
+
+# ---- 3. 二进制素材：图片 / 音频 / 字体 / 视频 / 封包 / 压缩包 / 可执行体 ----
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.bmp
+*.psd
+*.kra
+*.ogg
+*.mp3
+*.wav
+*.flac
+*.opus
+*.mp2
+*.m4a
+*.aac
+*.ttf
+*.otf
+*.woff
+*.woff2
+*.mp4
+*.webm
+*.rpa
+*.7z
+*.zip
+*.rar
+*.exe
+*.dll
+*.bundle
+
+# 沙盒工程确需的极小占位图（1x1 像素）例外放行
+!sandbox/renpy-lab/game/images/placeholder_*.png
+
+# 沙盒 translate CLI 生成的 tl/ 骨架（可再生副产物，不入库）
+sandbox/renpy-lab/game/tl/
+
+# ---- 4. 沙盒工程里 SDK 那半边（引擎本体不入库，只入库我们自己写的 game/*.rpy）----
+sandbox/*/renpy/
+sandbox/*/lib/
+sandbox/*/gui/
+sandbox/*/*.exe
+sandbox/*/*.py
+sandbox/*/*.sh
+
+# ---- 5. 技能脚本的生成输出 ----
+skills/*/scripts/out/
+
+# ---- 6. 兜底红线：版权内容与大体积目录，显式列名 ----
+downloads/
+unpacked/
+extracted/
+repos/
+renpy-*-sdk/
+installers/
+**/extracted/
+tools/unrpa/
+
+# 预演／dry-run 产生的就地备份件：它们是改前的对照件，属存证不属资产。
+# 不忽略的话，一次 `git add -A` 就会把它们带进仓。
+*.pre-dry-*
+*.bak
+*.bak-*
+*.orig
+
+# ---- 7. 操作系统与编辑器噪声 ----
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+.qoder/
+
+# ---- 8. 临时工作目录一律不入库 ----
+tmp/
+*.tmp

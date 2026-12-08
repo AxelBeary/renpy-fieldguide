@@ -1,0 +1,38 @@
+#!/bin/sh
+# =====================================================================
+# pre-push hook —— 最小兜底闸门（沙盒 lint + 锚点可核对性）
+#
+# 用途：在 git push 前自动跑两道关键闸门，任一 FAIL 即阻止推送。
+# 只做推送前的最后一道安全网，不替代完整的提交前检查清单。
+#
+# 闸门：
+#   1. 沙盒 lint（scripts/lint-lab.ps1）
+#   2. 锚点可核对性（scripts/check_anchor_refs.ps1）
+#
+# 跳过：git push --no-verify
+#
+# 本文件是仓库内模板，由 scripts/install-hooks.ps1 复制到 .git/hooks/。
+# =====================================================================
+
+# 定位仓库根（hooks 在 .git/hooks/ 下，上跳两级）
+HOOK_DIR="$(cd "$(dirname "$0")" && pwd)"
+REPO_ROOT="$(cd "$HOOK_DIR/../.." && pwd)"
+
+# 将路径转为 Windows 格式供 pwsh 使用
+if command -v cygpath >/dev/null 2>&1; then
+    REPO_WIN="$(cygpath -w "$REPO_ROOT")"
+    SCRIPT_WIN="$(cygpath -w "$REPO_ROOT/scripts/pre-push-gates.ps1")"
+else
+    # 非 Git Bash 环境（Linux/macOS），直接用 Unix 路径
+    SCRIPT_WIN="$REPO_ROOT/scripts/pre-push-gates.ps1"
+fi
+
+# 找 pwsh
+if command -v pwsh >/dev/null 2>&1; then
+    PWSH="pwsh"
+else
+    echo "[pre-push] FAIL: 找不到 pwsh，无法运行闸门。安装 PowerShell 7+ 或用 --no-verify 跳过。" >&2
+    exit 1
+fi
+
+exec "$PWSH" -NoProfile -ExecutionPolicy Bypass -File "$SCRIPT_WIN" -RepoRoot "$REPO_WIN"

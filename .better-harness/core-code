@@ -1,0 +1,11 @@
+# Core code boundary for renpy-fieldguide
+# Lines starting with ! exclude paths from core; last matching rule wins.
+# Core asset area: long-lived knowledge assets and gate scripts.
+
+techniques/**
+docs/**
+skills/**
+scripts/**
+
+# Not modification targets for content analysis
+!sandbox/**
