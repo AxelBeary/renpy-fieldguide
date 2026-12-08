@@ -55,7 +55,7 @@ def probe_one(name, prog, ch, lo, hi, fluid, sf2, tmpdir):
     wavf = tmpdir / f'probe_{name}.wav'
     mid.save(midf)
     subprocess.run([str(fluid), '-ni', '-g', '2.2', str(sf2), str(midf), '-F', str(wavf),
-                    '-r', '44100'], capture_output=True, check=True)
+                    '-r', '44100'], shell=False, capture_output=True, check=True)
 
     w = wave.open(str(wavf), 'rb')
     sr = w.getframerate()

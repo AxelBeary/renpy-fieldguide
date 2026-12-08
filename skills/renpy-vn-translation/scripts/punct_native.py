@@ -345,7 +345,8 @@ def selftest():
             args.append("--dry")
         if registry:
             args += ["--registry", registry]
-        p = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        p = subprocess.run(args, shell=False,
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         return p.returncode, p.stdout.decode("utf-8", "replace")
 
     def make_tl(root, lang, body):

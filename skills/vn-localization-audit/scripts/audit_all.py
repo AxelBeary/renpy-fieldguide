@@ -198,8 +198,9 @@ def tool_path(step_tool):
 def sh(cmd, timeout=900):
     """Run a command, capture bytes, decode utf-8 (never trust the console).
     Returns (rc, text). rc=None means the tool could not be executed."""
+    # shell=False: cmd 必须是参数列表（固定可执行体 + 逐项参数），不经过 shell
     try:
-        r = subprocess.run(cmd, capture_output=True, timeout=timeout)
+        r = subprocess.run(cmd, shell=False, capture_output=True, timeout=timeout)
     except Exception as exc:                                    # noqa: BLE001
         return None, "[audit_all] failed to execute: %s\n cmd: %s" % (
             exc, " ".join(str(c) for c in cmd))
@@ -2360,8 +2361,9 @@ def run_selftest(args):
 
     def _r5(argv, timeout=600):
         try:
-            r = subprocess.run([PY, me5] + list(argv), stdout=subprocess.PIPE,
-                               stderr=subprocess.STDOUT, env=_r5env(), timeout=timeout)
+            r = subprocess.run([PY, me5] + list(argv), shell=False,
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                               env=_r5env(), timeout=timeout)
         except Exception as exc:                                    # noqa: BLE001
             return None, 0, [], "[audit_all] failed to run: %s" % (exc,)
         out = r.stdout.decode("utf-8", "replace")

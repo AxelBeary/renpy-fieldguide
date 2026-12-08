@@ -11,7 +11,7 @@
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
 import { execFileSync } from 'child_process';
-import { join, dirname } from 'path';
+import { join, dirname, resolve, relative, isAbsolute, sep } from 'path';
 import { fileURLToPath } from 'url';
 
 const argv = process.argv.slice(2);
@@ -24,15 +24,28 @@ const GATE = join(HERE, 'strudel__gate_score.mjs');
 const TMP = join(ROOT, 'workspace-temp', 'gate_selftest');
 mkdirSync(TMP, { recursive: true });
 
+// Path fence: every path this script derives on its own must stay inside a fixed base
+// directory. Absolute names and '..' escapes are refused, so a caller-supplied score
+// name or tag cannot redirect a write outside the base.
+function inside(base, name) {
+  const b = resolve(base);
+  const full = resolve(b, name);
+  const rel = relative(b, full);
+  if (!rel || rel === '..' || rel.startsWith('..' + sep) || isAbsolute(rel)) {
+    throw new Error('path escapes base ' + b + ': ' + name);
+  }
+  return full;
+}
+
 let goods = all('good');
 if (!goods.length) {
   goods = ['qingya-village-v8.strudel.js', 'qingya-credits-v1.strudel.js', 'qingya-theme-v7.strudel.js']
-    .map(f => join(ROOT, 'scores', f)).filter(existsSync);
+    .map(f => inside(join(ROOT, 'scores'), f)).filter(existsSync);
 }
 if (!goods.length) { console.error('no positive-control scores found under ' + join(ROOT, 'scores')); process.exit(2); }
 
 function gate(file, tag) {
-  const rep = join(TMP, tag + '.txt');
+  const rep = inside(TMP, tag + '.txt');
   try { execFileSync(process.execPath, [GATE, file, rep, '--asset-root', ROOT], { stdio: 'pipe' }); } catch { }
   const t = existsSync(rep) ? readFileSync(rep, 'utf8') : '';
   const m = t.match(/RESULT: (PASS|FAIL)/);
@@ -60,7 +73,7 @@ const muts = {
   'neg-clip-multiplier': src.replace(/\n/, '\nconst _probeD = note("c4").clip(3);\n'),
 };
 for (const [tag, body] of Object.entries(muts)) {
-  const f = join(TMP, tag + '.strudel.js');
+  const f = inside(TMP, tag + '.strudel.js');
   writeFileSync(f, body, 'utf8');
   const r = gate(f, tag);
   const ok = r.result === 'FAIL';

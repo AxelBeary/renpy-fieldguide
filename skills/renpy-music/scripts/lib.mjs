@@ -7,14 +7,22 @@
 //   const seg = segOf(events);
 //   ...特殊断言...
 //   process.exit(chk.pass ? 0 : 1);
-import { readFileSync } from 'fs';
+import { readFileSync, statSync } from 'fs';
 import vm from 'vm';
 import * as core from '@strudel/core';
 import { mini } from '@strudel/mini';
 
+// ── 读盘唯一入口：只认普通文件（目录/FIFO/设备名一律拒），含 NUL 的路径串直接拒 ──
+export function readTextFile(p) {
+  const s = String(p);
+  if (s.includes('\0')) throw new Error('invalid path: embedded NUL');
+  if (!statSync(s).isFile()) throw new Error(`not a regular file: ${s}`);
+  return readFileSync(s, 'utf8');
+}
+
 // ── 加载：transpiler + vm 与 REPL 同构执行，queryArc 取事件 ──
 export async function loadEvents(file, total) {
-  const src = readFileSync(file, 'utf8');
+  const src = readTextFile(file);
   const { transpiler } = await import('@strudel/transpiler');
   const { output } = await transpiler(src);
   const m = (str, _loc) => mini(str); // ⚠️ 必须忽略第二参数 sourceOffset，否则出现幽灵音
@@ -72,7 +80,7 @@ export function segOf(events) {
 //    （2026-08-23：启发式连踩三坑后改用源码对比，已实测。）
 export function checkTruncation(srcPath, total, check, { label = '' } = {}) {
   const p = label ? `${label} ` : '';
-  const src = readFileSync(srcPath, 'utf8');
+  const src = readTextFile(srcPath);
   const arr = src.match(/arrange\(([\s\S]*)\)\s*$/);
   const realTotal = arr
     ? [...arr[1].matchAll(/\[\s*(\d+)\s*,/g)].reduce((a, m) => a + Number(m[1]), 0)

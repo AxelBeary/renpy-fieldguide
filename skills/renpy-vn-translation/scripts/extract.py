@@ -272,7 +272,7 @@ def _selftest():
         r = subprocess.run([sys.executable, '-X', 'utf8',
                             os.path.abspath(__file__), os.path.join(tmp, 'nope.rpy'),
                             os.path.join(tmp, 'x.json')],
-                           capture_output=True, text=True, encoding='utf-8')
+                           shell=False, capture_output=True, text=True, encoding='utf-8')
         checks.append((u'路径不存在必须退出码非 0 且 stdout 给 ok:false（防假绿）',
                        r.returncode == 2 and '"ok": false' in (r.stdout or '')))
         bad = 0

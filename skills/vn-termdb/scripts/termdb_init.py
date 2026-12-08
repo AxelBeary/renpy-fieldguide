@@ -341,7 +341,7 @@ def selftest():
 
     def cli(*a):
         p = subprocess.run([sys.executable, os.path.abspath(__file__)] + list(a),
-                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                           shell=False, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         return p.returncode, p.stdout.decode("utf-8", "replace")
 
     cases = [
@@ -414,7 +414,7 @@ def selftest():
         def _pg_scan(_p):
             _r = subprocess.run([sys.executable, _pg, "scan", "--db", _p,
                                  "--langs", "all", "--layer", "termdb"],
-                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                                shell=False, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
             return _r.returncode
         _xt = tempfile.mkdtemp(prefix="tdb_xconsist_")
         try:

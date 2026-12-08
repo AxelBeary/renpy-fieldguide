@@ -452,8 +452,8 @@ def run_lint():
     #   ② lint 自身崩在半途（实测 OSError [Errno 22]，栈顶在 renpy/log.py 的 flush）——
     #      崩点若在块数统计之前，旧版会因"译文层错误行为空"直接判通过＝假绿
     for attempt in range(3):
-        r = subprocess.run([RENPY, ROOT, 'lint'], capture_output=True, text=True,
-                           encoding='utf-8', errors='replace')
+        r = subprocess.run([RENPY, ROOT, 'lint'], shell=False, capture_output=True,
+                           text=True, encoding='utf-8', errors='replace')
         out = (r.stdout or '') + (r.stderr or '')
         verdict, detail, src_cnt, stats = judge_lint(out, exempt_blocks, len(files))
         if verdict in ('load_race', 'crash') and attempt < 2:
@@ -491,7 +491,8 @@ def run_lint():
 print('[3/4] 限时试启动一次，触发全量真重编译（语法错会立即报）……')
 err_txt = os.path.join(ROOT, 'errors.txt')
 before = os.path.getmtime(err_txt) if os.path.exists(err_txt) else 0
-p = subprocess.Popen([RENPY, ROOT], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+p = subprocess.Popen([RENPY, ROOT], shell=False,
+                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
 try:
     out, _ = p.communicate(timeout=75)
     txt = (out or b'').decode('utf-8', 'replace').strip()

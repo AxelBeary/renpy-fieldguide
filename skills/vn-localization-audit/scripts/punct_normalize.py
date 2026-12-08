@@ -437,7 +437,8 @@ def selftest():
             args += ["--registry", registry]
         if extra:
             args += list(extra)
-        p = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        p = subprocess.run(args, shell=False,
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         return p.returncode, p.stdout.decode("utf-8", "replace")
 
     tmp = tempfile.mkdtemp(prefix="pnorm_selftest_")
@@ -585,7 +586,8 @@ def selftest():
               "rc=%s" % code)
         # ⑰零预填的源码级不变量：本脚本源码里不得出现任何内置引号字形，--open/--close 无默认值
         _src = open(me, encoding="utf-8").read()
-        _help = subprocess.run([sys.executable, me, "--help"], stdout=subprocess.PIPE,
+        _help = subprocess.run([sys.executable, me, "--help"], shell=False,
+                               stdout=subprocess.PIPE,
                                stderr=subprocess.STDOUT).stdout.decode("utf-8", "replace")
         check("u3_no_builtin_quote_glyph_anywhere_in_source",
               chr(0xab) not in _src and chr(0xbb) not in _src

@@ -32,8 +32,8 @@ def step(name, ok, detail=""):
 
 
 def run(script, *a):
-    r = subprocess.run([PY, str(HERE / script), *a], capture_output=True, text=True,
-                       encoding="utf-8", errors="replace")
+    r = subprocess.run([PY, str(HERE / script), *a], shell=False,
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
     return r.returncode, (r.stdout or "") + (r.stderr or "")
 
 

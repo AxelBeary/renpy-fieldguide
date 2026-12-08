@@ -1909,7 +1909,7 @@ def selftest():
 
         def _cli(extra, _db, _mode="scan"):
             _r = _sp.run([sys.executable, _me, _mode, "--db", _db] + extra,
-                         stdout=_sp.PIPE, stderr=_sp.STDOUT,
+                         shell=False, stdout=_sp.PIPE, stderr=_sp.STDOUT,
                          env=dict(os.environ, PYTHONIOENCODING="utf-8"))
             return _r.returncode, _r.stdout.decode("utf-8", "replace")
 
@@ -1927,9 +1927,11 @@ def selftest():
         _named("c3_registry_injection_changes_the_verdict",
                _rcB == 4 and "PARTIAL CLASSES" in _outB and "NO CANONICAL" not in _outB,
                "rc=%d" % _rcB)
+        # 报告里的 table= 是 os.path.abspath() 的规范形态；这里按同一形态比，
+        # 免得夹具/分配器给出的路径写法（正斜杠、相对写法）把这条断言误判成红。
         _named("c3_next_step_names_table_and_keys",
                "[FILL]" in _outB and "apostrophe" in _outB and "nbsp" in _outB
-               and _reg_partial in _outB)
+               and os.path.abspath(_reg_partial) in _outB)
         _named("c3_self_reference_loop_is_broken",
                "[SAME-COMMAND]" in _outB and "--langs all --layer termdb" not in _outB,
                "旧的裸建议已不存在")
@@ -2171,7 +2173,7 @@ def selftest():
             _r5 = _sp.run([sys.executable, registry_init_cli(), "decide",
                            "--registry", _u3_null, "--decide", _real,
                            "--basis", "selftest via emitted command"],
-                          stdout=_sp.PIPE, stderr=_sp.STDOUT,
+                          shell=False, stdout=_sp.PIPE, stderr=_sp.STDOUT,
                           env=dict(os.environ, PYTHONIOENCODING="utf-8"))
             _why_cmd = "rc=%d %s" % (_r5.returncode, _real)
             _ok_cmd = (_r5.returncode == 0 and "<U+XXXX" in _tmpl
@@ -2449,7 +2451,7 @@ def selftest():
 
         def _ti_check(_p):
             _r = _sp.run([sys.executable, _ti, "check", _p],
-                         stdout=_sp.PIPE, stderr=_sp.STDOUT,
+                         shell=False, stdout=_sp.PIPE, stderr=_sp.STDOUT,
                          env=dict(os.environ, PYTHONIOENCODING="utf-8"))
             return _r.returncode
 

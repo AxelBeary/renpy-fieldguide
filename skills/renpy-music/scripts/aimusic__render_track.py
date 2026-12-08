@@ -12,7 +12,9 @@ ROOT = HERE.parent                 # strudel-themes/
 
 
 def run(cmd, label):
-    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    # shell=False: 固定可执行体 + 参数列表，不经过 shell（防命令注入）
+    r = subprocess.run(cmd, shell=False, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
     if r.returncode != 0:
         print(f"❌ {label} 失败:\n", (r.stderr or r.stdout)[-1500:])
         sys.exit(1)

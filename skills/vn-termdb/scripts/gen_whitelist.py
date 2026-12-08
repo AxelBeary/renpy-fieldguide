@@ -729,8 +729,8 @@ def _run(args, cwd=None, env=None):
     e["PYTHONIOENCODING"] = "utf-8"
     if env:
         e.update(env)
-    r = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                       cwd=cwd, env=e)
+    r = subprocess.run(args, shell=False, stdout=subprocess.PIPE,
+                       stderr=subprocess.STDOUT, cwd=cwd, env=e)
     return r.returncode, r.stdout.decode("utf-8", "replace")
 
 

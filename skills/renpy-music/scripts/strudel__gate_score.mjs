@@ -21,7 +21,7 @@
 // Requires: the asset root's verify/node_modules (@strudel/*) because lib.mjs imports them; that is why
 // the gate lives here but loads lib.mjs from the asset root. ASCII only.
 
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync, statSync } from 'fs';
 import { dirname, join } from 'path';
 import { pathToFileURL } from 'url';
 
@@ -64,7 +64,8 @@ function stripComments(s) {
 }
 const tokenize = (str) => str.split(/[\s,<>\[\]{}()*!?@:.]+/).map(t => t.trim()).filter(Boolean);
 
-if (!existsSync(file)) { writeFileSync(report, `missing file: ${file}\nRESULT: FAIL\n`); console.log('missing file: ' + file); process.exit(1); }
+const fileStat = (() => { try { return statSync(file); } catch { return null; } })();
+if (!fileStat || !fileStat.isFile()) { writeFileSync(report, `missing file or not a regular file: ${file}\nRESULT: FAIL\n`); console.log('missing file: ' + file); process.exit(1); }
 const raw = readFileSync(file, 'utf8');
 const code = stripComments(raw);
 const bytes = Buffer.byteLength(raw);

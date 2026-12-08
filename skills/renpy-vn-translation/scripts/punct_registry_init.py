@@ -1029,7 +1029,7 @@ def cmd_decide(args):
 def _run_native(tl, lang, registry):
     proc = subprocess.run([sys.executable, PUNCT_NATIVE, "--tl", tl, "--lang", lang,
                            "--dry", "--registry", registry],
-                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                          shell=False, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     return proc.returncode, proc.stdout.decode("utf-8", "replace")
 
 
@@ -1180,7 +1180,7 @@ def cmd_selftest(args):
 
     def cli(*a):
         proc = subprocess.run([sys.executable, os.path.abspath(__file__)] + list(a),
-                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                              shell=False, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         return proc.returncode, proc.stdout.decode("utf-8", "replace")
 
     def digest(p):

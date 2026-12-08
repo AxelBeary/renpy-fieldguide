@@ -12,7 +12,8 @@
 // ⚠️ 修订说明：旧版要求传入手工 table.json——本次事故证明手工参数表会过期
 //   （8 首表值错误，其中 cpm 错 = 整首速度错）。本版直接从谱面源码解析
 //   setcpm() 与 arrange() 段长，并顺手跑截尾守卫（checkTruncation 同款逻辑）。
-import { readFileSync, readdirSync } from 'fs';
+import { readFileSync, readdirSync, statSync } from 'fs';
+import { join, resolve } from 'path';
 import vm from 'vm';
 import * as core from '@strudel/core';
 import { mini } from '@strudel/mini';
@@ -20,6 +21,7 @@ import { mini } from '@strudel/mini';
 const { transpiler } = await import('@strudel/transpiler');
 
 async function loadEvents(file, total) {
+  if (!statSync(file).isFile()) throw new Error(`${file} 不是普通文件`);
   const src = readFileSync(file, 'utf8');
   const { output } = await transpiler(src);
   const m = (str, _loc) => mini(str); // ⚠️ 忽略第二参数，否则幽灵音
@@ -44,17 +46,28 @@ function tier(avgVel) {
   return '跳过（力度已健康）';
 }
 
-const scoresDir = process.argv[2] ?? '../scores';
+const scoresDir = resolve(process.argv[2] ?? '../scores');
+
+// 目录项必须是裸文件名：readdirSync 只返回名字，带分隔符/".." 的名字一律拒收，
+// 免得将来改成读外部清单时把一条 "../../x.strudel.js" 拼成目录外的路径。
+function scorePath(dir, name) {
+  if (name === '.' || name === '..' || /[\\/\0]/.test(name)) {
+    throw new Error('illegal score entry name: ' + name);
+  }
+  return join(dir, name);
+}
+
 const files = readdirSync(scoresDir).filter(f => f.endsWith('.strudel.js'));
 
 const rows = [];
 for (const f of files) {
   const name = f.replace('.strudel.js', '');
-  const src = readFileSync(`${scoresDir}/${f}`, 'utf8');
+  const file = scorePath(scoresDir, f);
+  const src = readFileSync(file, 'utf8');
   const { cpm, total } = scoreParams(src);
   if (!cpm || !total) { console.error(`⚠️ ${name}: 无 setcpm/arrange，跳过`); continue; }
   try {
-    const ev = await loadEvents(`${scoresDir}/${f}`, total);
+    const ev = await loadEvents(file, total);
     const gains = ev.map(e => Number(e.value.gain ?? 1));
     const avgVel = Math.round(gains.reduce((a, b) => a + b, 0) / gains.length * 127);
     const maxVel = Math.round(Math.max(...gains) * 127);
