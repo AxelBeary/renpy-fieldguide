@@ -4,7 +4,7 @@
 > 各技能 `SKILL.md` 回答"为什么这么做、纪律的来历"。两者配套读，本手册不重复原理。
 > **适用**：任何含 `game/tl/<语言码>/` 结构的 Ren'Py 项目。
 > **可靠性**：所有命令与判定阈值均在《海风友别》七语项目（en/es/fr/ko/pt/ru/th，1403 对话块）实跑验证，2026-09-03。2026-09-05 同项目新增 de_DE/ja_JP/zh_TW 三语**接线**已实跑验证（各 1403 块、lint 零 Exception），但三语剧情翻译施工尚未开始，翻译阶段的阈值仍只有七语实证。
-> **路径占位（本手册全文不写绝对路径，防换机失效）**：`<SK>` ＝技能库根 `~/.agents/skills`（Windows 即 `C:\Users\<你的用户名>\.agents\skills`）；`<AG>` ＝**身份正文目录**：可移植整夹 `~/.agents/agent-profile/translate/identities/{translate,review}`（2026-10-21 起唯一权威；旧 `~/.qoder-cn/agents` 只放薄指针存根、`~/.agents/agents` 已归档）。
+> **路径占位（本手册全文不写绝对路径，防换机失效）**：`<SK>` ＝技能库根 `~/.agents/skills`（Windows 即 `C:\Users\<你的用户名>\.agents\skills`）；`<AG>` ＝**身份正文目录**：可移植整夹 `~/.agents/agent-profile/translate/identities/{translate,review}`（2026-10-21 起唯一权威；`~/.agents/agents` 已归档，旧 `~/.qoder-cn` 随宿主退役不再使用）。
 > `<PROJ>` ＝项目根（你当次开工的仓）；`<GAME>` ＝`<PROJ>\game`。
 > **可移植约定**（维护本技能族时必须遵守）：①技能内脚本互相引用一律用 `os.path.dirname(os.path.abspath(__file__))` 相对定位，不写盘符；②跨技能引用用 `../<技能名>/scripts/`（以技能库根为共同父目录）；③**项目数据（台账/登记表/豁免表/译文）一律参数传入，绝不硬编码在技能里**；④**运行时产物一律写项目本地**（技能目录全机共享，写进去就是跨项目污染——`gen_whitelist.py` 现强制 `--out-dir`）；⑤文档里举例用 `<项目根>`/`<盘>` 占位符。
 换宿主只需拷贝整个技能库根目录（及子代理班子目录）即可全量迁移。

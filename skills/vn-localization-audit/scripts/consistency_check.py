@@ -17,7 +17,7 @@ agents 目录解析（按档案实际存在的位置）：
   未给 --agents 时逐个探测候选，取真正放着**整份** vn-review-*.md 的那一个；全部落空 →
   [FATAL] 逐条打印尝试过的路径并退出 1。
   2026-10-21 起候选首位＝整夹 `~/.agents/agent-profile/translate/identities/review`；
-  旧 `~/.agents/agents` 已归档；`~/.qoder-cn/agents` 现在只放**薄指针存根**（正文不在此），
+  旧 `~/.agents/agents` 已归档；旧宿主目录 `~/.qoder-cn/agents` 随宿主退役、只剩存根（正文不在此），
   has_profiles() 会识别存根标记并跳过该目录，防止把存根当档案做公共块对账。
 
 用法：python consistency_check.py [--agents <目录>] [--project <项目根>] [--tl <目录>] [--selftest]
@@ -44,8 +44,7 @@ def agents_candidates():
     # 首位＝可移植整夹（2026-10-21 起的唯一权威正文）；其余为历史落点，仅作兜底。
     return [os.path.join(home, ".agents", "agent-profile", "translate", "identities", "review"),
             os.path.join(root, "agents"),
-            os.path.join(home, ".agents", "agents"),
-            os.path.join(home, ".qoder-cn", "agents")]
+            os.path.join(home, ".agents", "agents")]
 
 
 STUB_MARK = "身份正文不在此文件"

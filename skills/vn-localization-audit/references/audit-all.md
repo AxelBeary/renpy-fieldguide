@@ -96,7 +96,7 @@ mech_scan 与 mech_lang 有 S3/S4 重叠但按上方文档要求**合跑**，计
 五类发现逐字：`DRIFT`（旧内嵌布局下公共块漂移）／`MISSING FILE`（缺两席档案之一）／`MISSING POINTER`（档案缺 shared／标点模板指针，或 shared 正文锚被删、标点模板实体缺失）／`MIXED`（同族指针档与内嵌档并存）／`NO PROFILE`（项目 `game/tl` 有该语、身份库没有对应席）。rc：`0` 全绿｜`1` 有漂移/缺失/比对不成立/路径不可用｜`2` 用法错。
 
 1. **先核 agents 目录解析到哪了**。未给 `--agents` 时按候选顺序探测“真正放着**整份** `vn-review-*.md` 的那一个”，全部落空 → `[FATAL]` 逐条打印尝试过的路径并 rc=1（**不会**静默改用不存在的默认目录）。
-   2026-10-21 起候选首位＝可移植整夹 `~/.agents/agent-profile/translate/identities/review`；其后才是 `<技能库根>/../agents` → `~/.agents/agents`（已归档）→ `~/.qoder-cn/agents`。⚠️ 注册根现在只放**薄指针存根**（正文不在此），`has_profiles()` 会读文件头识别存根标记并跳过它——所以“目录里有 `vn-review-*.md`”不再等于“有档案”。
+   2026-10-21 起候选首位＝可移植整夹 `~/.agents/agent-profile/translate/identities/review`；其余兜底为 `<技能库根>/../agents` → `~/.agents/agents`（已归档）；旧宿主目录 `~/.qoder-cn/agents` 已从候选移除（宿主退役，只剩存根）。⚠️ 注册根现在只放**薄指针存根**（正文不在此），`has_profiles()` 会读文件头识别存根标记并跳过它——所以“目录里有 `vn-review-*.md`”不再等于“有档案”。
 2. **显式注入**：`--agents <放着 vn-review-*.md 的目录>`（或整链 `audit_all.py ... --agents <目录>`）。
 3. **`NO PROFILE`／`MISSING FILE` 的修法＝补档案**：为该语补 `<PROFILE_ROOT>/identities/review/vn-review-<短码>.md` ＋ `<PROFILE_ROOT>/identities/translate/vn-translate-<短码>.md`，身份档只留指针；公共块正文在 `shared/`（旧内嵌布局才有 `DRIFT`）。
    **档案正身的唯一权威现在＝可移植整夹** `~/.agents/agent-profile/translate/identities/{review,translate}/`（仓库镜像 `agents/agent-profile/translate/`）；公共块在同夹 `shared/`。旧 `agents/_shared/` 与扁平 `agents/vn-*.md` 已退役。施工会话**不得**直接改仓库镜像，也不得往注册根塞整份正文（那里只放存根）。

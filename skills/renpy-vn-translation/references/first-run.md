@@ -327,9 +327,9 @@ token 全集与源码注释里的 `AA_TOKENS: BEGIN/END` 块**双向对账**（`
 | 2 | 项目语言桥表（覆盖 `vn-termdb\scripts\lang_map.json`） | 用 `--lang-map` 注入 `gen_whitelist`／`punct_guard`／`mech_lang`／`audit_all` |
 | 3 | 项目术语库该语词条（`termdb.yaml`／`termdb-*.yaml` 的 `forms`） | 用**短码**；改完必须重跑步 6 派生名单 |
 | 4 | 项目 `punct_registry.json` 该语键（`--registry` 注入 `punct_native` 与 `punct_guard`） | 未拍板 → **整键缺席**，别填默认形；缺席是响亮失败 |
-| 5 | 身份库两席 `<PROFILE_ROOT>/identities/review/vn-review-<短码>.md` ＋ `<PROFILE_ROOT>/identities/translate/vn-translate-<短码>.md`（`PROFILE_ROOT` 缺省 `~/.agents/agent-profile/translate`） | `consistency_check` 的 `MISSING FILE`／`MISSING POINTER`／`NO PROFILE` 查这两处；注册根 `~/.qoder-cn/agents/` 只有存根，⛔ 往那里补正文 |
+| 5 | 身份库两席 `<PROFILE_ROOT>/identities/review/vn-review-<短码>.md` ＋ `<PROFILE_ROOT>/identities/translate/vn-translate-<短码>.md`（`PROFILE_ROOT` 缺省 `~/.agents/agent-profile/translate`） | `consistency_check` 的 `MISSING FILE`／`MISSING POINTER`／`NO PROFILE` 查这两处；正文只写这一处，⛔ 往已退役的旧宿主目录补正文 |
 
-| 6 | 身份库本语标点模板＋矩阵＋存档 | 在 `<PROFILE_ROOT>` 按 `templates/new-language-checklist.md` 五步做；`tools/install_seats.py --apply` 刷注册存根；`tools/gate_profile.py` 验齐 | 缺 → `consistency` 报 `MISSING FILE`／`MISSING POINTER`，且席位没有本语判据 |
+| 6 | 身份库本语标点模板＋矩阵＋存档 | 在 `<PROFILE_ROOT>` 按 `templates/new-language-checklist.md` 五步做；`tools/install_seats.py --dest <注册根> --apply` 刷注册存根；`tools/gate_profile.py` 验齐 | 缺 → `consistency` 报 `MISSING FILE`／`MISSING POINTER`，且席位没有本语判据 |
 
 > ① `punct_native --lang all` 是**交集**口径：迭代集＝（内置 `PROFILES` ∪ `--registry` 顶层键）**∩** `game/tl` 实目录，故「内置有档案、项目无该目录」打 `[跳过]` 行，「项目有目录、无档案也无登记」打 `WARN --lang all 未覆盖` 并非 0；**别把 `[跳过]` 那几行读成「项目里有这些语」**。
 
@@ -370,5 +370,5 @@ token 全集与源码注释里的 `AA_TOKENS: BEGIN/END` 块**双向对账**（`
 | `$P\AGENTS\scripts\renpy-translation\tools\out\whitelist.json`／`badforms.json` | 步 6 **去掉 `--dry`** 的那一轮 `gen_whitelist.py`。`audit_all` 默认 `--allow-write` 关着，它的 `gen_whitelist` 步是 SKIP，**不会替你写盘** | `mech_lang` 打 `whitelist=no[MISSING]`；探针**绝不回退**技能目录里的旧名单（那是他项目残留） |
 | `…tools\out\PARTIAL.json` | `gen_whitelist.py` 崩溃自证（rc=4）时落下，下一轮跑完整**自删** | 它在＝上一轮半成功，本轮"零命中"不可信 |
 | `$P\AGENTS\artifacts\audit\SUMMARY.txt`／`.json`／`detail_*.txt` | 步 8 `audit_all.py --out-dir` | `--out-dir` 缺失或指进技能目录 → rc=2 `[MISSING]`/`[POLLUTION]`，零写盘 |
-| `<PROFILE_ROOT>/identities/{review,translate}/vn-{review,translate}-<短码>.md` | **不在技能侧**——身份库维护、技能只核查；缺席先按 `templates/new-language-checklist.md` 补两席，再跑 `<PROFILE_ROOT>/tools/install_seats.py --apply` 刷存根 | `consistency` 步报 `MISSING FILE`／`MISSING POINTER`／`NO PROFILE` |
+| `<PROFILE_ROOT>/identities/{review,translate}/vn-{review,translate}-<短码>.md` | **不在技能侧**——身份库维护、技能只核查；缺席先按 `templates/new-language-checklist.md` 补两席，再跑 `<PROFILE_ROOT>/tools/install_seats.py --dest <注册根> --apply` 刷存根 | `consistency` 步报 `MISSING FILE`／`MISSING POINTER`／`NO PROFILE` |
 | `_safewrite_backup\*`／`_safewrite_audit.jsonl` | `safewrite`，**只有 `punct_guard fix --apply` 走它** | `punct_native` 落盘不产这些文件——它没有护栏，照 §5 三段式自带副本 |
