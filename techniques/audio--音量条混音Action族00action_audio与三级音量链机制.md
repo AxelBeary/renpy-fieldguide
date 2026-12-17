@@ -14,7 +14,7 @@
 
 ## 做法
 
-### 一、Action 族清单（一手读 `00action_audio.rpy`，全 280 行，均在 `init -1500 python:` 块内，`:doc: audio_action`＝`screen_actions.html`）
+### 一、Action 族清单（一手读 `00action_audio.rpy`，全 279 行，均在 `init -1500 python:` 块内，`:doc: audio_action`＝`screen_actions.html`）
 
 | 名字 | 类型 | 干了什么（一手） |
 |---|---|---|
@@ -32,7 +32,7 @@
 2. **混音类（SetMixer/SetMute）写的是 `_preferences`，不是通道**——所以是"这一组通道的总音量/静音"，持久、跨存档。
 3. **播放类（Play/Queue/Stop/PauseAudio）写的是通道运行态**——走 `renpy.music.*`，不进 `_preferences`。
 
-### 二、音量到底怎么合成：三级相乘（一手 `renpy/audio/audio.py:482`–495）
+### 二、音量到底怎么合成：三级相乘（一手 `renpy/audio/audio.py:500`–513）
 
 ```
 mixer_volume = preferences.volumes.get(self.mixer, 1.0)          # 一级：混音器（滑条管的这级）
@@ -42,17 +42,17 @@ vol = self.chan_volume * mixer_volume * main_volume               # 三级相乘
 if preferences.mute.get(self.mixer, False): ...静音该 mixer...     # mute 独立于 volume 判定
 ```
 
-⇒ 滑条 `SetMixer("music", 0.5)` 动的是 **mixer_volume**；`renpy.music.set_volume(v, delay, channel)` 动的是该**通道的二级音量 `chan_volume`**（源码：`c.set_secondary_volume(volume, delay)`，`music.py:476`，`[SDK:renpy/audio/music.py:476]`），二者相乘。`main_volume` 对应 `preferences` 的主音量。
+⇒ 滑条 `SetMixer("music", 0.5)` 动的是 **mixer_volume**；`renpy.music.set_volume(v, delay, channel)` 动的是该**通道的二级音量 `chan_volume`**（源码：`c.set_secondary_volume(volume, delay)`，`music.py:522`，`[SDK:renpy/audio/music.py:522]`），二者相乘。`main_volume` 对应 `preferences` 的主音量。
 
 ### 三、"静音(mute) ≠ 音量 0"的机制区别
 
 - `SetMixer(..., 0.0)` 只把 `mixer_volume` 乘成 0；通道**仍在播**、`get_pos` 有值。
-- `SetMute(mixer, True)` 置 `preferences.mute[mixer]=True`：对 `stop_on_mute=True` 的通道（多数 sfx/music 通道注册时默认 true），源码 `audio.py:505` 判定后**直接停播该通道音频**——此时 `get_pos`/`is_playing` 变 None/False，行为与"音量 0"不同。
+- `SetMute(mixer, True)` 置 `preferences.mute[mixer]=True`：对 `stop_on_mute=True` 的通道（多数 sfx/music 通道注册时默认 true），源码 `audio.py:523` 判定后**直接停播该通道音频**——此时 `get_pos`/`is_playing` 变 None/False，行为与"音量 0"不同。
 - 做 UI 时"静音按钮"应走 SetMute/ToggleMute，而不是 SetMixer(0)，否则回滚/音量语义会串。
 
-### 四、`GetMixer(db=True)` 的 dB 换算口径（一手 `00action_audio.rpy:173` + `config.py:1304`）
+### 四、`GetMixer(db=True)` 的 dB 换算口径（一手 `00action_audio.rpy:173` + `config.py:1340`）
 
-`config.volume_db_range = 40`（`[SDK:renpy/config.py:1304]`）。公式 `db = volume_db_range * rv - volume_db_range`，`rv∈[0,1]`：
+`config.volume_db_range = 40`（`[SDK:renpy/config.py:1340]`）。公式 `db = volume_db_range * rv - volume_db_range`，`rv∈[0,1]`：
 - `rv=1` → `db=0`（满音量＝0 dBFS 参考）
 - `rv=0` → `db=-40`
 - 线性映射到 `[-40, 0]` dB 显示。做"分贝刻度滑条"就用它，别自己另设量程。
@@ -60,10 +60,10 @@ if preferences.mute.get(self.mixer, False): ...静音该 mixer...     # mute 独
 
 ## 出处
 
-- `[SDK:renpy/common/00action_audio.rpy]` — 全 280 行一手：`init -1500 python:`（22）、Play(28)/Queue(86)/Stop(110)/SetMixer(131，`_preferences.set_volume` 在 151)/GetMixer(157，dB 式在 173)/SetMute(178)/ToggleMute(215)/PauseAudio(250)
-- `[SDK:renpy/audio/audio.py:482]` — 三级音量相乘 + self-voicing 压低 + mute 判定（495/505）
-- `[SDK:renpy/audio/music.py:476]` — `set_volume`＝通道二级 `set_secondary_volume`（fraction of mixer）
-- `[SDK:renpy/config.py:1304]` — `volume_db_range = 40`
+- `[SDK:renpy/common/00action_audio.rpy]` — 全 279 行一手：`init -1500 python:`（22）、Play(28)/Queue(86)/Stop(110)/SetMixer(131，`_preferences.set_volume` 在 151)/GetMixer(157，dB 式在 173)/SetMute(178)/ToggleMute(215)/PauseAudio(250)
+- `[SDK:renpy/audio/audio.py:500]` — 三级音量相乘 + self-voicing 压低 + mute 判定（513/523）
+- `[SDK:renpy/audio/music.py:522]` — `set_volume`＝通道二级 `set_secondary_volume`（fraction of mixer）
+- `[SDK:renpy/config.py:1340]` — `volume_db_range = 40`
 - `[DOC:screen_actions.html]` — 上述 Action 族的公开文档页（`:doc: audio_action`）
 - 查重：`Get-ChildItem techniques -Filter audio--*` 现查无"音量条/混音 Action"卡；`techniques/` 搜"音量条"零命中
 

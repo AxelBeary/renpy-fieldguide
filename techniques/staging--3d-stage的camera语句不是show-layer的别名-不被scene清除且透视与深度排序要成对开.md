@@ -32,8 +32,8 @@
 ## 出处
 
 - `[DOC:3dstage.html]` — 坐标系、`camera` 语句、`perspective`、`gl_depth`、`matrixtransform`、`point_to`、默认 z 计算。
-- `[SDK:renpy/parser.py:851]` — `camera_statement` 的解析：层名可省略、`at` 列表、`:` 块走 ATL。
-- `[SDK:renpy/ast.py:1415]` — `class Camera(Node)`。
+- `[SDK:renpy/parser.py:855]` — `camera_statement` 的解析：层名可省略、`at` 列表、`:` 块走 ATL。
+- `[SDK:renpy/ast.py:1452]` — `class Camera(Node)`。
 - `[SDK:renpy/display/transform.py:35]` — `class Camera`。
 - `[DOC:changelog.html]` — 「Camera Statement」条目挂在 7.4.6；「Camera/Perspective Improvements」在 7.4.9（修 `camera` 与 move 转场的冲突）。
 - B站线索（只当选题）：Lyceenee「renpy 引擎 camera 插件介绍」`BV1Y34y1i7kz`（官方 camera 之前的插件路线）；アキナ「360° 环绕场景」`BV1iuM36LE8P`（等距柱状投影思路）。

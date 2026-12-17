@@ -12,7 +12,7 @@
 3. 引擎侧两种写法等价，差异纯在工具的文本级解析——所以"可达性图算错"只发生在相对点号式那批标签上。
 
 ## 出处
-- `[SDK:renpy/lexer.py:1176-1219]`（`set_global_label`/`label_name` 拼 `global.local`）、`[SDK:renpy/parser.py:1107-1110,686,740,753,761]`（label/menu/jump/call 走 label_name）、`[SDK:renpy/common/00console.rpy:990]`（拒绝未限定局部标签）、`[DOC:label.html]`、`[DOC:changelog.html]` 8.5.0 "Local Labels"（放宽为可跨文件挂任意全局标签）。
+- `[SDK:renpy/lexer.py:1191-1233]`（`set_global_label`/`label_name` 拼 `global.local`）、`[SDK:renpy/parser.py:1111-1114,690,744,757,765]`（label/menu/jump/call 走 label_name）、`[SDK:renpy/common/00console.rpy:990]`（拒绝未限定局部标签）、`[DOC:label.html]`、`[DOC:changelog.html]` 8.5.0 "Local Labels"（放宽为可跨文件挂任意全局标签）。
 - 工具正则 `[reachability_graph.py:45-46,56-57,181-182]`。机制详解见 `skills/renpy-extend/references/statement-contract.md` §7。
 
 ## 验证状态

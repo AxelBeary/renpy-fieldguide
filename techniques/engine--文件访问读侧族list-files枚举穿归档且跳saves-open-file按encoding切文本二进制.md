@@ -14,7 +14,7 @@
 
 ### ① `renpy.list_files(common=False)`——枚举自带资源的唯一正道（✅ 源码级）
 
-`[SDK:renpy/exports/loaderexports.py:133]`：遍历 `renpy.loader.listdirfiles(common)`，**跳过 `saves/` 前缀**，`rv.sort()` 后返回，`/` 作目录分隔符。要点：
+`[SDK:renpy/exports/loaderexports.py:138]`：遍历 `renpy.loader.listdirfiles(common)`，**跳过 `saves/` 前缀**，`rv.sort()` 后返回，`/` 作目录分隔符。要点：
 
 - 一次覆盖 **game 目录 + 全部 RPA 归档**（是"自带资源"的全集，不含外部下载）。
 - **默认不含引擎 common 目录**，要连 `renpy/common` 一起列才传 `common=True`。
@@ -23,26 +23,26 @@
 
 ### ② `renpy.open_file(fn, encoding=None, directory=None)`——返回型由 encoding 决定（✅ 源码级）
 
-`[SDK:renpy/exports/loaderexports.py:72]`：`renpy.loader.load(fn, directory=…)` → `io.BufferedReader` → 若 encoding 非空再包 `io.TextIOWrapper(errors="surrogateescape")`。要点：
+`[SDK:renpy/exports/loaderexports.py:73]`：`renpy.loader.load(fn, directory=…)` → `io.BufferedReader` → 若 encoding 非空再包 `io.TextIOWrapper(errors="surrogateescape")`。要点：
 
 - **只读**文件对象（官方定性），走标准搜索：game 目录 / RPA 归档 / Android asset。
 - `encoding` 三态：给字符串＝文本模式按该编码；`False`＝显式二进制；`None`（默认）取 `config.open_file_encoding`，**多数情况下等价二进制**。⇒ 想 `read().decode()` 之外直接拿 `str`，必须显式传 `encoding="utf-8"`，别假设 `None` 就是文本。本仓 `00compat.rpy` 读 `script_version.txt` 正是显式 `open_file("script_version.txt","utf-8")`，可当范式。
 - `directory` 非 None 时：game 目录里找不到，就把它**前置到文件名再搜一次**（一次回退，不是搜树）。
-- `renpy.file(fn, encoding=None)` 只是 `open_file` 的**兼容别名**（`loaderexports.py:112`），新代码统一用 `open_file`。另有一个**未文档**的 `renpy.notl_file(fn)`（`loaderexports.py:123`，`tl=False` 不搜翻译前缀），⚠️ 未文档、勿当 API 抄。
+- `renpy.file(fn, encoding=None)` 只是 `open_file` 的**兼容别名**（`loaderexports.py:117`），新代码统一用 `open_file`。另有一个**未文档**的 `renpy.notl_file(fn)`（`loaderexports.py:128`，`tl=False` 不搜翻译前缀），⚠️ 未文档、勿当 API 抄。
 
 ### ③ `renpy.loadable(...)` 的 `directory=` / `tl=` 语义（补，不重复"穿归档"）
 
-"能从磁盘**或归档内部**加载即为真"这条已被两卡登记，这里只补参数面（`[SDK:renpy/exports/loaderexports.py:33]`）：`tl=True`（默认）会把**当前语言的翻译子目录**一并纳入搜索——多语言包里判"这张图/这个文件是不是靠 tl 覆盖提供的"就靠它；`directory=` 同 open_file 的前置回退。⇒ 判"某资源在不在（含 tl 覆盖）"用 `loadable`，判"在哪个目录"用 `list_files`。
+"能从磁盘**或归档内部**加载即为真"这条已被两卡登记，这里只补参数面（`[SDK:renpy/exports/loaderexports.py:30]`）：`tl=True`（默认）会把**当前语言的翻译子目录**一并纳入搜索——多语言包里判"这张图/这个文件是不是靠 tl 覆盖提供的"就靠它；`directory=` 同 open_file 的前置回退。⇒ 判"某资源在不在（含 tl 覆盖）"用 `loadable`，判"在哪个目录"用 `list_files`。
 
 ### ④ `renpy.image_size(im)` 与 `fsencode/fsdecode`
 
-- `image_size`（`[SDK:renpy/exports/displayexports.py:755]`）：**从盘读+解压，不走 image cache，官方明写"可能很慢"**。⇒ 批量核图尺寸（审计/生成 assets_map）时放在离线批处理里跑，别塞进渲染热路径或每帧调。
-- `fsencode(s, force=False)` / `fsdecode(s)`（`loaderexports.py:159/178`）：unicode↔文件系统编码互转。处理非 ASCII 资源名（本仓 scan 对非 ASCII 图像名报 WARN 的跨平台风险）时，与引擎交互路径前先对齐编码。
+- `image_size`（`[SDK:renpy/exports/displayexports.py:783]`）：**从盘读+解压，不走 image cache，官方明写"可能很慢"**。⇒ 批量核图尺寸（审计/生成 assets_map）时放在离线批处理里跑，别塞进渲染热路径或每帧调。
+- `fsencode(s, force=False)` / `fsdecode(s)`（`loaderexports.py:164/182`）：unicode↔文件系统编码互转。处理非 ASCII 资源名（本仓 scan 对非 ASCII 图像名报 WARN 的跨平台风险）时，与引擎交互路径前先对齐编码。
 
 ## 出处
 
 - [DOC:file_python.html]（六函数官方签名）。
-- ✅ 一手（本机 8.5.3 源码级）：`list_files` 跳 `saves/`+排序、`open_file` 的 `BufferedReader/TextIOWrapper` 分支与 `config.open_file_encoding`、`file` 为别名、`loadable(tl/directory)`、`notl_file` 未文档，均在 `[SDK:renpy/exports/loaderexports.py:33-155]` 读到实现体；`image_size` 无缓存 `[SDK:renpy/exports/displayexports.py:755]`。
+- ✅ 一手（本机 8.5.3 源码级）：`list_files` 跳 `saves/`+排序、`open_file` 的 `BufferedReader/TextIOWrapper` 分支与 `config.open_file_encoding`、`file` 为别名、`loadable(tl/directory)`、`notl_file` 未文档，均在 `[SDK:renpy/exports/loaderexports.py:30-160]` 读到实现体；`image_size` 无缓存 `[SDK:renpy/exports/displayexports.py:783]`。
 - [DOC:incompatible.html]（6.99.13 起 list_files 改标准序，治同名随机）。
 - 交叉指针：`techniques/engine--运行期可写目录…`（写侧，与本卡读侧互补；exists/loadable 穿归档以其为准）、`techniques/save--内容补丁装没装…`（第7条 loadable 判在）、`skills/renpy-assets/references/duplicate-image-names.md`（同名生效序须与 list_files 同口径）、`skills/renpy-assets/references/release.md`（发布前资源枚举用本卡）。
 

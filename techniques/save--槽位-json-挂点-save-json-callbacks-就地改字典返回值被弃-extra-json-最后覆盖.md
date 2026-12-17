@@ -36,8 +36,8 @@ init python:
 
 ## 出处
 
-- `[SDK:renpy/loadsave.py:205-211]`（5 个默认键构造）、`:213-214`（`for i in config.save_json_callbacks: i(json)`——**无返回值接收**）、`:216-219`（extra_json.update 后 json_dumps）、`:135`（`save` 签名含 `extra_json`）、`:560-581`（`slot_json`）、`:720-762`（`wrap_json`→RevertableDict）。
-- `[SDK:renpy/config.py:532]`（`save_json_callbacks = []`）。
+- `[SDK:renpy/loadsave.py:291-297]`（5 个默认键构造）、`:299-300`（`for i in config.save_json_callbacks: i(json)`——**无返回值接收**）、`:302-305`（extra_json.update 后 json_dumps）、`:214`（`save` 签名含 `extra_json`）、`:656-677`（`slot_json`）、`:816-858`（`wrap_json`→RevertableDict）。
+- `[SDK:renpy/config.py:549]`（`save_json_callbacks = []`）。
 - `[SDK:renpy/common/00action_file.rpy:280-321]`（`FileJson` 读 `renpy.slot_json`、默认键清单、`key=None` 回整 dict）、`:324-332`（`FileSaveName`＝`FileJson(..., "_save_name")`）。
 - `[DOC:config.html]`（`save_json_callbacks` 原文："Each callback is called with a Python dictionary that will eventually be saved … should modify that dictionary"；`_-prefixed keys … should not be changed`；`init python` append 样例；"FileJson(slot) and renpy.slot_json(slot) will recover the state of the d dict … at the moment the game was saved"）。
 - `[DOC:save_load_rollback.html]`（`renpy.slot_json` 返回字段清单含自定义字段）。

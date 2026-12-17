@@ -22,13 +22,13 @@ transform bad_loop:
     repeat
 ```
 
-原理：`repeat` 无限重启时，引擎在渲染帧检测"一个周期零推进"，判定真死循环并抛 `Exception: ATL appears to be in an infinite loop.`（[SDK:renpy/atl.py:993]），崩栈直接定位到 ATL 源码行。只要块内有时长（`linear 0.05 xoffset 8` 这类），循环正常运转。
+原理：`repeat` 无限重启时，引擎在渲染帧检测"一个周期零推进"，判定真死循环并抛 `Exception: ATL appears to be in an infinite loop.`（[SDK:renpy/atl.py:1098]），崩栈直接定位到 ATL 源码行。只要块内有时长（`linear 0.05 xoffset 8` 这类），循环正常运转。
 
 另一个关键事实：**有时长的 ATL 无限循环只作用于显示层，不阻塞脚本语句推进**——`breathe` 挂在立绘上，后面的 say/pause 照常走，待机动画与剧情推进互不干扰。
 
 ## 出处
 
-- [SDK:renpy/atl.py:993]（内建防护抛出点）
+- [SDK:renpy/atl.py:1098]（内建防护抛出点）
 - 沙盒实测 C1-c 原文如下（逐字抄自 C1 六项实证记录 `c1-verdicts-raw.md` C1-c 段 L31-L32 / L34 / L36：阴性三形态正常推进 + 阳性零时长触发异常）：
 
   ```text

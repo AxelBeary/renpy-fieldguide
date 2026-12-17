@@ -33,7 +33,7 @@ translate ko_KR style say_label:
 
   ⚠ 草稿里的 `:521/:526` 行号现已失效（`a5-probe-log.txt` 被后续跑批复写，见台账），读数本身以草稿摘录为准。
 - 某在制项目 game/tl/ko_KR/korean_fonts.rpy:1-4 注释互证（「只改 gui.* 变量无效……必须用官方按语言翻译样式写法」），:6-31 即乙派落地实例。
-- 甲派写法形态来源：某在制项目 tl/ko_KR|th_TH/style_fonts.rpy:4-10（`translate <lang> python: gui.*_font=...`，见 projects-findings.md §一6）；机制侧（切语言时 clean_store 回滚 gui + 重放 defaults + 重跑 tl python 块）见 a4-findings.md §1 [SDK:renpy/translation/__init__.py:786-808]。
+- 甲派写法形态来源：某在制项目 tl/ko_KR|th_TH/style_fonts.rpy:4-10（`translate <lang> python: gui.*_font=...`，见 projects-findings.md §一6）；机制侧（切语言时 clean_store 回滚 gui + 重放 defaults + 重跑 tl python 块）见 a4-findings.md §1 [SDK:renpy/translation/__init__.py:787-809]。
 
 ## 验证状态
 

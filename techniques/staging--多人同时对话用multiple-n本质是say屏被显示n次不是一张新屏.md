@@ -35,8 +35,8 @@
 ## 出处
 
 - `[DOC:multiple.html]` — 语法、实现方式、style 命名、限制清单。
-- `[SDK:renpy/ast.py:227]` — `multiple: int | None` 字段。
-- `[SDK:renpy/ast.py:1042]` — 从 arguments 求值 `multiple`。
+- `[SDK:renpy/ast.py:228]` — `multiple: int | None` 字段。
+- `[SDK:renpy/ast.py:1071]` — 从 arguments 求值 `multiple`。
 - B站线索（只当选题）：アキナ「多对话框和文本效果演示」`BV1CaC1BgEpX`。
 
 ## 验证状态

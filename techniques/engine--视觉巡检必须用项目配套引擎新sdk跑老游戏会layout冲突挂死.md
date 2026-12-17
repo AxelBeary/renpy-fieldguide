@@ -19,7 +19,7 @@
 
 ## 出处
 
-《海风友别》2026-09-22 九语运行时视觉巡检批实测（该游戏按 8.4.1 写，本机 SDK 是 8.5.3.26051504）。冲突面：8.5 的新 `_layout`（如 `screen_main_menu.rpym`）与游戏自带 `screens.rpy` 同名结构相撞。
+某项目2026-09-22 九语运行时视觉巡检批实测（该游戏按 8.4.1 写，本机 SDK 是 8.5.3.26051504）。冲突面：8.5 的新 `_layout`（如 `screen_main_menu.rpym`）与游戏自带 `screens.rpy` 同名结构相撞。
 
 分域口径的项目级事实源：本仓 `AGENTS.md` 关键事实第 7 条。流水线与坑表：`skills/renpy-visual-scan/SKILL.md` 与 `skills/renpy-visual-scan/references/harness-template.md`。
 

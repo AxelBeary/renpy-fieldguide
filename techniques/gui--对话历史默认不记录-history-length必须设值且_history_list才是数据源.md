@@ -37,7 +37,7 @@
 ## 出处
 
 - `[DOC:history.html]` — `config.history_length`、`_history`、`_history_list`、HistoryEntry 全字段、`config.history_callbacks`、`RollbackToIdentifier`。
-- `[SDK:renpy/config.py:755]` — `history_length = None`。
+- `[SDK:renpy/config.py:772]` — `history_length = None`。
 - `[SDK:renpy/common/00library.rpy:475]` — `default _history_list = [ ]`。
 - B站线索（只当选题）：黑凤梨「renpy 素材包 - 历史界面」`BV1aYyhYoEjS`；永远的空之女王「自定义历史记录界面」`BV11xDqYEETf`。
 

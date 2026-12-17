@@ -18,8 +18,8 @@
 
 ## 出处
 
-- `[SDK:renpy/sl2/slast.py:2112-2115]`（有参数分支：`ast.parameters is not None` → `scope.update(parameters.apply(...))`，不并 context.scope）、`[SDK:renpy/sl2/slast.py:2123-2125]`（无参数分支：`scope.clear(); scope.update(context.scope); scope.update(kwargs)`）。
-- 老式（非 SL2）目标屏同理由运行时兑现：`[SDK:renpy/display/screen.py:1504-1513]`。
+- `[SDK:renpy/sl2/slast.py:2153-2156]`（有参数分支：`ast.parameters is not None` → `scope.update(parameters.apply(...))`，不并 context.scope）、`[SDK:renpy/sl2/slast.py:2162-2164]`（无参数分支：`scope.clear(); scope.update(context.scope); scope.update(kwargs)`）。
+- 老式（非 SL2）目标屏同理由运行时兑现：`[SDK:renpy/display/screen.py:1545-1554]`。
 - 机制全文：`skills/renpy-ui/references/screen-mechanics.md` §2。
 
 ## 验证状态

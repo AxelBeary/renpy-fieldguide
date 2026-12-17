@@ -48,7 +48,7 @@ init python:
 
 ## 出处
 
-- `[SDK:renpy/persistent.py:144-145]`（`_update()` 末尾 `cb(self)`）、`:57,99`（新建/清时 `_version=config.version`）、`:316`（`register_persistent`）、`:348-361`（`default_merge`/`dictset_merge` 与四条预注册）、`:364`（`merge` 按时间戳选新旧）、`:429-458`（`update()` 遍历磁盘副本 merge）、`:103`（`_update` 定义）。
+- `[SDK:renpy/persistent.py:145-146]`（`_update()` 末尾 `cb(self)`）、`:58,100`（新建/清时 `_version=config.version`）、`:317`（`register_persistent`）、`:349-362`（`default_merge`/`dictset_merge` 与四条预注册）、`:365`（`merge` 按时间戳选新旧）、`:441-479`（`update()` 遍历磁盘副本 merge）、`:104`（`_update` 定义）。
 - `[DOC:persistent.html]`（"persistent data is loaded before `init python` blocks are run"；merge 段"taking the value of the field that was updated more recently"；`register_persistent('endings', merge_endings)` 官方样例）。
 - `[DOC:config.html]`（`config.persistent_callback` 原文："must be set with either the define statement, or inside a `python early` block"；"A value of None implies that the data predates this feature being added in Ren'Py 8.4"；`migrate_persistent` 骨架样例）。
 - `[DOC:changelog.html]`（8.4.0 段：persistent_callback + `_version` 同批引入，用于迁移 persistent）。

@@ -18,8 +18,8 @@
 ## 出处
 
 - 动作自带刷：`[SDK:renpy/common/00action_data.rpy:129-136]`（`ScreenVariable.__call__`：`cs.scope[self.name]=self.value_to_set(); renpy.restart_interaction()`）。
-- set 不刷 + 只写 scope + default 建议：`[SDK:renpy/display/screen.py:1229-1265]`（docstring 1234-1236 与末句 1265）。
-- restart 语义（置 `interface.restart_interaction=True`、仅交互内有效）：`[SDK:renpy/exports/displayexports.py:723-739]`。
+- set 不刷 + 只写 scope + default 建议：`[SDK:renpy/display/screen.py:1252-1288]`（docstring 1234-1236 与末句 1265）。
+- restart 语义（置 `interface.restart_interaction=True`、仅交互内有效）：`[SDK:renpy/exports/displayexports.py:751-767]`。
 - 机制全文：`skills/renpy-ui/references/screen-mechanics.md` §3/§4。
 
 ## 验证状态

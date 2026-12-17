@@ -24,9 +24,9 @@
 ## 出处
 
 - `[SDK:renpy/savetoken.py:81-96]`（`sign_data`）、`:99-121`（`verify_data`）、`:141-186`（`check_load` 短路 + UNKNOWN_TOKEN/TRUST_TOKEN 弹窗）、`:188-199`（`check_persistent`）、`:202-219`（`create_token`，NIST256p）、`:221-239`（`upgrade_savefile`）、`:290-353`（`init_tokens`：save_directory None→should_upgrade、token_dir=path_to_saves "tokens"、处理 config.save_token_keys）、`:368-383`（`get_save_token_keys`）。
-- `[SDK:renpy/loadsave.py:128]`（zip 写 `signatures=sign_data(self.log)`）、`:622-625`（`load()` 先 `check_load`）。
-- `[SDK:renpy/persistent.py:480-484]`（persistent 写入含 `sign_data`）。
-- `[SDK:renpy/config.py:1366]`（`save_token_keys = []`）。
+- `[SDK:renpy/loadsave.py:207]`（zip 写 `signatures=sign_data(self.log)`）、`:718-721`（`load()` 先 `check_load`）。
+- `[SDK:renpy/persistent.py:530-538]`（persistent 写入含 `sign_data`）。
+- `[SDK:renpy/config.py:1402]`（`save_token_keys = []`）。
 - `[DOC:config.html]`（`config.save_token_keys` 原文："a list of keys that the game will trust when loading a save file … allow the game's creator to distribute save files … without displaying a warning"；`print(renpy.get_save_token_keys())` 取钥；"must be set with a define statement, or in a python early block"）。
 - 收敛总表见 `docs/facts/persistence-api-facts.md` §三、§六 S7。
 

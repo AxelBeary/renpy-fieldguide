@@ -11,7 +11,7 @@
 5. **等价形式有代价**：给 CDS 配纯函数等价体时清楚——用等价形式会**丢 lint 检查与预测优化**、部分特性失效（如"跳过已看过"只有原生 say 有）；proxy functions 是把普通函数当角色用的反方向，`interact=True` 恒被传入、务必 `**kwargs` 转发或忽略。
 
 ## 出处
-- `[SDK:renpy/parser.py:1083-1102]`（early/hide/in store→EarlyPython）、`[SDK:renpy/common/00voice.rpy:602]`（`python early hide:`）、`[SDK:renpy/importer.py:142-360,220,340-351]`（meta-path importer / `_ren.py` 排除 / `add_python_directory`）。`[DOC:namespaces.html]`（init 命名空间冒号约定、ui/im 废弃）、`[DOC:statement_equivalents.html]`（等价代价、proxy functions、`interact=True`）。
+- `[SDK:renpy/parser.py:1087-1106]`（early/hide/in store→EarlyPython）、`[SDK:renpy/common/00voice.rpy:602]`（`python early hide:`）、`[SDK:renpy/importer.py:142-361,221,341-352]`（meta-path importer / `_ren.py` 排除 / `add_python_directory`）。`[DOC:namespaces.html]`（init 命名空间冒号约定、ui/im 废弃）、`[DOC:statement_equivalents.html]`（等价代价、proxy functions、`interact=True`）。
 - 逐键/正面版全表见 `skills/renpy-extend/references/statement-contract.md` §3–§4。
 
 ## 验证状态
@@ -23,4 +23,4 @@
 - 把 say 的关键路径全用 `$renpy.say(...)` 等价体写 ❌——丢 lint/预测/跳过已看，等于自废检查。
 
 ## 升级条件
-`python early` 语义（`parser.py:1083`）、`importer` 的 `_ren.py`/`add_python_directory`、或 `namespaces.html` 冒号约定变动即复核；SDK 版本绑定 / 180 天。
+`python early` 语义（`parser.py:1087`）、`importer` 的 `_ren.py`/`add_python_directory`、或 `namespaces.html` 冒号约定变动即复核；SDK 版本绑定 / 180 天。

@@ -42,7 +42,7 @@
    textbutton "开始" action Start() mouse "button"
    ```
 
-7. **选择优先级**（`renpy/display/core.py:1771` 的 `get_mouse_names`）：
+7. **选择优先级**（`renpy/display/core.py:1907` 的 `get_mouse_names`）：
    **当前焦点 displayable 的 mouse → interface 级 mouse → `store.default_mouse` → `"default"`**；鼠标按下时对每个候选名先试 `pressed_<name>`。
 
 8. `config.mouse_focus_clickthrough` 控制"点击让窗口获得焦点的那一下是否也传给游戏"；桌面端窗口失焦后第一次点击是否生效与它有关。
@@ -50,8 +50,8 @@
 ## 出处
 
 - `[DOC:mouse.html]` — 两套光标系统、十个状态、`pressed_`、20 fps、硬件尺寸、`MouseDisplayable`、`config.mouse_displayable`。
-- `[SDK:renpy/display/core.py:1771]` — `get_mouse_names()` 的优先级与 `pressed_` 展开。
-- `[SDK:renpy/display/core.py:1798]` — `get_mouse_name()` 的 pressed 回退（`pressed_default` → 非按下同名 → `default`）。
+- `[SDK:renpy/display/core.py:1907]` — `get_mouse_names()` 的优先级与 `pressed_` 展开。
+- `[SDK:renpy/display/core.py:1934]` — `get_mouse_name()` 的 pressed 回退（`pressed_default` → 非按下同名 → `default`）。
 - `[SDK:renpy/sl2/slproperties.py:172]` — button 的 `mouse` 属性。
 - `[SDK:renpy/sl2/slproperties.py:208]` — bar 的 `mouse` 属性。
 - `[DOC:config.html]` — `config.mouse_focus_clickthrough`。

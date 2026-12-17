@@ -35,7 +35,7 @@ lint 能查的与不能查的，先分清：
 
 ## 出处
 
-- ✅ `（未公开的内部台账）` §4.3、§6.2：作者自述「**我全文核实过，lint 不检查 label 可达性**（无 unreachable / dead code 类检查）」，核实方式是对 `<RenPySDK>\doc` 的 **113 页官方文档全文检索**
+- ✅ `（未公开的内部台账）` §4.3、§6.2：作者自述「**我全文核实过，lint 不检查 label 可达性**（无 unreachable / dead code 类检查）」，核实方式是对 `<RenPySDK>\doc` 的 **8.5.3 的 113 页官方文档全文检索**
 - `[DOC:testcases.html]` + `[SDK:<RenPySDK>\tutorial\game\testcases.rpy]`：官方测试框架实存，含 `parameter language = ["french", None]` 参数化多语言回归
 - `[DOC:developer_tools.html]` 官方原话：**"using Lint is not a substitute for thorough testing"**
 - `[DOC:rooms.html]`：Gallery / MusicRoom

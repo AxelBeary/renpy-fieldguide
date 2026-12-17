@@ -37,8 +37,8 @@
 ## 出处
 
 - `[DOC:rooms.html]` — Replay 一节：`Replay` / `EndReplay` / `renpy.call_replay` / `renpy.end_replay` / `_in_replay` / `config.enter_replay_transition` / `config.exit_replay_transition` / `config.replay_scope`。
-- `[SDK:renpy/common/00action_other.rpy:441]` — `class Replay(Action, DictEquality)`。
-- `[SDK:renpy/common/00action_other.rpy:482]` — `class EndReplay(Action, DictEquality)`。
+- `[SDK:renpy/common/00action_other.rpy:479]` — `class Replay(Action, DictEquality)`。
+- `[SDK:renpy/common/00action_other.rpy:520]` — `class EndReplay(Action, DictEquality)`。
 - B站线索（只当选题）：アキナ「回想功能、回想界面、定义列表数据和循环遍历」`BV16DKq6sErv`。
 
 ## 验证状态

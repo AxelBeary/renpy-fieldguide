@@ -25,16 +25,16 @@
 **问 2：信任链在不在？谁验？**
 找三样：`updates.ecdsa`、`rpu_digest` 字段、公钥文件。判据：
 `rpu_digest` 是对 file list **原始字节**再算一次 sha256，不匹配就抛 `File list digest does not match.`
-[SDK:renpy/common/00updater.rpy:464]；公钥按三级回退取（更新目录 `key.pem` → `basedir/public_key.pem` → `basedir/update/key.pem`）
-[SDK:renpy/common/00updater.rpy:901]–[SDK:renpy/common/00updater.rpy:910]，取到才把"必须验签"置真 [:913]。
-**必查项**：`updates.json` 里的 `monkeypatch` 字段会被 `exec` [SDK:renpy/common/00updater.rpy:975]
+[SDK:renpy/common/00updater.rpy:423]；公钥按三级回退取（更新目录 `key.pem` → `basedir/public_key.pem` → `basedir/update/key.pem`）
+[SDK:renpy/common/00updater.rpy:800]–[SDK:renpy/common/00updater.rpy:809]，取到才把"必须验签"置真 [:812]。
+**必查项**：`updates.json` 里的 `monkeypatch` 字段会被 `exec` [SDK:renpy/common/00updater.rpy:874]
 ⇒ 更新服务端等于远程代码执行入口；审计别人发行物时，这一字段只要出现就要单独记录（不是可选项）。
 
 **问 3：版本口径对不对？**
-判据：**只做等值比较**，没有 semver 排序 [SDK:renpy/common/00updater.rpy:1030] ⇒ 服务端把 version 写小也照样"有更新"（可降级），
+判据：**只做等值比较**，没有 semver 排序 [SDK:renpy/common/00updater.rpy:919] ⇒ 服务端把 version 写小也照样"有更新"（可降级），
 写"版本号必须递增"是失实。本地账本 `update/current.json` **不含哈希也不含尺寸**，只有三类名字数组
 [SDK:renpy/update/common.py:277] ⇒ 手工替换文件不会改账本，更新器会认为"已装且相同"，永远不修。
-强推通道：`force` 入参或 `RENPY_FORCE_UPDATE` [SDK:renpy/common/00updater.rpy:185]。
+强推通道：`force` 入参或 `RENPY_FORCE_UPDATE` [SDK:renpy/common/00updater.rpy:162]。
 
 **问 4：增量的粒度是什么？**（决定"改一张图要重下多少"）
 判据：段（segment）上限 2 MiB [SDK:renpy/update/common.py:171]、块文件上限 50 MiB [SDK:renpy/update/generate.py:39]、
@@ -46,14 +46,14 @@ zlib 收益不足 5% 就不压 [SDK:renpy/update/generate.py:130]；**RPA 归档
 ② 残留的 `.new.rpu` 被改名 `.old.rpu` 当**增量数据源**复用 [SDK:renpy/update/update.py:257]；
 ③ 只有段哈希不匹配才中止 [SDK:renpy/update/update.py:544]–[SDK:renpy/update/update.py:548]（**已写入的段不回滚**）；
 ④ 删不掉的进 `update/deferred.txt`（`R`/`D` 两命令）+ `update/deleted/`，下次启动先 `sleep(3)` 再消化
-[SDK:renpy/update/deferred.py:142]。⇒ 取证动作：目标目录里若同时存在 `*.new.rpu`、`deferred.txt`、`update/deleted/` 非空，
+[SDK:renpy/update/deferred.py:139]。⇒ 取证动作：目标目录里若同时存在 `*.new.rpu`、`deferred.txt`、`update/deleted/` 非空，
 说明**上一轮没跑完**，此时任何"补丁没生效"的结论都要推迟，先看这一轮收尾。
 
 **问 6：装完之后引擎会不会真用它？**
 判据：`get_alternate_base()` 读 `update/version.json` 里各模块的 `renpy_version` **前三段**与当前引擎比较，
-不等就退回原 `basedir`（下载目录整体失效）[SDK:renpy/bootstrap.py:124]–[SDK:renpy/bootstrap.py:190]。
+不等就退回原 `basedir`（下载目录整体失效）[SDK:renpy/bootstrap.py:102]–[SDK:renpy/bootstrap.py:168]。
 ⇒ 这一条同时解释"官方 DLC 首次安装为什么会传全部数据"（`add_dlc_state` 把新模块 `version` 写成 0 触发等值不等
-[SDK:renpy/common/00updater.rpy:998]）与"下载器游戏必须同引擎版本"的文档要求 [DOC:downloader.html]。
+[SDK:renpy/common/00updater.rpy:887]）与"下载器游戏必须同引擎版本"的文档要求 [DOC:downloader.html]。
 收尾还有 `set_xbit()`（`chmod 0o755`，失败抛错）[SDK:renpy/update/update.py:623] ⇒ "更新成功但 Linux 启动不了"的第一刀在这。
 
 **两路线选型（问 3/问 6 的推论，可直接答）**：
@@ -67,13 +67,13 @@ zlib 收益不足 5% 就不压 [SDK:renpy/update/generate.py:130]；**RPA 归档
 ## 出处
 
 - 引擎一手回读（行号全部本轮或上轮回读核实）：
-  [SDK:renpy/common/00updater.rpy:185]、[SDK:renpy/common/00updater.rpy:464]、[SDK:renpy/common/00updater.rpy:975]、
-  [SDK:renpy/common/00updater.rpy:901]、[SDK:renpy/common/00updater.rpy:998]、[SDK:renpy/common/00updater.rpy:1030]、
+  [SDK:renpy/common/00updater.rpy:162]、[SDK:renpy/common/00updater.rpy:423]、[SDK:renpy/common/00updater.rpy:874]、
+  [SDK:renpy/common/00updater.rpy:800]、[SDK:renpy/common/00updater.rpy:887]、[SDK:renpy/common/00updater.rpy:919]、
   [SDK:renpy/common/00updater.rpy:987]、[SDK:renpy/update/generate.py:130]、[SDK:renpy/update/common.py:171]、
   [SDK:renpy/update/common.py:181]、[SDK:renpy/update/common.py:277]、[SDK:renpy/update/download.py:130]、
   [SDK:renpy/update/download.py:209]、[SDK:renpy/update/generate.py:39]、[SDK:renpy/update/update.py:257]、
   [SDK:renpy/update/update.py:459]、[SDK:renpy/update/update.py:544]、[SDK:renpy/update/update.py:623]、
-  [SDK:renpy/update/deferred.py:142]、[SDK:renpy/bootstrap.py:124]、[SDK:launcher/game/web.rpy:55]
+  [SDK:renpy/update/deferred.py:139]、[SDK:renpy/bootstrap.py:102]、[SDK:launcher/game/web.rpy:55]
 - 官方页：[DOC:updater.html]、[DOC:downloader.html]、[DOC:build.html]
 - 本仓长期资产：`docs/facts/updater-distribution-facts.md`（【卡1】机制层全文）、
   `docs/facts/mod-loading-and-multilang-layout.md`（【卡2】§三、§四 离线挂载与切包）、
@@ -85,8 +85,8 @@ zlib 收益不足 5% 就不压 [SDK:renpy/update/generate.py:130]；**RPA 归档
 ⚠️ **全程静态取证**：本并行期禁启引擎（契约 §三.1），六问都没有实机正向复现。
 已核实的是"这些字段/分支/字符串在源码与官方页里确实存在且行号可翻"；
 **未证实**的是各失败路径的真实用户可见表现（例如"非 206 静默回退"是从代码分支读出，未抓包验证）。
-🔁 两路互证的两条：`public_key.pem` 放进 base（[DOC:downloader.html] 文档要求 × [SDK:renpy/common/00updater.rpy:905] 源码回退）；
-`set_xbit` 与 `xbit_patterns`（运行期 [SDK:renpy/update/update.py:623] × 打包期 [SDK:renpy/common/00build.rpy:311]）。
+🔁 两路互证的两条：`public_key.pem` 放进 base（[DOC:downloader.html] 文档要求 × [SDK:renpy/common/00updater.rpy:804] 源码回退）；
+`set_xbit` 与 `xbit_patterns`（运行期 [SDK:renpy/update/update.py:623] × 打包期 [SDK:renpy/common/00build.rpy:312]）。
 
 ## 反例
 
@@ -96,8 +96,8 @@ zlib 收益不足 5% 就不压 [SDK:renpy/update/generate.py:130]；**RPA 归档
 - **不要**在 zsync 路径上花时间：官方称其过时 [DOC:updater.html]、默认 `build.update_formats=["rpu"]` [DOC:build.html]；
   8.6.2 已把 zsync/`unpack()` 分支整条移除（8.5.3 该分支曾有一处调用 `renpy.update.deferred.defer_unlink` 而 `deferred.py` **无此定义**，随移除消失，【卡1】§四-8）。
 - **不要**把"没有 `update/` 目录"读成"这游戏不支持更新"——mac app 包的更新器本就不可用 [DOC:build.html]，
-  而 `android/ios/web` 三内置包全部 `update=False, dlc=True` [SDK:renpy/common/00build.rpy:430]–[SDK:renpy/common/00build.rpy:432]（同表上还有 `gameonly` [:421]）。
-- **不要**为了省事手写更新器：`allow_cancel=True` 入参会被体内无条件覆盖成 False [SDK:renpy/common/00updater.rpy:238]（⚠️），
+  而 `android/ios/web` 三内置包全部 `update=False, dlc=True` [SDK:renpy/common/00build.rpy:431]–[SDK:renpy/common/00build.rpy:433]（同表上还有 `gameonly` [:422]）。
+- **不要**为了省事手写更新器：`allow_cancel=True` 入参会被体内无条件覆盖成 False [SDK:renpy/common/00updater.rpy:212]（⚠️），
   这类细节只有读源码才知道，抄文档会抄错。
 
 ## 升级条件

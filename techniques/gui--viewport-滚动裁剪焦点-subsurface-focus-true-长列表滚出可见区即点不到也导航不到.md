@@ -15,13 +15,13 @@
 6. **抓 grab 期间的可见性**：`Viewport.event` 起手 `xoffset=None, yoffset=None`，`grab is not None` 期间 `mouse_handler` 直接 return——**拖到一半时焦点不会跟着鼠标乱跳**；若拖拽中途重建 viewport，`take_focuses` 里 grab 找不到就清零、焦点会跳到 default 最大者。
 
 ## 出处
-- 源码：`[SDK:renpy/display/viewport.py:276-298]`（render 三步与 NO_MOUSE_FOCUS 占位）、`[SDK:renpy/display/viewport.py:610-735]`（VPGrid 同构）、`[SDK:renpy/display/viewport.py:75, 153]`（`focusable = draggable or arrowkeys`）、`[SDK:renpy/display/viewport.py:320-595]`（event 全流程，含 grab 与边界让路）、`[SDK:renpy/display/viewport.py:187-192]`（`set_style_prefix` 直接 return 不传染子件）、`[SDK:renpy/display/focus.py:299-333]`（take_focuses 从渲染层收候选）、`[SDK:renpy/display/focus.py:650, 742-838]`（focus_at_point / focus_nearest 消费 focus_list）。
+- 源码：`[SDK:renpy/display/viewport.py:276-298]`（render 三步与 NO_MOUSE_FOCUS 占位）、`[SDK:renpy/display/viewport.py:610-735]`（VPGrid 同构）、`[SDK:renpy/display/viewport.py:75, 153]`（`focusable = draggable or arrowkeys`）、`[SDK:renpy/display/viewport.py:320-595]`（event 全流程，含 grab 与边界让路）、`[SDK:renpy/display/viewport.py:187-192]`（`set_style_prefix` 直接 return 不传染子件）、`[SDK:renpy/display/focus.py:344-378]`（take_focuses 从渲染层收候选）、`[SDK:renpy/display/focus.py:690, 799-895]`（focus_at_point / focus_nearest 消费 focus_list）。
 - 官方文档：`[DOC:screen_special.html]`（viewport/vpgrid）、`[DOC:conditional.html]` 附近（bar + adjustment）——官方文档只讲用法，**未点出"裁剪同时裁焦点"**，本卡是补漏。
 - 姊妹节：`skills/renpy-ui/references/focus-navigation-input.md` §7 全景。
 - 版权：全部一手读本机 8.5 SDK 源码，无第三方搬运。
 
 ## 验证状态
-- ✅ 一手（本机 8.5 SDK 源码）：`subsurface(..., focus=True)` 调用点在 viewport.py:293 与 vpgrid.py:730；`focusable = draggable or arrowkeys`；`arrowkeys` 到边界 `return None`；`Render.NO_MOUSE_FOCUS` 作为 `arg` 传给 add_focus；`take_focuses` 消费渲染层焦点记录；`set_style_prefix` 空实现。
+- ✅ 一手（本机 8.5 SDK 源码）：`subsurface(..., focus=True)` 调用点在 viewport.py:293 与 viewport.py:730（VPGrid.render 同文件）；`focusable = draggable or arrowkeys`；`arrowkeys` 到边界 `return None`；`Render.NO_MOUSE_FOCUS` 作为 `arg` 传给 add_focus；`take_focuses` 消费渲染层焦点记录；`set_style_prefix` 空实现。
 - ❓ 未证实（并行期禁跑引擎）：滚到某位置后按方向键的实际是否跳过不可见项、`focus_at_point` 在被裁区域返回 None 的实测手感、scroll-follow-focus 三条自实现路径的沙盒通过率。
 - ⚠️ 存疑：`Render.NO_MOUSE_FOCUS` 具体值语义（C 编译件，本机 SDK 无 py 源），只按调用点用法推。
 

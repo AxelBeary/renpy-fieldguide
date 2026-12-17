@@ -65,7 +65,7 @@
 
 - `[DOC:screens.html]` — `tooltip` 属性、`dismiss` 语句、`NearRect` 的说明。
 - `[DOC:screen_actions.html]` — Tooltips 一节：`GetTooltip()`、`NearRect(focus="tooltip")`、`prefer_top`。
-- `[SDK:renpy/common/00action_other.rpy:369]` — `class Tooltip(object)`。
+- `[SDK:renpy/common/00action_other.rpy:373]` — `class Tooltip(object)`。
 - `[DOC:changelog.html]` — 「Dismiss, Nearrect, and Focus Rectangles」挂在 8.0.0。
 - B站线索（只当选题）：黑凤梨「RenPy 8 新功能展示｜更简单的工具提示和下拉菜单」`BV1Z84y1z7q4`。
 

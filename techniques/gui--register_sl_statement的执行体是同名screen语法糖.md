@@ -13,7 +13,7 @@
 
 ## 出处
 
-- 机制一手确认：[SDK:sl2/slparser.py:1043-1130] `CustomParser.parse` 把语句编译为 `SLCustomUse(screen=缺省同名)`——注册名即同名 screen 的语法糖 use
+- 机制一手确认：[SDK:sl2/slparser.py:1144-1231] `CustomParser.parse` 把语句编译为 `SLCustomUse(screen=缺省同名)`——注册名即同名 screen 的语法糖 use
 - 沙盒复现：`sandbox/renpy-lab/game/b2v_early_sl.rpy` + `b2v_recipes.rpy`
 
 ## 验证状态

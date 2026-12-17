@@ -30,8 +30,8 @@ BL|deadkey_save_suffix_write|'EXC=Exception:config.save_suffix is not a known co
 同一条探针里 `setattr(gui, "more_text", "x")` 读数回 `None`（**不抛**）——`gui` 是普通模块，没有 config 那层校验。而 `more_text` 这个"老 CTC 提示符变量"在本版：
 
 - GUI 模板 `<RenPySDK>\gui\game\gui.rpy`、`screens.rpy` 里 **0 命中**
-- 113 页文档里 `more_text` 只作为**示例 label 名**出现（`text.html` 里那句 `{a=jump:more_text}`），不是变量
-- 出厂默认值在 [SDK:renpy/defaultstore.py:400-403]：`ctc=None, ctc_pause=None, ctc_timedpause=None, ctc_position="nestled"`
+- 8.5.3 的 113 页文档里 `more_text` 只作为**示例 label 名**出现（`text.html` 里那句 `{a=jump:more_text}`），不是变量
+- 出厂默认值在 [SDK:renpy/defaultstore.py:401-404]：`ctc=None, ctc_pause=None, ctc_timedpause=None, ctc_position="nestled"`
 
 ⇒ `define gui.more_text = "▼"` 会**安静地写进一个没人读的变量**，画面毫无变化、零报错。这类是三脸里最难查的，必须靠"名实双向核对"而不是靠跑起来看。
 
@@ -42,7 +42,7 @@ BL|deadkey_save_suffix_write|'EXC=Exception:config.save_suffix is not a known co
 ### 三步核对流程（本批用的就是这套）
 
 1. **沙盒现读**：`hasattr(renpy, name)` / `hasattr(store, name)`，一趟出全表（本批一次点验 16 个 exports 名＋21 个 Action 名）；顺带 `inspect.signature()` 把真实形参抄下来，别照教程写。
-2. **SDK 四通道**：`.py` / `common`+`gui`+`launcher` 的 `.rpy`·`.rpym` / 113 页文档 / 大小写与拼写变体复扫，**同批带一枚已知存在的名字作阳性对照**（本批用 `FileAction`、`character_callback`、`get_screen`）。
+2. **SDK 四通道**：`.py` / `common`+`gui`+`launcher` 的 `.rpy`·`.rpym` / 8.5.3 的 113 页文档 / 大小写与拼写变体复扫，**同批带一枚已知存在的名字作阳性对照**（本批用 `FileAction`、`character_callback`、`get_screen`）。
 3. **文档页名核对**：名字在不在文档里、文档说它作用在哪一层。文档缺页 ⛔ 等于"不存在"（本批 `modal_blocks_timer`、`config.auto_choice_delay` 都是文档没讲清而源码讲清了）。
 
 实测到的两族名清单（8.5.3，`hasattr` 现读）：
@@ -56,7 +56,7 @@ BL|deadkey_save_suffix_write|'EXC=Exception:config.save_suffix is not a known co
 ## 出处
 
 - ✅ 本仓沙盒实测：[sandbox/renpy-lab/game/bl_probe.rpy](../sandbox/renpy-lab/game/bl_probe.rpy) 的 `bl_static` 臂（死键实试＋名册点验），用例入口 [sandbox/renpy-lab/game/bl_testcases.rpy](../sandbox/renpy-lab/game/bl_testcases.rpy)；Ren'Py 8.5.3.26051504
-- ✅ 一手读 SDK／模板：[SDK:renpy/defaultstore.py:400-403]、`<RenPySDK>\gui\game\gui.rpy` 与 `screens.rpy` 命中数、`[DOC:text.html]`
+- ✅ 一手读 SDK／模板：[SDK:renpy/defaultstore.py:401-404]、`<RenPySDK>\gui\game\gui.rpy` 与 `screens.rpy` 命中数、`[DOC:text.html]`
 - ⚠️ 选题触发（⛔ 当证据）：B 站黑凤梨A4（mid 628485868）与 アキナ・ランドール（mid 16035195）的 Ren'Py 教程带。**视频正文未取**（B 站 `x/web-interface/view` 抽样 8 条 `description` 全回空、字幕接口要 wbi＋登录、评论区被风控；原帖 lemmasoft `t=49092` 停在 Cloudflare 交互质询，本仓纪律不代过）⇒ 本卡所有结论独立于视频内容得出
 - 同族既有卡：[techniques/qa--臆造API名黑名单-写config或renpy前先在SDK-grep.md]（那条管"我们自己臆造"，本卡管"外部材料带来的旧名"，判据互补不重复）
 

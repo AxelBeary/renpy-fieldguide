@@ -22,7 +22,7 @@ self.transforms = [Transform(child=img, zoom=f, alpha=f)
 7. 混入 `NoRollback`：粒子位置不进回滚缓冲——既省内存，又避免"回滚时星星倒着飞"穿帮。
 
 ## 出处
-上游：jsfehler/renpy-projection-starfield（© 2016 Joshua Fehler，MIT）。件：`renpy.Displayable`、`renpy.python.NoRollback`、`Render.place`、`renpy.redraw`、`renpy.easy_displayable`（store 别名，[SDK:renpy/exports/displayexports.py:858]）。上游用文件名 `*_ren.py` + 首行文档串 `"""renpy init python:"""` 让引擎把它当 init python 载入（`ren_py_to_rpy`，[SDK:renpy/lexer.py:1728]）——所以裸 `renpy`/`config`/`Transform`/`NoRollback` 无需 import 即可用。
+上游：jsfehler/renpy-projection-starfield（© 2016 Joshua Fehler，MIT）。件：`renpy.Displayable`、`renpy.python.NoRollback`、`Render.place`、`renpy.redraw`、`renpy.easy_displayable`（store 别名，[SDK:renpy/exports/displayexports.py:886]）。上游用文件名 `*_ren.py` + 首行文档串 `"""renpy init python:"""` 让引擎把它当 init python 载入（`ren_py_to_rpy`，[SDK:renpy/lexer.py:1865]）——所以裸 `renpy`/`config`/`Transform`/`NoRollback` 无需 import 即可用。
 
 ## 验证状态
 ⚠️ **未实机跑**：Displayable/NoRollback/place/visit 语义＝✅一手读上游+SDK；`_ren.py` 自动载入机制＝✅一手读 SDK（8.5.3）。**该文件载入约定所需最低版本＝❓未证实**（`_ren.py` 为 8.x 特性，具体引入版本未核）；星空技术本体（Displayable+place）7.x 应可用＝⚠️推断。帧耗/Web 表现＝❓未证实。

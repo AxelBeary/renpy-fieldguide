@@ -13,7 +13,7 @@
                         # 自闭合：config.self_closing_custom_text_tags["para"] = paragraph_tag
 ```
 
-注册口与差异（先证再写）：件用 **`config.custom_text_tags["bt"]=…`**（本机 SDK py3 / [DOC:custom_text_tags.html] 113 页命中＝✅官方）；**还用 `config.self_closing_custom_text_tags`**（py3/doc3＝✅官方，用于 `{omega}`/`{para}` 这类无闭合的标签）。派工单点名的 **`config.replaced_text_tags` 本机四通道全零（py0/rpy0/doc0，含大小写换扫描复核）⇒ ⚠️ 本机 SDK 查无此配置名**，且同批阳性对照 `custom_text_tags` 非零证明通道灵敏；不得当官方 API 写（已上报 ledger 订正）。
+注册口与差异（先证再写）：件用 **`config.custom_text_tags["bt"]=…`**（本机 SDK py3 / [DOC:custom_text_tags.html] 8.5.3 的 113 页命中＝✅官方）；**还用 `config.self_closing_custom_text_tags`**（py3/doc3＝✅官方，用于 `{omega}`/`{para}` 这类无闭合的标签）。派工单点名的 **`config.replaced_text_tags` 本机四通道全零（py0/rpy0/doc0，含大小写换扫描复核）⇒ ⚠️ 本机 SDK 查无此配置名**，且同批阳性对照 `custom_text_tags` 非零证明通道灵敏；不得当官方 API 写（已上报 ledger 订正）。
 
 **动效标签区别于普通自定义标签的关键（这才是增量）**：
 - 标签回调把每个字符包成一个 `renpy.Displayable` 子类（`BounceText/FadeInText/ScareText/ChaosText/RotateText/SwapText/MoveText`），内部再 `renpy.text.text.Text(单字)` 作 child ⇒ 文本**不再是"文本"而是"一串图形"**。

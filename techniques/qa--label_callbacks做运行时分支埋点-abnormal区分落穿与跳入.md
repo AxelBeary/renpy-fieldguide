@@ -14,7 +14,7 @@ init python:
         config.label_callbacks.append(_branch_probe)
 ```
 
-回调签名 `(labelname, last_abnormal)`：**True = jump / call / 新 context 进入；False = 上一 label 顺序落穿**。每个 label 执行都触发一次。官方测试框架自己就用它记录到达过的 label（[SDK:renpy/test/testexecution.py:130-131]）——运行时可用性有官方背书。
+回调签名 `(labelname, last_abnormal)`：**True = jump / call / 新 context 进入；False = 上一 label 顺序落穿**。每个 label 执行都触发一次。官方测试框架自己就用它记录到达过的 label（[SDK:renpy/test/testexecution.py:192-193]）——运行时可用性有官方背书。
 
 **替代方案：拿不到 label 回调上下文时，用文件行号反查"我此刻在哪个 label 里"**。通路是三件稳定 API 的组装：`renpy.get_all_labels()` 给出全部 label 名（[SDK:renpy/exports/scriptexports.py]），`renpy.game.script.namemap[名字]` 上能读到该 label 的 `.filename` 与 `.linenumber`（[SDK:renpy/script.py]），当前行号由 `renpy.exports.get_filename_line()` 给；然后**按文件名分桶、桶内按行号降序排，取第一个"行号小于当前行"的那个 label** 即所在 label。表要**惰性建 + 缓存复用**（第一次调用才遍历全部 label，之后查表）。社区一份事件调度器就是这么定位"注册语句自己属于哪个 label"的，并允许作者显式写 label 名覆盖反查结果（lemmasoft tid 46143，附件 `01event_handler.rpy`，本批在本机该附件副本上读到该函数，逻辑与上句一致）。
 
@@ -22,10 +22,10 @@ init python:
 
 ## 出处
 
-- [SDK:renpy/execution.py:287-296]（第二参数语义的源码定义："True if there has just been an abnormal transfer of control, like the start of a context, a jump, or a call. (Returns are considered to be normal.)"）
-- [SDK:renpy/ast.py:1151-1152]（Label.execute 触发点）；[SDK:renpy/ast.py:2244-2246]（CDS 触发点与 cds_label_callbacks 开关）
-- [SDK:renpy/config.py:376-379,1547]（定义与开关默认值）
-- [SDK:renpy/test/testexecution.py:130-131]（官方自用先例）
+- [SDK:renpy/execution.py:294-303]（第二参数语义的源码定义："True if there has just been an abnormal transfer of control, like the start of a context, a jump, or a call. (Returns are considered to be normal.)"）
+- [SDK:renpy/ast.py:1188-1189]（Label.execute 触发点）；[SDK:renpy/ast.py:2305-2307]（CDS 触发点与 cds_label_callbacks 开关）
+- [SDK:renpy/config.py:388-391,1583]（定义与开关默认值）
+- [SDK:renpy/test/testexecution.py:192-193]（官方自用先例）
 - 沙盒实测（jump/call/落穿三形态）读数原文如下（逐字抄自 C3 探针记录 `c3-raw.md`「实测数据」段 L23-L28，源日志 `game/saves/c-runtime-probe.log` 末轮 L208-L213）：
 
   ```text

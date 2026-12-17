@@ -14,7 +14,7 @@
 6. **跨列错位布局调通**：`config.focus_crossrange_penalty`（本机实跑默认 **1024**，2026-10-10 沙盒探针 P3 读数；旧稿写"约 10"属凭记忆错数）控制"跨列容忍度"——越大越不肯横跳远列；VPGrid/多列商店通常 3~6 手感更好。 ⚠️ 具体数值未实机调，凭"distance² 里乘这个 fudge"推。
 
 ## 出处
-- 源码：`[SDK:renpy/common/00keymap.rpy:74-77, 118]`（focus_* 键位 + Tab=toggle_skip）、`[SDK:renpy/display/focus.py:657-675]`（focus_extreme）、`[SDK:renpy/display/focus.py:742-838]`（focus_nearest）、`[SDK:renpy/display/focus.py:843-893]`（focus_ordered）、`[SDK:renpy/display/focus.py:896-977]`（key_handler self_voicing 分岔）、`[SDK:renpy/display/focus.py:678-688]`（check_keyboard_focus）、`[SDK:renpy/display/viewport.py:96, 153, 296]`（Viewport 的 keyboard_focus 联动与 NO_MOUSE_FOCUS 占位）。
+- 源码：`[SDK:renpy/common/00keymap.rpy:75-78, 119]`（focus_* 键位 + Tab=toggle_skip）、`[SDK:renpy/display/focus.py:714-732]`（focus_extreme）、`[SDK:renpy/display/focus.py:799-895]`（focus_nearest）、`[SDK:renpy/display/focus.py:900-950]`（focus_ordered）、`[SDK:renpy/display/focus.py:953-1034]`（key_handler self_voicing 分岔）、`[SDK:renpy/display/focus.py:735-745]`（check_keyboard_focus）、`[SDK:renpy/display/viewport.py:96, 153, 296]`（Viewport 的 keyboard_focus 联动与 NO_MOUSE_FOCUS 占位）。
 - 官方文档：`[DOC:keymap.html]`（config.keymap 全表）、`[DOC:style_properties.html]`（keyboard_focus）。
 - 姊妹节：`skills/renpy-ui/references/focus-navigation-input.md` §3 与 §10 有全景。
 - 版权声明：本卡内容全部一手读自本机 8.5 SDK 源码，无第三方搬运。

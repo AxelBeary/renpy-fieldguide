@@ -46,7 +46,7 @@ image tv = Window(Layer("crt"), background='#000', padding=(10, 10), style="defa
 **坑 A：采样坐标变量名必须是 `v_tex_coord`，否则画面上下颠倒。**
 
 Ren'Py 的 gl2 给每个 shader 预置的标准三件套是
-`uniform sampler2D tex0` + `attribute vec2 a_tex_coord` + `varying vec2 v_tex_coord`。
+`uniform sampler2D tex0` + `attribute vec2 a_tex_coord` + `varying vec2 v_tex_coord`。（8.6.2 默认方言 `glsl=300` 写作 `in vec2 a_tex_coord` / `out vec2 v_tex_coord`，旧写法 `attribute`/`varying` 仍被引擎自动翻译；变量名不变 [SDK:renpy/gl2/gl2shadercache.py:402-417]）
 从别处抄来的 GLSL 常用自己的名字或沿用旧式 `gl_TexCoord`，
 **接上之后坐标语义与引擎的纹理朝向不一致 ⇒ 上下颠倒**，而且不报错。
 
@@ -65,7 +65,7 @@ Ren'Py 的 gl2 给每个 shader 预置的标准三件套是
 社区实测记录（tid 1470）：把采样变量写成三通道（`vec3`）会丢掉 alpha，
 表现是**立绘四周发黑一圈**；正解是补回第四条。
 这与引擎自己的写法一致——内置 Live2D 着色器的片元就是
-`gl_FragColor = color * mask.a` 这种"整体乘透明度"的形状。
+`fragment_color = texture(tex0, v_tex_coord) * mask` 这种"整体乘透明度"的形状（8.6.2 的 `glsl=300` 写法；8.5.3 旧方言写作 `gl_FragColor = color * mask.a`）[SDK:renpy/gl2/live2d.py:173-174]。
 ⇒ 自写片元着色器时，**末尾必须显式乘 alpha**，引擎不会替你乘。
 
 （预乘 alpha 这件事官方另有专章讲颜色矩阵，不属本卡范围，见 `docs/official-extracts/` 的 matrixcolor 页。）
@@ -85,8 +85,8 @@ Ren'Py 的 gl2 给每个 shader 预置的标准三件套是
 - `docs/official-extracts/config.txt` — `config.detached_layers`：
   "layers which do not get automatically added to scenes … always treated as sticky"
 - `[SDK:renpy/gl2/gl2shadercache.py]` — 预置的 `tex0` / `a_tex_coord` / `v_tex_coord` 三件套声明
-- `[SDK:renpy/gl2/live2d.py]` — 内置 `live2d.flip_texture` ShaderPart（`v_tex_coord.y = 1.0 - v_tex_coord.y`）；
-  同文件片元写法 `gl_FragColor = color * mask.a` 佐证"必须自己乘 alpha"
+- `[SDK:renpy/gl2/live2d.py:220-227]` — 内置 `live2d.flip_texture` ShaderPart（`v_tex_coord.y = 1.0 - v_tex_coord.y`）；
+  同文件片元写法 `fragment_color = texture(tex0, v_tex_coord) * mask`（8.6.2；旧方言 `gl_FragColor = color * mask.a`）佐证"必须自己乘 alpha" [SDK:renpy/gl2/live2d.py:173-174]
 - 社区一手：renpy.cn 掘金批 tid 1470（birctreel，把 shader 套到整层的配方与两个坑）
   —— **本批亲回原帖核过标题、状态与代码要点，属实**；并 tid 1805（版主讲自写 shader 无预乘）
 - 查重：本仓 `techniques/` 搜 `detached_layers` 此前只在 `config.txt` 摘录里列过名，
@@ -96,7 +96,7 @@ Ren'Py 的 gl2 给每个 shader 预置的标准三件套是
 
 ✅ **一手（文档 + 源码级，8.5.3.26051504 / 2026-09-28）**：
 `Layer()` 签名与三条边界、`detached_layers` 的 sticky/不被 scene 清、
-预置 varying 名、内置 `live2d.flip_texture` 的内容、片元乘 alpha 的官方写法——均为直接读到。
+预置 varying 名、内置 `live2d.flip_texture` 的内容、片元乘 alpha 的官方写法——均为直接读到（**8.6.2 复核**：live2d 片元已改 `fragment_color`、内置件全标 `glsl=300` [SDK:renpy/gl2/live2d.py:149-174]）。
 
 ⚠️ **两条属"社区实测 + 与源码口径一致"，本批未独立复现**：
 ① 采样变量名写错 ⇒ 上下颠倒（机制由"引擎标准 varying 是 `v_tex_coord`"推出，

@@ -11,7 +11,7 @@
 ### ① 名字与出厂值
 
 - `gui.more_text` 在 GUI 模板 `gui.rpy`／`screens.rpy` 里 **0 命中**；113 页文档里 `more_text` 只作为**示例 label 名**出现（`text.html` 那句 `{a=jump:more_text}`）⇒ 它是旧名，不是"没人写的变量"。
-- 现名是 **CTC**（Click To Continue），出厂默认在 [SDK:renpy/defaultstore.py:400-403]：
+- 现名是 **CTC**（Click To Continue），出厂默认在 [SDK:renpy/defaultstore.py:401-404]：
 
   ```
   ctc=None,
@@ -24,11 +24,11 @@
 
 ### ② 三个槽不是同一个东西——这是最容易配错的一处
 
-选型在 [SDK:renpy/character.py:735-742]：末段用 `ctc`（`ctc_kind="last"`），**中段带延时用 `ctc_timedpause or ctc_pause`**（`"timedpause"`，`:739`），中段无延时用 `ctc_pause`（`"pause"`，`:742`）。而文本里的标签决定哪一段是"中段"：`{p}`／`{w}` 会切出一个停顿段，`{fast}` 抑制，`{nw}` 不切段。
+选型在 [SDK:renpy/character.py:740-747]：末段用 `ctc`（`ctc_kind="last"`），**中段带延时用 `ctc_timedpause or ctc_pause`**（`"timedpause"`，`:744`），中段无延时用 `ctc_pause`（`"pause"`，`:747`）。而文本里的标签决定哪一段是"中段"：`{p}`／`{w}` 会切出一个停顿段，`{fast}` 抑制，`{nw}` 不切段。
 
 ⇒ 常见错配：只设了 `ctc=`，然后在台词里用 `{p}`/`{w}`，期待行中出现光标——那一拍读的是 `ctc_pause`，你根本没给。**页断/多段停要单独给 `ctc_pause`（带秒数的再给 `ctc_timedpause`）。**
 
-NVL 另有独立旋钮：`config.nvl_page_ctc = None` [SDK:renpy/common/00nvl_mode.rpy:83]，且只有 `page` 为真（`nvl clear` 翻页）时才用 [SDK:renpy/common/00nvl_mode.rpy:372] ⇒ NVL 页尾提示**不跟行内 `{p}` 挂钩**。
+NVL 另有独立旋钮：`config.nvl_page_ctc = None` [SDK:renpy/common/00nvl_mode.rpy:83]，且只有 `page` 为真（`nvl clear` 翻页）时才用 [SDK:renpy/common/00nvl_mode.rpy:401] ⇒ NVL 页尾提示**不跟行内 `{p}` 挂钩**。
 
 ### ③ ⛔ 把字符串当文字传
 
@@ -36,18 +36,18 @@ NVL 另有独立旋钮：`config.nvl_page_ctc = None` [SDK:renpy/common/00nvl_mo
 
 ### ④ 想让提示会动，正解是给 displayable，别指望字符串
 
-四条落地路径的分支点在 [SDK:renpy/character.py:525-543]：`"screen-variable"`／存在 `screen ctc`／`"fixed"` → `_ctc`（常驻层屏 [SDK:renpy/common/00library.rpy:470]），否则 nestled 系列包进 `CTCPauseHolder`（[SDK:renpy/character.py:210]，`CTCPauseHolder(self.ctc._duplicate(args))` `:239/:859`）。
+四条落地路径的分支点在 [SDK:renpy/character.py:530-548]：`"screen-variable"`／存在 `screen ctc`／`"fixed"` → `_ctc`（常驻层屏 [SDK:renpy/common/00library.rpy:470]），否则 nestled 系列包进 `CTCPauseHolder`（[SDK:renpy/character.py:210]，`CTCPauseHolder(self.ctc._duplicate(args))` `:239/:871`）。
 
 两条由此而来的硬行为：
 
 - **屏外式（fixed/screen）只在 `slow_done()` 里 show，并 `restart_interaction()`** ⇒ 逐字打字期间看不到屏外光标是设计，不是坏；
-- 这几条 show 一律带 `_transient=True`（[SDK:renpy/character.py:539]、`544`）⇒ **任何抢占 interaction 的界面（菜单、弹窗）会把提示一起清掉**。
+- 这几条 show 一律带 `_transient=True`（[SDK:renpy/character.py:544]、`549`）⇒ **任何抢占 interaction 的界面（菜单、弹窗）会把提示一起清掉**。
 
-`CTCPauseHolder.visit()` 返回子件 ⇒ nestled 式里的 ATL 会被驱动；官方配方就是把 `ctc` 给一个带 transform 的 displayable，并提示"延迟几秒再动，给预测留时间"。另可注意 `CaretBlink` [SDK:renpy/display/behavior.py:1353] 存在但文档未载 ⇒ ⚠️ 用前先实测。
+`CTCPauseHolder.visit()` 返回子件 ⇒ nestled 式里的 ATL 会被驱动；官方配方就是把 `ctc` 给一个带 transform 的 displayable，并提示"延迟几秒再动，给预测留时间"。另可注意 `CaretBlink` [SDK:renpy/display/behavior.py:1449] 存在但文档未载 ⇒ ⚠️ 用前先实测。
 
 ### ⑤ "点哪里都翻页"不是默认
 
-dismiss 判定在 [SDK:renpy/display/behavior.py:761-810]：`dismiss` 需要焦点，`dismiss_unfocused` 才免聚焦。实测 `config.keymap` 现值：
+dismiss 判定在 [SDK:renpy/display/behavior.py:777-825]：`dismiss` 需要焦点，`dismiss_unfocused` 才免聚焦。实测 `config.keymap` 现值：
 
 ```
 BL|cfg_keymap_dismiss|(['K_RETURN','K_SPACE','K_KP_ENTER','K_SELECT','mouseup_1'], [], [])

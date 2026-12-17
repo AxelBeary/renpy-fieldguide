@@ -17,11 +17,11 @@
 `incompatible.html` 开篇原话：设置 `config.script_version` 会让其中**许多**变更被回退，代价是失去新功能。这不是"手动一个个 define"，引擎在 `00compat.rpy` 里就是这么实现的（✅ 源码级）：
 
 - `_set_script_version(version)`（`[SDK:renpy/common/00compat.rpy:36]`）按版本阈值成批赋值，例如 `version <= (8,4,99)` → `config.images_directory="images"`、`config.maximum_embiggens=False`、`store.pygame_sdl2=renpy.pygame`；`<= (8,3,99)` → `config.old_show_expression=True`、`config.cds_label_callbacks=False`、`config.zoom_zaxis=False`……
-- **引擎自动探测老包原版本**，不需要你设：`config.script_version` 默认 `None`（按当前版本），随后 `[SDK:renpy/common/00compat.rpy:354-385]` 尝试读 `script_version.txt`（注意它就是用 `renpy.open_file("script_version.txt","utf-8")` 读的，见 `techniques/engine--文件访问读侧族…` 卡）；读不到再退回从**游戏自带的** `renpy/__init__.py` 里 grep `version_tuple = (...)` 反推版本（`00compat.rpy:394-408`）。
+- **引擎自动探测老包原版本**，不需要你设：`config.script_version` 默认 `None`（按当前版本），随后 `[SDK:renpy/common/00compat.rpy:369-400]` 尝试读 `script_version.txt`（注意它就是用 `renpy.open_file("script_version.txt","utf-8")` 读的，见 `techniques/engine--文件访问读侧族…` 卡）；读不到再退回从**游戏自带的** `renpy/__init__.py` 里 grep `version_tuple = (...)` 反推版本（`00compat.rpy:409-423`）。
 - 关键取证推论 ⚠️：
   - **老包自带旧引擎目录**跑在新 SDK 旁 → `config.script_version` 被自动钉成旧版本 → 大批 compat 自动回退，行为接近原版。
   - 把老包的 `game/` 剥出来塞进裸新 SDK（无 `script_version.txt`、无自带 `renpy/`）跑 → `config.script_version=None` → **新语义全量生效** → 静默漂移最集中的情形。
-- 副作用一条：`if config.script_version: config.developer = False`（`[SDK:renpy/common/00library.rpy:355]`），且 `config.early_developer = not script_version`（`00compat.rpy:361`）。⇒ 被识别为"老包"时开发模式被关，某些 dev 期日志/工具默认不开（与包安全执行面卡 `config.developer` 一节同源，见 `techniques/tooling--包安全执行面风险…`）。
+- 副作用一条：`if config.script_version: config.developer = False`（`[SDK:renpy/common/00library.rpy:337]`），且 `config.early_developer = not script_version`（`00compat.rpy:376`）。⇒ 被识别为"老包"时开发模式被关，某些 dev 期日志/工具默认不开（与包安全执行面卡 `config.developer` 一节同源，见 `techniques/tooling--包安全执行面风险…`）。
 
 ### ② 静默改行为族（不报错、只变结果——取证最危险的一档）
 
@@ -60,7 +60,7 @@
 ## 出处
 
 - [DOC:incompatible.html]（本页逐版本清单原文，本卡按"静默/报错"两类归并，取对拆包取证有意义的条目）。
-- ✅ 一手（本机 8.5.3 源码级）：`config.script_version` 的自动回退机制与阈值实现 `[SDK:renpy/common/00compat.rpy:36]`（`_set_script_version`）、`[SDK:renpy/common/00compat.rpy:354-408]`（`script_version.txt` / 自带 `renpy/__init__.py` 双探测路径）、`config.early_developer = not script_version` `[SDK:renpy/common/00compat.rpy:361]`、`if config.script_version: config.developer = False` `[SDK:renpy/common/00library.rpy:355]`。
+- ✅ 一手（本机 8.5.3 源码级）：`config.script_version` 的自动回退机制与阈值实现 `[SDK:renpy/common/00compat.rpy:36]`（`_set_script_version`）、`[SDK:renpy/common/00compat.rpy:369-423]`（`script_version.txt` / 自带 `renpy/__init__.py` 双探测路径）、`config.early_developer = not script_version` `[SDK:renpy/common/00compat.rpy:376]`、`if config.script_version: config.developer = False` `[SDK:renpy/common/00library.rpy:337]`。
 - 交叉指针：`techniques/engine--Py2老语法在8.x由编译期回退自动改写…`（语法层，与本卡语义层正交）、`techniques/tooling--包安全执行面风险…`（`config.developer` 与老包 dev 门）、`techniques/engine--文件访问读侧族…`（`script_version.txt` 就是用 `open_file` 读的）。
 
 ## 验证状态

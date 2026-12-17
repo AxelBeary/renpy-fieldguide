@@ -14,7 +14,7 @@
 RENPY_LANGUAGE=de_DE
 ```
 
-多语言并行时每进程一个值。引擎源码里的通路（`[SDK:renpy/common/00start.rpy:84]`）：
+多语言并行时每进程一个值。引擎源码里的通路（`[SDK:renpy/common/00start.rpy:88]`）：
 
 ```python
 language = os.environ.get("RENPY_LANGUAGE") or config.language or _preferences.language
@@ -22,7 +22,7 @@ renpy.change_language(language, force=True)
 ```
 
 - 优先级：环境变量 **>** `config.language` **>** 游戏内语言偏好（`_preferences.language`），且是 `force=True` 强制切换
-- 函数 `_init_language()` 定义在 `init -1600 python`，**调用点在 `label _start` 进主菜单前**，另在 load / after_warp / replay 后各调一次（`[SDK:renpy/common/00start.rpy:119/153/185/217]`）
+- 函数 `_init_language()` 定义在 `init -1600 python`，**调用点在 `label _start` 进主菜单前**，另在 load / after_warp / replay 后各调一次（`[SDK:renpy/common/00start.rpy:123/157/189/221]`）
 - 因为走的是 `change_language`，`translate <lang> python:` 与 `translate <lang> style:` 里的字体覆写会一并生效
 
 **自证语言到底切没切：读 `_preferences.language`，不要读 `config.language`。**
@@ -38,7 +38,7 @@ renpy.change_language(language, force=True)
 
 ## 出处
 
-`[SDK:renpy/common/00start.rpy:84]` 与同文件 119/153/185/217 四处调用点，2026-09-22 在 8.5.3.26051504 源码逐行亲读。实战侧：《海风友别》九语巡检批用本通路一次生效；另一项目（某在制项目，十一语）原先自写 `scan_lang.txt` + `renpy.change_language()`，属可用但更绕的替代路径。
+`[SDK:renpy/common/00start.rpy:88]` 与同文件 119/153/185/217 四处调用点，2026-09-22 在 8.5.3.26051504 源码逐行亲读。实战侧：某九语巡检项目用本通路一次生效；另一项目（某在制项目，十一语）原先自写 `scan_lang.txt` + `renpy.change_language()`，属可用但更绕的替代路径。
 
 ## 验证状态
 

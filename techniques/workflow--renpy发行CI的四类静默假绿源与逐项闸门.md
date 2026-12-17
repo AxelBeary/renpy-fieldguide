@@ -21,39 +21,39 @@
   在事实里逐条标"此项非门禁"，不要写"该项目已上 lint 门禁"。
 - 加分判据：`--no-orphan-tl` 会让孤儿译块**整类不进报告**，于是"报告干净"与"没有孤儿"是两件事；
   官方 lint 的全部可选参数就 7 个（`filename`、`--error-code`、`--no-orphan-tl`、`--reserved-parameters`、
-  `--by-character`、`--check-unclosed-tags`、`--all-problems`）[SDK:renpy/lint.py:1074]–[SDK:renpy/lint.py:1101]，
+  `--by-character`、`--check-unclosed-tags`、`--all-problems`）[SDK:renpy/lint.py:1075]–[SDK:renpy/lint.py:1102]，
   超出这 7 个的旗标名一律先证再写。
 
 **② 环境性假绿：web / mac / linux 三条产物线各有"缺了就退化成别的东西"的前提。**
 
-- `web_build` 在没装 web 支持组件时直接 `SystemExit`（不是警告）[SDK:launcher/game/web.rpy:605]–[SDK:launcher/game/web.rpy:606]
+- `web_build` 在没装 web 支持组件时直接 `SystemExit`（不是警告）[SDK:launcher/game/web.rpy:640]–[SDK:launcher/game/web.rpy:641]
   ⇒ 闸门：CI 的 SDK 安装步必须显式带上 web 组件（例：`with: web: true`），并把"产物目录里有 index.html"做成硬断言，
   而不是只看 step 绿。
 - 冒烟验收（可直接抄）：用静态服务器起产物再断言 URL 可达（`python -m http.server --directory web` + 一次页面测试）
   ⇒ 判据：**"能被静态服务器打开"才是 web 发行的最小验收**，包打出来 ≠ 能跑。
 - mac 线：公证在引擎外做，发行侧只有接收成品的旗标 `--macapp <path to a signed and notarized mac app>`
-  [SDK:launcher/game/distribute.rpy:1815] ⇒ 判据：任何"CI 里让引擎自己 notarize"的写法失实。
+  [SDK:launcher/game/distribute.rpy:1835] ⇒ 判据：任何"CI 里让引擎自己 notarize"的写法失实。
 - linux 线：可执行位靠**名字数组**驱动而非 zip 权限位（`set_xbit()` 用 `chmod 0o755`，失败才抛
   [SDK:renpy/update/update.py:623]–[SDK:renpy/update/update.py:633]；打包侧 `xbit_patterns` 只列 `**.sh` 与
-  `lib/py*-linux-*/*`、`lib/py*-mac-*/*` [SDK:renpy/common/00build.rpy:311]）
+  `lib/py*-linux-*/*`、`lib/py*-mac-*/*` [SDK:renpy/common/00build.rpy:312]）
   ⇒ 闸门：CI 里**不要**在 Windows 上解包再压回 zip（官方明文警告会破坏权限 [DOC:build.html]），
   要改产物就重跑构建。
 
 **③ 命名性假绿：按文件名后段路由，却假设了引擎的拼名规则。**
 
-- 引擎事实：发行物名 = `base_name + "-" + variant` [+ 扩展名] [SDK:launcher/game/distribute.rpy:1501]，
-  `base_name` 取 `build.directory_name`（默认空串 [SDK:renpy/common/00build.rpy:440]）[SDK:launcher/game/distribute.rpy:627]，
-  入口只禁**空格/冒号/分号**、不禁连字符 [SDK:launcher/game/distribute.rpy:631]。
+- 引擎事实：发行物名 = `base_name + "-" + variant` [+ 扩展名] [SDK:launcher/game/distribute.rpy:1519]，
+  `base_name` 取 `build.directory_name`（默认空串 [SDK:renpy/common/00build.rpy:441]）[SDK:launcher/game/distribute.rpy:645]，
+  入口只禁**空格/冒号/分号**、不禁连字符 [SDK:launcher/game/distribute.rpy:649]。
 - 真实写法与风险：某 MIT 模板用 shell 展开 `${filename##*-}`（剥到**最后一个**连字符）把
   `xxx-1.2.3-linux.tar.bz2` 规整成 `linux.tar.bz2` 再喂 butler；一旦 `directory_name` 末端自带 `-`（`-beta2`、`-gog`），
   剥出来就是错名。
 - 闸门写法：**用显式后缀匹配代替通配剥名**（`case "$f" in *-linux.tar.bz2) … esac`），
   并在上传步前加"每个通道文件必须存在"的断言；把通道名硬编成与引擎默认映射一致的一张表
-  （`build.itch_channels` 默认映射 [DOC:build.html]，包名回落内置包表 [SDK:renpy/common/00build.rpy:421]–[SDK:renpy/common/00build.rpy:432]）。
+  （`build.itch_channels` 默认映射 [DOC:build.html]，包名回落内置包表 [SDK:renpy/common/00build.rpy:422]–[SDK:renpy/common/00build.rpy:433]）。
 
 **④ 版本性假绿：版本号有多份副本，只有一份被自动回写。**
 
-- 引擎事实：更新器判新旧**只做等值比较**，没有 semver 排序 [SDK:renpy/common/00updater.rpy:1030]；
+- 引擎事实：更新器判新旧**只做等值比较**，没有 semver 排序 [SDK:renpy/common/00updater.rpy:919]；
   它读的是服务端 `updates.json` 与本地账本里的 `version` 字段（【卡1】`docs/facts/updater-distribution-facts.md` §〇-1、§六）。
 - 两派做法（都可抄，但要补一致性闸）：
   - 标记法：release-please 靠行尾注释标记定位回写点（`# x-release-please-version`），配置里 `extra-files` 列项目文件，
@@ -67,13 +67,13 @@
 
 ## 出处
 
-- 引擎一手回读：[SDK:renpy/lint.py:1074]、[SDK:renpy/lint.py:1106]–[SDK:renpy/lint.py:1112]（`sys.stdout` 重定向与报告首行带 U+FEFF BOM）、
-  [SDK:launcher/game/web.rpy:605]、[SDK:launcher/game/distribute.rpy:627]、[SDK:launcher/game/distribute.rpy:631]、
-  [SDK:launcher/game/distribute.rpy:1501]、[SDK:launcher/game/distribute.rpy:1796]–[SDK:launcher/game/distribute.rpy:1802]
-  （`TextReporter` 用 `\r` 刷新进度 ⇒ CI 日志里打包进度常塌成一行的原因）、[SDK:launcher/game/distribute.rpy:1815]、
-  [SDK:renpy/common/00build.rpy:311]、[SDK:renpy/common/00build.rpy:421]、[SDK:renpy/update/update.py:623]、
-  [SDK:renpy/arguments.py:351]–[SDK:renpy/arguments.py:353]（不要求 display 时引擎自己 `setdefault` SDL dummy）、
-  [SDK:renpy/arguments.py:285]（`register_command` 是 CLI 唯一扩展点）、[DOC:build.html]、[DOC:cli.html]
+- 引擎一手回读：[SDK:renpy/lint.py:1075]、[SDK:renpy/lint.py:1107]–[SDK:renpy/lint.py:1113]（`sys.stdout` 重定向与报告首行带 U+FEFF BOM）、
+  [SDK:launcher/game/web.rpy:640]、[SDK:launcher/game/distribute.rpy:645]、[SDK:launcher/game/distribute.rpy:649]、
+  [SDK:launcher/game/distribute.rpy:1519]、[SDK:launcher/game/distribute.rpy:1816]–[SDK:launcher/game/distribute.rpy:1822]
+  （`TextReporter` 用 `\r` 刷新进度 ⇒ CI 日志里打包进度常塌成一行的原因）、[SDK:launcher/game/distribute.rpy:1835]、
+  [SDK:renpy/common/00build.rpy:312]、[SDK:renpy/common/00build.rpy:422]、[SDK:renpy/update/update.py:623]、
+  [SDK:renpy/arguments.py:349]–[SDK:renpy/arguments.py:351]（不要求 display 时引擎自己 `setdefault` SDL dummy）、
+  [SDK:renpy/arguments.py:281]（`register_command` 是 CLI 唯一扩展点）、[DOC:build.html]、[DOC:cli.html]
 - 三方开源件（只吸纳方法，均只读）：GitHub Actions 模板仓 `renpy-template`（MIT）的 `build.yml`、`release-please.yml`；
   Woodpecker 项目 `ksre`（MPL-2.0，只读思路、本卡不复述其代码）的 `.woodpecker/lint.yaml`（`failure: ignore`）、`build.yaml`、`release.yaml`
 - 本批事实卡：`docs/facts/updater-distribution-facts.md`（【卡1】）§〇、§十、§十一；

@@ -9,25 +9,25 @@
 
 ## 做法
 
-- 记住两级管线是分开的两把钥匙：`style.language` 决定"哪些缝隙可断"（选哪张断点表、调哪个 annotate），`style.layout` 决定"挑哪几条缝"（tex/subtitle/greedy/nobreak），写错任一值都是 `raise`，不会静默退化 → [SDK:renpy/text/text.py:862-891]。
+- 记住两级管线是分开的两把钥匙：`style.language` 决定"哪些缝隙可断"（选哪张断点表、调哪个 annotate），`style.layout` 决定"挑哪几条缝"（tex/subtitle/greedy/nobreak），写错任一值都是 `raise`，不会静默退化 → [SDK:renpy/text/text.py:869-898]。
 - 中文禁则**默认就在生效**：默认 `language "unicode"` 走的表里，`。、」】）`＝`CL`、`「【（`＝`OP`，而规则矩阵判据 `ID/CL=^`、`OP/ID=^`、`ID/EX=^` 就是"禁止在这些缝隙断"→ 不需要为了中文去设 `japanese-*`（机制与逐码点读数见库房第 2–3 节）。
 - `japanese-strict/normal/loose` 实际只管日文小假名/长音/々/・ 与拉丁 `! ? % : ; £ …`（三档差异只有 64/39 个码点，中文标点区四表一致）→ 给纯中文段落换这三档，改的是日文细节，不是中文禁则。
 - 想"不许断"：在词间塞 NBSP（U+00A0→`GL`，判据 `%`＝断点回退到上一个空格）；想"允许断"：塞 ZWSP（U+200B→`ZW`，`ZW/ID=_`）；想永久改某类字符：`renpy.language_tailor("、。", "ID")`（仅 BMP，越界直接 raise）。
 - 想提速：写 `layout "greedy"`（`style nvl_text: layout "greedy"`），**不要**写 `language "greedy"`；`subtitle` 与 `tex` 的差别只在末行是否参与参差惩罚（居中字幕/对白框用 `subtitle`）。
-- 免渲染预览（静态巡检）：`renpy.text.extras.textwrap(s, width=78)` 直接返回断行结果列表 → [SDK:renpy/text/extras.py:272]、[SDK:renpy/text/extras.py:309-311]；它硬编码用 `japanese-normal` 表，跨语言复用时必须知道这一点。
+- 免渲染预览（静态巡检）：`renpy.text.extras.textwrap(s, width=78)` 直接返回断行结果列表 → [SDK:renpy/text/extras.py:275]、[SDK:renpy/text/extras.py:312-314]；它硬编码用 `japanese-normal` 表，跨语言复用时必须知道这一点。
 
 ## 出处
 
 - skills/renpy-vn-translation/references/text-wrap-font-fallback.md 第 1–6 节（本队一手蒸馏，含四张 131072 项断点表与 29×29 矩阵的解表读数）。
 - [SDK:renpy/text/text.py:862-898]、[SDK:renpy/text/text.py:869-884]（language→annotate 分派）、[WEB:https://raw.githubusercontent.com/renpy/renpy/master/renpy/text/linebreak.pxi]（8.6.2 SDK 已不分发 `linebreak.pxi` 明文，CLASSES 与四张断点表见上游源）、[SDK:renpy/common/00style.rpy:140]、[SDK:renpy/common/00style.rpy:163]、[SDK:renpy/common/00compat.rpy:313-315]、[SDK:renpy/text/extras.py:275]。
 - [DOC:style_properties.html]（`language`/`layout` 合法值枚举，"The three Japanese breaking modes are taken from the CSS3 text module"）、[DOC:text.html]（推荐 `japanese-normal` 起点、`renpy.language_tailor()` 配置折行）、[DOC:other.html]（`language_tailor` 的 cls ＝ UAX #14 Table 1 类别）。
-- 官方**没有** "kinsoku" 这个词（113 页 + `.py`/`.pxi` + `.rpy`/`.rpym` 四通道零命中；阳性对照：同口径命中 `{rt}`×6、`{rb}`×3）；官方口径是 "line breaking / linebreaking class" ＋ UAX #14 ＋ CSS3 三档。
+- 官方**没有** "kinsoku" 这个词（8.5.3 的 113 页 + `.py`/`.pxi` + `.rpy`/`.rpym` 四通道零命中；阳性对照：同口径命中 `{rt}`×6、`{rb}`×3）；官方口径是 "line breaking / linebreaking class" ＋ UAX #14 ＋ CSS3 三档。
 
 ## 验证状态
 
 - ✅ 静态一手：分发链、四张表长度（841 与 4×131072）、矩阵抽样判据、四表逐码点类别差异（64/39/722，中文标点区差异 0–1）全部由脚本解出、可复算。
 - ⚠️ 机制推断：改 `language` 后同一 Text 对象是否重算折行（`splits_from` 会整段跳过 annotate+layout）。
-- ❓ 未实机：任何断行外观、`gui.language = greedy` 的实际崩溃、`extras.textwrap()` 的可用性（该 API 在 113 页文档零命中）。
+- ❓ 未实机：任何断行外观、`gui.language = greedy` 的实际崩溃、`extras.textwrap()` 的可用性（该 API 在 8.5.3 的 113 页文档零命中）。
 
 ## 反例
 

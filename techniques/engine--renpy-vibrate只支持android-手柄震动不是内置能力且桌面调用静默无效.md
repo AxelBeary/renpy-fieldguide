@@ -40,9 +40,9 @@
 ## 出处
 
 - `[SDK:renpy/exports/platformexports.py:59]` — `def vibrate(duration)` 与 `if renpy.android` 分支。
-- `[SDK:renpy/display/behavior.py:1175]` — 长按判定调用 `renpy.exports.vibrate(renpy.config.longpress_vibrate)`。
-- `[SDK:renpy/config.py:540]` — `longpress_vibrate` 注释。
-- `[SDK:renpy/config.py:541]` — `longpress_vibrate = 0.1`。
+- `[SDK:renpy/display/behavior.py:1261]` — 长按判定调用 `renpy.exports.vibrate(renpy.config.longpress_vibrate)`。
+- `[SDK:renpy/config.py:557]` — `longpress_vibrate` 注释。
+- `[SDK:renpy/config.py:558]` — `longpress_vibrate = 0.1`。
 - B站线索（只当选题）：アキナ「自定义键盘鼠标手柄快捷键、实时响应，支持手柄震动反馈」`BV1GoWyzxEtT`——"手柄震动"部分未在官方 API 中找到对应入口，标 ❓。
 
 ## 验证状态

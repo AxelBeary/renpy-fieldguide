@@ -6,8 +6,8 @@
 
 ## 做法
 
-- 引擎行为：台词块运行时按 (id, 当前语言) 命中即执行译文块，**空串照显空串，不回退源文**；只有 key 不存在才回退执行原文块 [SDK:renpy/translation/__init__.py:548-552]（a1-findings.md §5）。空壳语言一启用就是全篇无台词。
-- 排查顺序：先看 `tl/<lang>/` 对应块译文是否 `""`（或 `e ""`），再查字体/渲染。观测点：say 执行后 `_last_say_what` 记录翻译后文本 [SDK:renpy/ast.py:989]——空译文时它是 `''`，字体问题时内容在、字形缺，一测即分。
+- 引擎行为：台词块运行时按 (id, 当前语言) 命中即执行译文块，**空串照显空串，不回退源文**；只有 key 不存在才回退执行原文块 [SDK:renpy/translation/__init__.py:547-551]（a1-findings.md §5）。空壳语言一启用就是全篇无台词。
+- 排查顺序：先看 `tl/<lang>/` 对应块译文是否 `""`（或 `e ""`），再查字体/渲染。观测点：say 执行后 `_last_say_what` 记录翻译后文本 [SDK:renpy/ast.py:1017]——空译文时它是 `''`，字体问题时内容在、字形缺，一测即分。
 - `--empty` 产出的就是 `e ""` 空壳：实机该语台词全消失是预期行为，填一句亮一句。
 - 兜底口径：`translate --count` 只统计「(id,lang) 块不存在」的缺失 [SDK:renpy/translation/generation.py:460-466]，已存在但填了空串的块不计缺失——空串漏翻要另扫 `e ""`，不能靠 --count。
 
@@ -20,7 +20,7 @@
   ```
 
   ⚠ 草稿里的 `a5-probe-log.txt:518` 行号现已失效（该日志被后续跑批复写，见台账），读数本身以草稿摘录为准。
-- 机制源码：[SDK:renpy/translation/__init__.py:548-566]（仅 key 不存在才回退）、[SDK:renpy/ast.py:989]（观测点定义），经 a1-findings.md §5 逐行核对。
+- 机制源码：[SDK:renpy/translation/__init__.py:547-567]（仅 key 不存在才回退）、[SDK:renpy/ast.py:1017]（观测点定义），经 a1-findings.md §5 逐行核对。
 
 ## 验证状态
 

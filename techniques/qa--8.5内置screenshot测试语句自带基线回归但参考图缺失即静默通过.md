@@ -16,7 +16,7 @@ screenshot "主菜单"
 
 引擎会自动完成整套基线机制：
 
-- 落盘到 `<工程basedir>/tests/screenshots/主菜单.png`（目录默认值见 `[SDK:renpy/test/testsettings.py:68]`）
+- 落盘到 `<工程basedir>/tests/screenshots/主菜单.png`（目录默认值见 `[SDK:renpy/test/testsettings.py:74]`）
 - 找参考图：先找同名，再 glob `主菜单@*.png`（版本修订号变体）
 - 比对：尺寸不符 → 报错；位深不符 → 报错；像素差超阈值 → 存 `.new.png` 与 `.diff.png` 并**让测试失败**
 - 阈值 `max_pixel_difference` **默认 0**，即任何像素差异都算失败；传 0–1 之间的小数会被换算成"占总像素的比例"
@@ -27,7 +27,7 @@ screenshot "主菜单"
 
 ## 出处
 
-`[SDK:renpy/test/testparser.py:544]`（`@test_statement("screenshot")`）、`[SDK:renpy/test/testast.py:1471]`（`class Screenshot`）、同文件 1491–1494（路径强制拼接）、1518–1534（参考图查找与缺失分支）、1546–1570（像素差比对与阈值换算）、1584–1595（`get_reference_image_path`）、`[SDK:renpy/test/testsettings.py:65/68]`（`overwrite_screenshots` / `screenshot_directory`）。2026-09-22 在 8.5.3.26051504 逐行亲读。
+`[SDK:renpy/test/testparser.py:585]`（`@test_statement("screenshot")`）、`[SDK:renpy/test/testast.py:1754]`（`class Screenshot`）、同文件 1491–1494（路径强制拼接）、1518–1534（参考图查找与缺失分支）、1546–1570（像素差比对与阈值换算）、1584–1595（`get_reference_image_path`）、`[SDK:renpy/test/testsettings.py:71/74]`（`overwrite_screenshots` / `screenshot_directory`）。2026-09-22 在 8.5.3.26051504 逐行亲读。
 
 ## 验证状态
 

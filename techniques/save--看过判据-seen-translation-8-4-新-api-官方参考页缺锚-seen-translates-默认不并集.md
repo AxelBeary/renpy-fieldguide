@@ -28,8 +28,8 @@
 ## 出处
 
 - `[SDK:renpy/exports/persistentexports.py:156-174]`（`seen_translation`：查原串+`hash64`）、`:177-192`（`mark_translation_seen`：按 `config.hash_seen` 择 hashed/原串）、`:195-208`（`mark_translation_unseen`：两形态都 discard）、`:30,48,64`（`seen_label`/`mark_label_seen`/`mark_label_unseen`）、`:76,113`（`seen_audio`/`seen_image`）、`:211-218`（`save_persistent`）、`:221-232`（`is_seen`）、`:235-242`（`is_seen_allowed`）。
-- `[SDK:renpy/persistent.py:53-54]`（`_seen_translates: set`）、`:348-349`（`default_merge`＝`return new`）、`:352-355`（`dictset_merge`＝并集）、`:358-361`（预注册四条并集清单，**不含 `_seen_translates`**）。
-- `[SDK:renpy/config.py:1538]`（`hash_seen = True`）。
+- `[SDK:renpy/persistent.py:54-55]`（`_seen_translates: set`）、`:349-350`（`default_merge`＝`return new`）、`:353-356`（`dictset_merge`＝并集）、`:359-362`（预注册四条并集清单，**不含 `_seen_translates`**）。
+- `[SDK:renpy/config.py:1574]`（`hash_seen = True`）。
 - `[DOC:changelog.html]`（8.4.0 段以 `<code>` 纯文本记 `seen_translation()/mark_translation_seen()/mark_translation_unseen()` 为 "new"，xref 未解析成链接）。
 - 收敛总表见 `docs/facts/persistence-api-facts.md` §五、§5.4（名字四通道自证）。
 
@@ -39,7 +39,7 @@
 - ✅ 一手（源码声明）：三函数 docstring 带 `:doc: translation`，即官方**意图**把它们放进 translation 参考页。
 - 🔴 **名字口径四通道自证**（因官方参考页缺锚，先自证再落笔，遵契约 §四.3）：
   1. `.py` 通道——命中（`persistentexports.py`，名实依据）。
-  2. 113 页文档通道——grep `id="renpy.seen_translation"` **＝ 0 命中**（`translation.html` 亦 0）⇒ 声明了 `:doc: translation` 却没渲染成 API 参考锚，属**官方文档渲染缺口**（缺口本身是可读数）。
+  2. 8.5.3 的 113 页文档通道——grep `id="renpy.seen_translation"` **＝ 0 命中**（`translation.html` 亦 0）⇒ 声明了 `:doc: translation` 却没渲染成 API 参考锚，属**官方文档渲染缺口**（缺口本身是可读数）。
   3. changelog 通道——命中，8.4.0 段以无 `href` 的 `<code>` 记录，与"参考页缺锚"互证。
   4. 大小写不敏感复核——仓库长期资产对三名为 **0 命中**（详见事实卡 §七）。
   - **阳性对照**（证文档通道有灵敏度、0 是真缺锚不是通道坏）：同口径 grep `id="renpy.slot_json"` / `id="renpy.save"` 在 `save_load_rollback.html` **命中**。

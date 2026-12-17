@@ -44,10 +44,10 @@
 ## 出处
 
 - `[DOC:config.html]` — `config.periodic_callbacks`：无参数函数列表，约 20 Hz。
-- `[SDK:renpy/config.py:300]` — `periodic_callback = None`。
-- `[SDK:renpy/config.py:301]` — `periodic_callbacks = []`。
-- `[SDK:renpy/display/core.py:725]` — 启动时把单数 `periodic_callback` 并进列表。
-- `[SDK:renpy/display/core.py:3077]` — `PERIODIC` 事件里逐个调用。
+- `[SDK:renpy/config.py:309]` — `periodic_callback = None`。
+- `[SDK:renpy/config.py:310]` — `periodic_callbacks = []`。
+- `[SDK:renpy/display/core.py:861]` — 启动时把单数 `periodic_callback` 并进列表。
+- `[SDK:renpy/display/core.py:3383]` — `PERIODIC` 事件里逐个调用。
 - 既有卡：`minigame--实时玩法必须主动续帧-renpy-默认有变化才重绘.md`。
 - B站线索（只当选题）：アキナ「伪开放世界·昼夜时间流逝与地图传送」`BV19VhWzSEYZ`；推倒魔理沙「用 renpy 做跑酷类游戏」`BV1e5KqzFEC8`。
 

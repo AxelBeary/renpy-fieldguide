@@ -20,13 +20,13 @@ BL|sig_save|(slotname, extra_info='', mutate_flag=False, include_screenshot=True
 BL|save_kwarg_name_reject|"EXC=TypeError:save() got an unexpected keyword argument 'name'"
 ```
 
-正解：第二个位置参数 `extra_info` 就是界面显示名，落盘成 `slot_json` 里的 `_save_name`，读回走 `FileSaveName` [SDK:renpy/common/00action_file.rpy:324]。**没有"改存档名"的 Action**，只有底层 `renpy.rename_save(old, new)` [SDK:renpy/loadsave.py:670]。
+正解：第二个位置参数 `extra_info` 就是界面显示名，落盘成 `slot_json` 里的 `_save_name`，读回走 `FileSaveName` [SDK:renpy/common/00action_file.rpy:324]。**没有"改存档名"的 Action**，只有底层 `renpy.rename_save(old, new)` [SDK:renpy/loadsave.py:766]。
 
-⚠️ 别把 `slot_json` 当"取一个字段"的函数：实测 `slot_json("3-save", "_save_name")` 抛 `TypeError: slot_json() takes 1 positional argument but 2 were given` [SDK:renpy/loadsave.py:560]。它**只收槽名、返回整份元数据 dict**；要按字段取值的是屏件侧的 `FileJson(name, key=...)`（它给的是子集，不含自定义字段）。
+⚠️ 别把 `slot_json` 当"取一个字段"的函数：实测 `slot_json("3-save", "_save_name")` 抛 `TypeError: slot_json() takes 1 positional argument but 2 were given` [SDK:renpy/loadsave.py:656]。它**只收槽名、返回整份元数据 dict**；要按字段取值的是屏件侧的 `FileJson(name, key=...)`（它给的是子集，不含自定义字段）。
 
 ### ② "最新"怎么判：现成口有，但默认口径会脏
 
-`renpy.newest_slot(regexp=None)` [SDK:renpy/loadsave.py:513] 返回 mtime 最大的槽名，空则 `None`。时间戳唯一来源是文件系统 mtime：`renpy.slot_mtime(slot)` → `get_cache(slot).get_mtime()` [SDK:renpy/loadsave.py:548]。
+`renpy.newest_slot(regexp=None)` [SDK:renpy/loadsave.py:609] 返回 mtime 最大的槽名，空则 `None`。时间戳唯一来源是文件系统 mtime：`renpy.slot_mtime(slot)` → `get_cache(slot).get_mtime()` [SDK:renpy/loadsave.py:644]。
 
 **本仓实测两趟（读数 1.502／1.505 那批的存档臂）给出的是与直觉相反的口径**：
 

@@ -15,7 +15,7 @@
 6. **可动旋钮**：`renpy.test.testsettings._test.focus_trials = 300`（在 testcommon 或 testcase 前置代码里改）能治偶发失败，但**只是掩盖问题不是修问题**——真正原因多半在第 4 条。用 `-alt` 与 `focus_from_displayable` 打日志才找得到根。
 
 ## 出处
-- 源码：`[SDK:renpy/test/testfocus.py:30-48]`（find_focus）、`[SDK:renpy/test/testfocus.py:67-149]`（find_position 主体 + 试错循环 + 兜底 return）、`[SDK:renpy/test/testfocus.py:152-183]`（focus_from_displayable 造临时 Focus）、`[SDK:renpy/test/testsettings.py:53]`（`focus_trials: int = 100`）、`[SDK:renpy/test/testmouse.py:46-108]`（move/press/release/click 三段）、`[SDK:renpy/display/focus.py:643]`（mouse_handler 也用 focus_at_point，同源）。
+- 源码：`[SDK:renpy/test/testfocus.py:30-48]`（find_focus）、`[SDK:renpy/test/testfocus.py:108-197]`（find_position 主体 + 试错循环 + 兜底 return）、`[SDK:renpy/test/testfocus.py:200-236]`（focus_from_displayable 造临时 Focus）、`[SDK:renpy/test/testsettings.py:53]`（`focus_trials: int = 100`）、`[SDK:renpy/test/testmouse.py:46-107]`（move/press/release/click 三段）、`[SDK:renpy/display/focus.py:690]`（mouse_handler 也用 focus_at_point，同源）。
 - 官方文档：`[DOC:testcases.html]`（click/type/screenshot 语法与示例，未讲 focus_trials）——本卡是补漏。
 - 姊妹卡：`techniques/qa--rpytest挤不走已可编辑input焦点-多框界面只能测自动聚焦的第一个.md`（焦点/输入通路另一坑）；本卡管**坐标命中**，那张管**焦点续接**。
 - 姊妹节：`skills/renpy-ui/references/focus-navigation-input.md` §8 全景。

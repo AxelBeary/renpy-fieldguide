@@ -25,7 +25,7 @@ define config.intra_transition = Dissolve(0.5)          # 游戏内 context 切�
 ## 出处
 
 - `[DOC:config.html]`「Transitions」节
-- 各配置点触发链：[SDK:renpy/common/00gamemenu.rpy:42,45,48,56] / [SDK:renpy/common/00start.rpy:37,41,121-122,287] / [SDK:renpy/common/000window.rpy:27-28,69,106] / [SDK:renpy/common/00nvl_mode.rpy:549,557-560] / [SDK:renpy/common/00action_other.rpy:437-438,467-473] / [SDK:renpy/common/00layout.rpy:461-462,469-470,497-498] / [SDK:renpy/character.py:1342-1359] / [SDK:renpy/config.py:398,472] / [SDK:renpy/main.py:598]
+- 各配置点触发链：[SDK:renpy/common/00gamemenu.rpy:42,45,48,56] / [SDK:renpy/common/00start.rpy:37,41,125-126,291] / [SDK:renpy/common/000window.rpy:27-28,69,106] / [SDK:renpy/common/00nvl_mode.rpy:579,587-590] / [SDK:renpy/common/00action_other.rpy:475-476,505-511] / [SDK:renpy/common/00layout.rpy:461-462,469-470,499-500] / [SDK:renpy/character.py:1365-1385] / [SDK:renpy/config.py:410,486] / [SDK:renpy/main.py:600]
 - 本仓沙盒 `sandbox/renpy-lab/game/00shared.rpy:62-66` 已钉 5 处（实存可查）
 
 ## 验证状态

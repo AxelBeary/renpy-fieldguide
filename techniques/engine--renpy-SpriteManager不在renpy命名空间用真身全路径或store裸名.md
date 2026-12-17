@@ -19,7 +19,7 @@
 
 ## 出处
 
-- [SDK:defaultstore.py:179-180] `Sprite = renpy.display.particle.Sprite` 等 store 绑定
+- [SDK:defaultstore.py:180-181] `Sprite = renpy.display.particle.Sprite` 等 store 绑定
 - 类本体 [SDK:display/particle.py:182]
 - 反例锚点：[SDK:display/minigame.py:26-27] —— minigame.py 已废成 28 行抛异常桩（`Minigame is no longer implemented.`），任何引用"minigame.py 的 SpriteManager"的旧资料都过时了
 

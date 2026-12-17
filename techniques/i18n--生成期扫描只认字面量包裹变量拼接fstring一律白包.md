@@ -8,14 +8,14 @@
 
 - 生成期扫描只认**四个函数名 + 字符串字面量**：`_` / `__` / `___` / `_p`（STRING_RE [SDK:renpy/translation/scanstrings.py:33-41]，eval 取值 [:133]）。`_(x)` 变量、`_("a" + b)` 拼接、f-string 一律扫不到 → 不进 strings 表 → 不生成词条，且**静默无报错**。
 - 四名分工 [SDK:renpy/minstore.py:90-101]：`_` 纯标记、运行时零动作（显示期才翻）；`__` 调用即翻但仍入表（可能二次翻译）；`___` 翻译+按调用点局部变量插值；`_p` 多行段落折叠。
-- 插值正解：字面量整串含占位符作键、译文保留占位符；动态值用 `!t` 旗标，插值显示期对取值调 translate_string [SDK:renpy/substitutions.py:282-283]；或先 `__(值)` 取译文再插值（某在制项目 interlude 的合规通路）。
-- 同形多义必加 `{#上下文标签}`：生成期参与分键、显示期剥除重查 [SDK:renpy/translation/__init__.py:558-561]。
+- 插值正解：字面量整串含占位符作键、译文保留占位符；动态值用 `!t` 旗标，插值显示期对取值调 translate_string [SDK:renpy/substitutions.py:308-309]；或先 `__(值)` 取译文再插值（某在制项目 interlude 的合规通路）。
+- 同形多义必加 `{#上下文标签}`：生成期参与分键、显示期剥除重查 [SDK:renpy/translation/__init__.py:557-562]。
 - 运行期动态查表（`__(title)` 类）生成器收不到，词条须手写进 custom_strings 类文件兜底。
-- menu caption 与 Character 显示名经 additional_strings 自动收进扫描 [SDK:renpy/ast.py:1880-1900]。
+- menu caption 与 Character 显示名经 additional_strings 自动收进扫描 [SDK:renpy/ast.py:1941-1961]。
 
 ## 出处
 
-- 源码逐行核对：a1-findings.md §5/§6——[SDK:renpy/translation/scanstrings.py:33-41、43-66、133]、[SDK:renpy/minstore.py:90-101]、[SDK:renpy/substitutions.py:282-283、364-370]、[SDK:renpy/translation/__init__.py:548-566、558-561]、[SDK:renpy/ast.py:1880-1900]。
+- 源码逐行核对：a1-findings.md §5/§6——[SDK:renpy/translation/scanstrings.py:33-41、43-66、133]、[SDK:renpy/minstore.py:90-101]、[SDK:renpy/substitutions.py:308-309、397-403]、[SDK:renpy/translation/__init__.py:547-567、557-562]、[SDK:renpy/ast.py:1941-1961]。
 - 实战佐证（只给路径行号）：某在制项目 interlude 动态查表 game/script.rpy:208-218，靠 tl/en_US/custom_strings.rpy 手写词条兜底（projects-findings.md §一3）；某在制项目 musicroom.rpy:158-172 `_()` 配 `{#…}` 标签用例（projects-findings.md §二3）。
 
 ## 验证状态

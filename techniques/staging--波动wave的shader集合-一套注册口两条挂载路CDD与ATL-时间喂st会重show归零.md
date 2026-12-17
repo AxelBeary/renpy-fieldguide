@@ -7,9 +7,9 @@
 水面/热浪/摆动这类**逐片元 UV 位移**效果（顶点不动、只在片元里挪采样点）。要一处注册、多处复用，且能在"自绘 displayable"和"纯 ATL transform"两种写法间选。
 
 ## 做法
-**注册一次（`renpy.register_shader`，[SDK:renpy/gl2/gl2shadercache.py:33]），两条挂载路共享同一 shader 名**：
+**注册一次（`renpy.register_shader`，[SDK:renpy/gl2/gl2shadercache.py:363]），两条挂载路共享同一 shader 名**：
 
-- 注册形态：`variables=` 声明 `uniform sampler2D tex0;` + 效果参数（`u_wave_size`/`u_amplitude`/`u_custom_time` 各一行 `uniform <类型> <名>;`）；`vertex_300=` 只透传 `v_tex_coord=v_tex_coord`/`v_position=a_position.xy`；位移算式全在 `fragment_300=`（`texture2D(tex0, uv + sin(u_custom_time + v_position.y/u_wave_size)/u_amplitude * 中心衰减)`）。顶点不改 ⇒ **这类 UV 位移不需 `mesh`**（与描边扩边不同）。
+- 注册形态：`variables=` 声明 `uniform sampler2D tex0;` + 效果参数（`u_wave_size`/`u_amplitude`/`u_custom_time` 各一行 `uniform <类型> <名>;`）；`vertex_300=` 只透传 `v_tex_coord=v_tex_coord`/`v_position=a_position.xy`；位移算式全在 `fragment_300=`（`texture2D(tex0, uv + sin(u_custom_time + v_position.y/u_wave_size)/u_amplitude * 中心衰减)`）。**8.6.2 复核**：默认 `config.glsl_version=300`，上述带 `a_position`/`texture2D` 的旧写法需显式 `glsl=100` 或按 300 改写（`in`/`out`/`texture()`），引擎可两向互译 [SDK:renpy/gl2/gl2shadercache.py:374-390]。顶点不改 ⇒ **这类 UV 位移不需 `mesh`**（与描边扩边不同）。
 - **路 A · 纯 ATL**（最像 Ren'Py，无需 Python）：
 ```
 transform water(wave_size=150.0, amplitude=30.0):
@@ -21,7 +21,7 @@ transform water(wave_size=150.0, amplitude=30.0):
 - **时间从哪来（关键取舍）**：路 B 用 `add_uniform('u_custom_time', st)`；⚠️ `st` 在每次重新 show 时**归零** ⇒ 换幕/回滚后波动跳回起点。要连续/可暂停就用动画时基 `at` 或 ATL 补间喂 `u_custom_time`（见总纲卡"时间从哪来"）。上游那条"用一条超长 `linear` 推时间"的写法是其作者自认的反面（靠荒谬大数撑时间轴），不要照抄。
 
 ## 出处
-上游：valery-iwanofu/renpy-shader-collection（© 2022 valery-iwanofu，MIT）。注册契约与 `variables` 逐行格式 [SDK:renpy/gl2/gl2shadercache.py:33,44,141]；`add_shader`/`add_uniform`/`renpy.easy.displayable` 为 CDD 常规件 [DOC:screen_python.html]、[SDK:renpy/exports/displayexports.py:858]；shader part 槽位 [DOC:shader_parts.html]。
+上游：valery-iwanofu/renpy-shader-collection（© 2022 valery-iwanofu，MIT）。注册契约与 `variables` 逐行格式 [SDK:renpy/gl2/gl2shadercache.py:363,398,596]；`add_shader`/`add_uniform`/`renpy.easy.displayable` 为 CDD 常规件 [DOC:screen_python.html]、[SDK:renpy/exports/displayexports.py:886]；shader part 槽位 [DOC:shader_parts.html]。
 
 ## 验证状态
 ⚠️ **未实机跑**：注册口/`variables` 语法＝✅一手读 SDK；"UV 位移不需 mesh"＝⚠️据 shader 只做片元采样推断（原仓两条 transform 均未开 `mesh`）；`st` 归零行为＝✅引擎时基定义（`st`=screen-local show time，重 show 归零）。帧耗/Web 表现＝❓未证实。

@@ -27,13 +27,13 @@
    判据：改名不复制 ⇒ 大补丁不产生双份占用；跨盘时改名会失败，此时要么回退复制要么明确报错。
 3. **素材轨**：`config.searchpath.append(补丁目录)` → **仅当目录真非空**才重建索引三件套
    （清 loadable 缓存、清归档表、重跑 `renpy.loader.index_files()`）。
-   引擎侧点位：`config.searchpath` 定义 [SDK:renpy/config.py:129]、消费 [SDK:renpy/loader.py:438]、
-   归档扫描 [SDK:renpy/loader.py:460]、三个可访问容器 `archives` [SDK:renpy/loader.py:109] /
-   `loadable_cache` [SDK:renpy/loader.py:315] / `index_files` [SDK:renpy/loader.py:239]。
-   ⚠️ 判据：这三个名字**不是文档化 API**（113 页未列为推荐用法），用了就要承担版本变动风险，必须整体包在 `try/except` 里并把失败写成"未装"而不是崩。
+   引擎侧点位：`config.searchpath` 定义 [SDK:renpy/config.py:138]、消费 [SDK:renpy/loader.py:434]、
+   归档扫描 [SDK:renpy/loader.py:456]、三个可访问容器 `archives` [SDK:renpy/loader.py:104] /
+   `loadable_cache` [SDK:renpy/loader.py:311] / `index_files` [SDK:renpy/loader.py:235]。
+   ⚠️ 判据：这三个名字**不是文档化 API**（8.5.3 的 113 页未列为推荐用法），用了就要承担版本变动风险，必须整体包在 `try/except` 里并把失败写成"未装"而不是崩。
 4. **脚本轨**：探到脚本类载荷（`.rpy/.rpyc/.rpym/.rpymc/_ren.py`，**或归档内有 `.rpyc`**）就**不假装能热装载**——
-   把补丁目录追加进 `RENPY_SEARCHPATH` 环境变量（`::` 分隔，不是 `:`）[SDK:renpy.py:264]–[SDK:renpy.py:265]，
-   置一个 `restart_pending` 状态，等下次启动由 `predefined_searchpath` 读进去 [SDK:renpy/main.py:350]。
+   把补丁目录追加进 `RENPY_SEARCHPATH` 环境变量（`::` 分隔，不是 `:`）[SDK:renpy.py:266]–[SDK:renpy.py:267]，
+   置一个 `restart_pending` 状态，等下次启动由 `predefined_searchpath` 读进去 [SDK:renpy/main.py:345]。
    判据：**必须去重**（已存在就不追加），否则会累积出畸形的多段 `::` 串。
 5. **判存在只认探针**。
    选一个**只有补丁里才有的具体素材名**做探针，用 `renpy.loadable(探针)` 判定；不要判目录存在、不要判文件大小。
@@ -59,16 +59,16 @@ iOS 必须先让"文件"App 可见——在 Xcode 工程 `Info.plist` 里开 `UI
 
 **发行物切分（同套描述出两种包）**：`build.archive(名, 归属)` 的归属用环境变量三元切换，
 商店形态下把补丁归档收进独立包（`build.package(..., update=False, dlc=True, hidden=True)`，
-签名 [SDK:renpy/common/00build.rpy:334]，内置包同手法见 [SDK:renpy/common/00build.rpy:421]–[SDK:renpy/common/00build.rpy:432]）；
+签名 [SDK:renpy/common/00build.rpy:335]，内置包同手法见 [SDK:renpy/common/00build.rpy:422]–[SDK:renpy/common/00build.rpy:433]）；
 裸形态下归档直接进 `all`。**模式表（哪些路径属补丁）只写一遍**，离线造归档的脚本要把这张表**从构建描述里读回去**，
 不许两处各存一份 ⇒ 否则必然漂移。发布剔除别忘了 `**.bak`、`**~`（排序工具的侧车产物，见【卡2】§5.3）。
 
 ## 出处
 
-- 引擎一手回读：[SDK:renpy/loader.py:109]、[SDK:renpy/loader.py:239]、[SDK:renpy/loader.py:315]、[SDK:renpy/loader.py:438]、
-  [SDK:renpy/loader.py:460]、[SDK:renpy/config.py:129]、[SDK:renpy.py:240]–[SDK:renpy.py:244]、[SDK:renpy.py:264]–[SDK:renpy.py:265]、
-  [SDK:renpy/main.py:350]、[SDK:renpy/common/00build.rpy:334]、[SDK:renpy/common/00build.rpy:421]、
-  [SDK:renpy/importer.py:340]（Python 载荷的第三条通道：`game/python-packages/` + `add_python_directory`，
+- 引擎一手回读：[SDK:renpy/loader.py:104]、[SDK:renpy/loader.py:235]、[SDK:renpy/loader.py:311]、[SDK:renpy/loader.py:434]、
+  [SDK:renpy/loader.py:456]、[SDK:renpy/config.py:138]、[SDK:renpy.py:240]–[SDK:renpy.py:244]、[SDK:renpy.py:266]–[SDK:renpy.py:267]、
+  [SDK:renpy/main.py:345]、[SDK:renpy/common/00build.rpy:335]、[SDK:renpy/common/00build.rpy:422]、
+  [SDK:renpy/importer.py:341]（Python 载荷的第三条通道：`game/python-packages/` + `add_python_directory`，
   docstring 明文"必须在 import 之前调用"）
 - 官方页：[DOC:build.html]（`build.package` 的 `dlc`/`hidden` 与 "空 format 是 dlc 得以实现的方式"）、[DOC:updater.html]、[DOC:web.html]
 - 方法来源（**第三方开源件，仅吸纳方法**）：`ksre` 仓（**MPL-2.0，文件级 copyleft**）的 `game/nsfw.rpy`、`game/options.rpy`、
@@ -91,7 +91,7 @@ iOS 必须先让"文件"App 可见——在 Xcode 工程 `Info.plist` 里开 `UI
 - **不要**用 `RENPY_SEARCHPATH` 做单值赋值来"临时挂载"后立刻继续玩：它是**下次启动**才被读的通道。
 - **不要**拿 `:` 当分隔符（Windows 路径自带冒号），引擎用 `::`。
 - **不要**用 `renpy.loadable()` 判一个"目录名"或"归档名"——它判的是可加载文件名；空归档会骗过存在性判定（【卡1】§六 第一条陷阱）。
-- **不要**把 `.rpe` 当 mod 通道：构建期 `**.rpe`、`**.rpe.py` 就被剔除 [SDK:renpy/common/00build.rpy:83]–[SDK:renpy/common/00build.rpy:84]，发行包里天然没有它。
+- **不要**把 `.rpe` 当 mod 通道：构建期 `**.rpe`、`**.rpe.py` 就被剔除 [SDK:renpy/common/00build.rpy:80]–[SDK:renpy/common/00build.rpy:81]，发行包里天然没有它。
 - **不要**把"没有更新器账本"和"没装"混为一谈：手工投放**永远不进** `current.json`，所以更新器会认为"已装且版本相同"而拒绝修（【卡1】§六 反向陷阱）。
 - **不要**在 Linux 上指望 zip 权限位保住 `.sh`：可执行位由名字数组驱动、靠 `chmod 0o755` 收尾 [SDK:renpy/update/update.py:623]–[SDK:renpy/update/update.py:633]。
 

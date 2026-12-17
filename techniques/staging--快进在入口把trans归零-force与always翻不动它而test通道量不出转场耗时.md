@@ -17,11 +17,11 @@ if not (renpy.game.preferences.transitions or always):
     trans = None
 ```
 
-函数侧 `renpy.transition(trans, layer=None, always=False, force=False)` [SDK:renpy/exports/displayexports.py:663]（实测签名 `BL|transition_sig|'(trans, layer=None, always=False, force=False)'`）同样在 [SDK:renpy/exports/displayexports.py:687] 有 `if renpy.config.skipping: trans = None`，**然后才** `set_transition(trans, layer, force=force)`。
+函数侧 `renpy.transition(trans, layer=None, always=False, force=False, priority=0)` [SDK:renpy/exports/displayexports.py:687]（8.5.3 实测签名 `BL|transition_sig|'(trans, layer=None, always=False, force=False)'`；8.6.2 复核新增 `priority=0`）同样在 [SDK:renpy/exports/displayexports.py:715] 有 `if renpy.config.skipping: trans = None`，**然后才** `set_transition(trans, layer, force=force, priority=priority)`。
 
 ⇒ 判语：**快进是"入口归零"，不是"跑得快一点"**。`always` 只覆盖 `preferences.transitions` 那一维，`force` 是交给 `set_transition` 的另一件事——**两者都排在 skipping 判断之后**，所以⛔ 把 `force=True`/`always=True` 当"必须播完"的解药。（这是最容易误用的一条：两个参数在文档里都存在、都"看起来像"强制位。）
 
-渲染侧还有一道：`suppress_transition = renpy.config.skipping or renpy.game.less_updates` [SDK:renpy/display/core.py:2398]，而 `less_updates` 出厂 `False` [SDK:renpy/game.py:87]。
+渲染侧还有一道：`suppress_transition = renpy.config.skipping or renpy.game.less_updates` [SDK:renpy/display/core.py:2622]，而 `less_updates` 出厂 `False` [SDK:renpy/game.py:87]。
 
 ### ② `config.skipping` 的真实取值面（本仓实测出厂值）
 
@@ -36,7 +36,7 @@ BL|pref_transitions|2           （preferences.py:126-128 注释：2 = All trans
 
 ### ③ "连点吃转场"是另一条链，别和快进混
 
-`config.dismiss_blocking_transitions = True` 出厂（实测）[SDK:renpy/config.py:1163]，配 `_dismiss_pause`（实测出厂 `True`）。快进态下**首个 dismiss 只关快进不翻页**（既有口径），而转场期间的点击映射在 `"dismiss"` 与 `"dismiss_hard_pause"` 之间切换。
+`config.dismiss_blocking_transitions = True` 出厂（实测）[SDK:renpy/config.py:1182]，配 `_dismiss_pause`（实测出厂 `True`）。快进态下**首个 dismiss 只关快进不翻页**（既有口径），而转场期间的点击映射在 `"dismiss"` 与 `"dismiss_hard_pause"` 之间切换。
 
 `renpy.pause(hard=True)` 救不了任何事：`pause(delay=None, music=None, with_none=None, hard=False, predict=False, …)` [SDK:renpy/exports/statementexports.py:99]，快进下 `if renpy.config.skipping == "fast": return False` [SDK:renpy/exports/statementexports.py:148]，docstring 自己写「tl;dr - Don't use renpy.pause with hard=True」[SDK:renpy/exports/statementexports.py:141]。**本仓实测坐实返回值**：
 
@@ -48,10 +48,10 @@ BL|armA_skipping_now|'fast'      BL|armA_pause_hard_return|False
 
 ## 出处
 
-- ✅ 一手读 SDK：上列行号本批逐条现读复核（Ren'Py 8.5.3.26051504）
+- ✅ 一手读 SDK：上列锚点行号已按 8.6.2 复核（行为读数原核于 Ren'Py 8.5.3.26051504）
 - ✅ 本仓沙盒实测：[sandbox/renpy-lab/game/bl_probe.rpy](../sandbox/renpy-lab/game/bl_probe.rpy) 的 `bl_skip` 臂——config/prefs 出厂值现读、`renpy.pause(hard=True)` 在 fast 下回 `False`、`renpy.transition` 签名
-- ❓ **耗时判据本批不成立**：同一臂里 fast 与正常两组的 `with Dissolve(3.0)` 耗时读数是 `0.001` 与 `0.004` 秒（正常组也几乎为 0）⇒ 该通道**测不出转场有没有播**。候选成因两条并列、未择一：测试框架在转场超过 `_test.transition_timeout`（默认 5.0，[SDK:renpy/test/testsettings.py:74]）时自行 `less_updates = True` 并记 `"skipped_transition"` [SDK:renpy/test/testast.py:787-789]；以及 `with` 的等待被该通道的交互推进吃掉。本批已把 `_test.transition_timeout` 抬到 9.0 仍为 0，两成因都未排除。
-- ❓ 同臂另一读数与源码分支冲突：fast 态下 `renpy.transition(Dissolve(3.0), always=True, force=True)` 之后 `renpy.get_transition()` 回的是 Dissolve（`BL|armC_queued_read|<partial ... Dissolve'> (3.0,)`），而 `displayexports.py:687` 的分支应已把 `trans` 置 `None` ⇒ 疑似 `set_transition(None, ..., force=True)` 不清队列。**未查明，⛔ 当配方**，只登记现象。
+- ❓ **耗时判据本批不成立**：同一臂里 fast 与正常两组的 `with Dissolve(3.0)` 耗时读数是 `0.001` 与 `0.004` 秒（正常组也几乎为 0）⇒ 该通道**测不出转场有没有播**。候选成因两条并列、未择一：测试框架在转场超过 `_test.transition_timeout`（默认 5.0，[SDK:renpy/test/testsettings.py:80]）时自行 `less_updates = True` 并记 `"skipped_transition"` [SDK:renpy/test/testast.py:834-836]；以及 `with` 的等待被该通道的交互推进吃掉。本批已把 `_test.transition_timeout` 抬到 9.0 仍为 0，两成因都未排除。
+- ❓ 同臂另一读数与源码分支冲突：fast 态下 `renpy.transition(Dissolve(3.0), always=True, force=True)` 之后 `renpy.get_transition()` 回的是 Dissolve（`BL|armC_queued_read|<partial ... Dissolve'> (3.0,)`），而 `displayexports.py:715` 的分支应已把 `trans` 置 `None` ⇒ 疑似 `set_transition(None, ..., force=True)` 不清队列。**未查明，⛔ 当配方**，只登记现象。
 - ⚠️ 选题触发（⛔ 当证据）：B 站黑凤梨A4 BV1PG4y1L7zL「[RenPy] 禁止玩家跳过转场的方法」
 
 ## 验证状态

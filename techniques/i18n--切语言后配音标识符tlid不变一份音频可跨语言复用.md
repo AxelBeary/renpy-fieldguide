@@ -22,7 +22,7 @@
 
   ⚠ 草稿里的 `:510/:514` 行号现已失效（`a5-probe-log.txt` 被后续跑批复写，见台账），读数本身以草稿摘录为准。
 - 旁证：S5 对照态跑出的 `A3VOICE|lang='english'|tlid='a5_rtl_show_312bb57c'` 与 S2 `translate english` 生成的块名（a5-verdicts-draft.md §2 旁证注记）跨次运行一致。
-- tlid 生成规则 [SDK:renpy/translation/__init__.py:317-321、343-356]（a1-findings.md §1 逐行核对）：digest 只由块内 Say 的 get_code() 决定。
+- tlid 生成规则 [SDK:renpy/translation/__init__.py:317-321、343-355]（a1-findings.md §1 逐行核对）：digest 只由块内 Say 的 get_code() 决定。
 
 ## 验证状态
 
@@ -31,7 +31,7 @@
 ## 反例
 
 - 最大的坑是想当然以为要按语言各备一份音频（按 lang 分目录、文件名带语言后缀）——白备，tlid 跨语言相同，一份就够。
-- 给 say 加显式 id 子句可人工固定块 id（md5 退居 alternate [SDK:renpy/translation/__init__.py:360-372]），但 id 本身仍跨语言不变——显式 id 的用途是人工稳定块名、防脚本重排漂移，不是用来分语言的。
+- 给 say 加显式 id 子句可人工固定块 id（md5 退居 alternate [SDK:renpy/translation/__init__.py:359-371]），但 id 本身仍跨语言不变——显式 id 的用途是人工稳定块名、防脚本重排漂移，不是用来分语言的。
 - 排「没声音」别先怀疑 tlid 变了：callable 返回 None 或路径不命中 loadable 同样静默无声（探针正是靠返回 None 实现零音频落地），先用日志确认实际收到的 tlid。
 
 ## 升级条件
