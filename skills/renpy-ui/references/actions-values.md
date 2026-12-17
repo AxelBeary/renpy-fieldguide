@@ -1,4 +1,4 @@
-# Actions 与 Values 速查（考证自 Ren'Py 8.5 官方文档 screen_actions.html）
+# Actions 与 Values 速查（考证自 Ren'Py 8.6.2 官方文档 screen_actions.html）
 
 ## 控制流与界面 Action
 

@@ -1,4 +1,4 @@
-# Style 与 gui.rpy 速查（考证自 Ren'Py 8.5 官方文档 style.html / style_properties.html / gui.html）
+# Style 与 gui.rpy 速查（考证自 Ren'Py 8.6.2 官方文档 style.html / style_properties.html / gui.html）
 
 ## style 语句
 
@@ -100,13 +100,13 @@ translate schinese python:
 - 改"值"（颜色/字体/字号/间距/图片替换）→ gui.rpy 变量 + game/gui/ 图片
 - 改"结构"（布局/新组件/新界面）→ screens.rpy + style；高级重写前先 `gui.init()` 重置样式
 
-## 字体链三条硬约束（2026-10-02 回馈批，源码逐字核到，绑 8.5.3）
+## 字体链三条硬约束（2026-10-02 回馈批，源码逐字核到，绑 8.6.2）
 
 多语言项目**不要指望一支字体通吃**（回馈方语料实测 943 个字体无一能覆盖 15 语母语自称；本仓未复现该语料，但方法可复用：先拿 `font_coverage.py` 逐语出数再决定）。上 `FontGroup` 字体链时三条硬约束：
 
-1. **链里只能写路径，写别名直接抛异常**：`add()` 开头即 `if font in renpy.config.font_name_map: raise Exception("FontGroup do not accept font aliases.")`（[SDK:text/font.py:879-880]）。旁证：lint 对链里的字体也只当**文件路径**去 `fonts/` 目录查（[SDK:lint.py:711-717]）。
-2. **必须给默认字体，否则未映射字符是崩溃不是豆腐块**：`segment()` 在字符未映射且无默认时 `raise Exception("Character U+XXXX not found in FontGroup")`（[SDK:text/font.py:978-984]）——表现是**游戏挂死**，不是显示缺字，别按"缺字形告警"去排查。
-3. **窄文种区间在前、全段兜底在后**：`add()` 用 `if i not in self.map`，官方注释"first call takes precedence"（[SDK:text/font.py:872-873]、[SDK:text/font.py:905-907]）⇒ 顺序写反会被宽区间抢掉窄文种，静默用错字体。
+1. **链里只能写路径，写别名直接抛异常**：`add()` 开头即 `if font in renpy.config.font_name_map: raise Exception("FontGroup do not accept font aliases.")`（[SDK:text/font.py:877-878]）。旁证：lint 对链里的字体也只当**文件路径**去 `fonts/` 目录查（[SDK:lint.py:718-724]）。
+2. **必须给默认字体，否则未映射字符是崩溃不是豆腐块**：`segment()` 在字符未映射且无默认时 `raise Exception("Character U+XXXX not found in FontGroup")`（[SDK:text/font.py:976-982]）——表现是**游戏挂死**，不是显示缺字，别按"缺字形告警"去排查。
+3. **窄文种区间在前、全段兜底在后**：`add()` 用 `if i not in self.map`，官方注释"first call takes precedence"（[SDK:text/font.py:870-871]、[SDK:text/font.py:903-905]）⇒ 顺序写反会被宽区间抢掉窄文种，静默用错字体。
 
-❓ **悬案（不得当配方）**：`gui.*_font` 变量法 vs `translate <lang> style` 块谁生效——机制层可见语言切换时引擎先把 `gui.*` 重置回 `gui._defaults`、再 `_apply_rebuild()`、**然后才**跑各语言的 python/style 块（[SDK:translation/__init__.py:786-808]），即变量写入发生在 rebuild 之后；定案需实机回读样式属性或截图判读（`renpy-visual-scan`／`renpy-renforge`）。
+❓ **悬案（不得当配方）**：`gui.*_font` 变量法 vs `translate <lang> style` 块谁生效——机制层可见语言切换时引擎先把 `gui.*` 重置回 `gui._defaults`、再 `_apply_rebuild()`、**然后才**跑各语言的 python/style 块（[SDK:translation/__init__.py:787-809]），即变量写入发生在 rebuild 之后；定案需实机回读样式属性或截图判读（`renpy-visual-scan`／`renpy-renforge`）。
 现状口径仍是"语言相关字体覆盖用 `translate <lang> style` 块"。

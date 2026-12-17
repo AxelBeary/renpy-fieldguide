@@ -42,7 +42,7 @@ def main():
     ap.add_argument("--cpm", type=int, required=True)
     ap.add_argument("--cycles", type=int, required=True, help="总 cycles（arrange 无限循环，必须截断）")
     ap.add_argument("--name", required=True)
-    ap.add_argument("--out", required=True, help="输出前缀，如 qingya-memory-v1")
+    ap.add_argument("--out", required=True, help="输出前缀，如 example-project-memory-v1")
     ap.add_argument("--humanize", type=float, default=0.0, help="真人演奏感 0~1（透传给 strudel_to_midi）")
     ap.add_argument("--seed", type=int, default=42, help="humanize 随机种子")
     ap.add_argument("--vcurve", type=float, default=1.0, help="力度曲线指数（1.0=线性，钢琴可用 0.75）")

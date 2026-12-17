@@ -6,7 +6,7 @@
   map  <game目录> [-o FILE]  从实际文件生成 assets_map.md 草稿（renpy-script 契约格式）
   decl <game目录> [-o FILE] [--merge] [--dry-run]  生成/更新资产声明文件 assets.rpy（多词图像名、不合法音频名）；--merge 保留旧文件人工注释；--dry-run 只打印不写文件
 
-命名规则（考证自 Ren'Py 8.5 官方文档）：
+命名规则（考证自 Ren'Py 8.6.2 官方文档）：
 - 图像自动名 = 文件名去扩展名强制小写（子目录名不并入，文件名可含空格）；
   多词引用名（bg dock night / eileen happy）必须显式 `image ... = "..."` 声明。
 - 音频自动名 = game/audio/ 下文件名去扩展名小写，且必须能作 Python 变量名；

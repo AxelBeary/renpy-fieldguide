@@ -1,14 +1,12 @@
 ---
 name: renpy-extend
-description: "为 Ren'Py 编写引擎扩展；用于新增语句、文本标签、自定义显示对象、shader 或生命周期钩子。只在现成功能不足时写扩展，SDK 只读。现成演出走 renpy-script，界面走 renpy-ui，性能诊断与调参走 renpy-perf。"
+description: "Ren'Py 引擎扩展开发：自定义语句与文本标签、自写 Displayable、shader、生命周期回调。官方或现有能力够用时不要写扩展，引擎 SDK 只读。演出走 renpy-script，界面走 renpy-ui，性能调参走 renpy-perf。"
 ---
 
 # renpy-extend — Ren'Py 引擎扩展（L3 语法 / L4 渲染 / L5 钩子）
 
-素材归位走 `renpy-assets`；只读工程体检走 `renpy-deep-scan`；性能诊断走 `renpy-perf`。
-
-> 语法基于 Ren'Py 8.5 官方文档 + 本机 SDK 源码考证。目标版本锚定 **Ren'Py 8.x（Python 3）**，SDK 在 `<SDK>`（只读）。
-> 本技能只管「引擎没现成能力、要自己造」的三层；能用浅层现成能力解决的，一律回到对应技能，别下深层。
+> 语法依据 Ren'Py 8.x（Python 3）官方文档与本机 SDK 源码（`<RenPySDK>`，只读）。
+> 本技能只管「引擎没现成能力、要自己造」的三层；能用浅层现成能力解决的，回到对应技能。
 
 ## 何时使用
 
@@ -22,16 +20,16 @@ description: "为 Ren'Py 编写引擎扩展；用于新增语句、文本标签�
 | 自己写一个 Displayable / 注册 shader / 用颜色·变换矩阵 / im 图像变换 / 位图字体 / 离屏渲染 | L4 | [references/displayable-and-render.md](references/displayable-and-render.md) |
 | 挂引擎生命周期回调 / 重映射按键 / 逐字符角色回调 / 用开发者工具与控制台 watch / 热重载 | L5 | [references/engine-hooks.md](references/engine-hooks.md) |
 | 造语句的完整参数契约（`block` 七值全集）／命名空间与前缀／8.5 局部标签 | L3 深 | [references/statement-contract.md](references/statement-contract.md) |
-| 拿不准、或要查「某个名字是不是我编的」 | — | 先过本文件《查错》节 + [references/engine-hooks.md](references/engine-hooks.md) 末节 |
+| 拿不准、或要查「某个名字是不是我编的」 | — | 先过本文件《查错》节 |
 
-判据：**能用具浅层不上深层**。shader 能点名引擎自带 11 个解决的，别自己写 GLSL；颜色效果能用 `matrixcolor` 工厂的，别上 shader。
+判据：**浅层够用就不下深层**。引擎自带的 13 个 shader 能解决的别自己写 GLSL；颜色效果能用 `matrixcolor` 工厂的别上 shader。
 
 ## 开发流程
 
-1. **确认现成能力不够**：先 grep `<RenPySDK>\doc` 与 `docs/official-extracts/`，确认官方没有；有才自己造。
+1. **确认现成能力不够**：先 grep 本机 SDK 文档 `<RenPySDK>\doc` 与源码，确认官方没有，有才自己造。
 2. **读对应层的库房文件**，照里面的骨架写注册代码；注册语句必须放 `python early`（文件名前缀 `01xxx.rpy` 保证先加载）。
-3. **每个名字回 SDK 核**：写任何 `renpy.*` / `config.*` / 类名前，先 `grep <RenPySDK>\renpy`（源码）+ `<RenPySDK>\doc`（113 页），搜不到就当不存在（见《查错》）。
-4. **静态检查 + 官方 lint**：用 renpy-ui 的 `scripts/renpy_check.py` 起手，再 `<RenPySDK>\renpy.py <工程> lint --error-code`（**跑前先清 `game/cache` 与 `*.rpyc`，空输出不等于通过**）。本技能不自带脚本。
+3. **每个名字回 SDK 核**：写任何 `renpy.*` / `config.*` / 类名前，先 grep `<RenPySDK>\renpy`（源码）与 `<RenPySDK>\doc`（文档），搜不到就当不存在（见《查错》）。
+4. **静态检查 + 官方 lint**：先用 renpy-ui 的 `scripts/renpy_check.py`，再 `<RenPySDK>\renpy.py <工程> lint --error-code`（跑前先清 `game/cache` 与 `*.rpyc`，空输出不等于通过）。本技能不自带脚本。
 5. **交付报告**：注明造了什么（statement/displayable/shader/hook）、锚点、lint 结果、遗留 ❓。
 
 ## 硬约束（违反必炸或静默出错）
@@ -49,25 +47,25 @@ description: "为 Ren'Py 编写引擎扩展；用于新增语句、文本标签�
 11. ⛔ **不修改 `renpy.render()` 返回的子 Render**；要合成画面就 blit 到自己新建的 `renpy.Render`。
 12. ⛔ **不臆造 API 名**：`config` / `renpy` 的每个名字必须能指到 `[SDK:路径:行号]` 或 `[DOC:页名]`，否则进《查错》黑名单处理。
 
-## 查错：臆造名黑名单（写扩展前必查，本机 8.5.3 四通道+阳性对照复核实 ✅）
+## 查错：臆造名黑名单（写扩展前必查，8.6.2 四通道 + 阳性对照核实）
 
-这些名字「看着像真的」但引擎**没有**，是 LLM 造引擎扩展时最高发的幻觉。判「不存在」的制式：`.py`/`.rpy`/113页文档/大小写不敏感复核 四通道全 0 + 同批带已知存在名字作阳性对照；`.rpyc`/`.so`/`.dll` 不得用于证否。
+这些名字看着像真的但引擎没有，是写扩展时最高发的幻觉。判「不存在」的做法：`.py` / `.rpy` / 文档 / 大小写不敏感复核四通道全 0，且同批带一个已知存在的名字作阳性对照；`.rpyc` / `.so` / `.dll` 不得用于证否。
 
 | 别写（不存在） | 写真身 | 锚点 |
 |---|---|---|
-| `Flash(...)` displayable | 转场 `Fade(.1,0,.5,color="#fff")`（小写 `flash` 是 define，大写 `Flash` 类无） | [SDK:renpy/display/transition.py:224] |
-| `Pixelate` | `Pixellate` | [SDK:renpy/display/transition.py:251]、[DOC:transitions.html] |
-| `MotionBlur` | `blur` transform property + `renpy.blur` shader | [SDK:renpy/common/_shaders.rpym:46] |
+| `Flash(...)` displayable | 转场 `Fade(.1,0,.5,color="#fff")`（小写 `flash` 是 define，大写 `Flash` 类无） | [SDK:renpy/display/transition.py:240] |
+| `Pixelate` | `Pixellate` | [SDK:renpy/display/transition.py:267]、[DOC:transitions.html] |
+| `MotionBlur` | `blur` transform property + `renpy.blur` shader | [SDK:renpy/common/_shaders.rpym:65] |
 | `ThinkingBubble` | `BubbleCharacter` | [SDK:renpy/common/00speechbubble.rpy:118] |
 | `ImageGrid`、`Matrix4` | `Matrix`（收 4/9/16 数）；`Matrix4` 仅命中 `glUniformMatrix4fv` GL 串 | [DOC:matrix.html] |
 | `config.layout` | store 级单例 `layout`（`config.layout.xxx` 直接报错） | [SDK:renpy/common/00layout.rpy:41] |
-| `config.replaced_text_tags` | 只有 `custom_text_tags` + `self_closing_custom_text_tags` | [SDK:renpy/config.py:623,626] |
-| `config.text_surrogate_escapes` | 8.5.3 无，仅 Python 层 `surrogateescape` | — |
+| `config.replaced_text_tags` | 只有 `custom_text_tags` + `self_closing_custom_text_tags` | [SDK:renpy/config.py:640,643] |
+| `config.text_surrogate_escapes` | 8.6.2 无，仅 Python 层 `surrogateescape` | — |
 | `renpy.interact` | `ui.interact()` | [DOC:namespaces.html] |
-| `hide_layer_at` | 只有 `show_layer_at`；复位用 `show layer master at` | [SDK:renpy/exports/displayexports.py:800] |
-| `config.save_name_callback` | `config.save_json_callbacks`（列表） | [SDK:renpy/config.py:532] |
+| `hide_layer_at` | 只有 `show_layer_at`；复位用 `show layer master at` | [SDK:renpy/exports/displayexports.py:828] |
+| `config.save_name_callback` | `config.save_json_callbacks`（列表） | [SDK:renpy/config.py:549] |
 
-⚠️ **勿误删「文档无但源码有」的名字**（不是臆造，可用、只是未文档化）：`config.overlay_functions`（源码在位且引擎自用）、`platform_tts`。完整黑名单与检索陷阱见 `techniques/qa--臆造API名黑名单-写config或renpy前先在SDK-grep.md`。
+⚠️ **勿误删「文档无但源码有」的名字**（不是臆造，可用、只是未文档化）：`config.overlay_functions`（源码在位且引擎自用）、`platform_tts`。
 
 ## 一句话最小示例（自定义语句注册骨架）
 

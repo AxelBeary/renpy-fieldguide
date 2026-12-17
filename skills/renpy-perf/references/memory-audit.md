@@ -62,7 +62,7 @@ $ renpy.memory.profile_memory()
 ## 导出接口
 
 三件套通过 `renpy.exports` 暴露：
-- `[SDK:renpy/exports/__init__.py:209-213]` ✅一手
+- `[SDK:renpy/exports/__init__.py:212-216]` ✅一手
 
 ```python
 renpy.memory.profile_memory()
@@ -89,7 +89,7 @@ renpy.memory.profile_rollback()
 
 ### 场景 C："define 变量被改了不生效/改了进不了存档"
 
-机制链：`define` 声明的变量 treated as constant, not saved or loaded, should not be changed。引擎不强制拦截但产生 undefined behavior。详见 `techniques/save--define-与对象字段修改都不进存档只有-default-与顶层赋值进.md`（推论级，不得当配方）。
+机制链：`define` 声明的变量 treated as constant, not saved or loaded, should not be changed。引擎不强制拦截但产生 undefined behavior。推论级，不得当配方。
 
 ---
 

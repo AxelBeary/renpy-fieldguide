@@ -2,7 +2,7 @@
 r"""strudel__wav_health.py — 批量 WAV 体检：时长/峰值/响度/静音占比/削波占比
 用法: python strudel__wav_health.py <dir>  (扫目录下所有 .wav，输出 TSV)
 判读基线：无削波(clip_pct=0)；silence_pct>20 先查谱面注释确认是否设计性留白再标异常。
-工作区副本: `<资产根>`\pipeline\wav_health.py（2026-08-24 全库 68 首实测全绿）
+工作区副本: <资产根>\pipeline\wav_health.py（2026-08-24 全库 68 首实测全绿）
 """
 import wave, struct, sys, os, math
 

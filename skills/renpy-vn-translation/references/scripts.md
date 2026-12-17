@@ -31,6 +31,7 @@
 <!-- 改前 SKILL.md L139-142 原样切片，未作任何改写 -->
 **translate id 生成算法（原文修订同步轮的命根子，《海风友别》实测 5/5 复现已知 id）**：id = 所在 label 名 + "_" + md5(get_code() + "\r\n") 十六进制前 8 位；get_code() = 说话人变量名 + 空格 + 转义台词（转义规则见 renpy/translation/__init__.py 的 encode_say_string：先反斜杠、再换行、再双引号，连续空格转"空格+反斜杠+空格"）。
 推论两条：原文台词改了 → 旧 tl 块变孤儿，必须按新 id 重建块；台词没变但 label 改名 → 哈希不变、仅前缀变，可批量改名归位（实战一次救回 55×2 条）。lint 报告的 Orphan Translations 段是孤立条目的官方探测仪。
+- **2026-09-09 批源码/沙盒精确化**（A1 逐行核对 [SDK:renpy/translation/__init__.py:317-355] + A5 沙盒实测）：①label 含点号先转下划线再拼 digest（`h.who` → `h_who_<hash>`，DDLC 式命名可按此对位搬运）；②摘要是块内**每条 Say 的 get_code() 逐条喂 md5**——相邻 say 逐句成块、不合并，voice 等非 Say 语句不进摘要；③撞车后缀 `_N` 按 **base（label+digest 组合）独立计数、存在性检查全局**：
 同 label 同文第 2 条→`_1`、第 3 条→`_2`；同摘要跨 label 各自从 `_1` 起（JP 实战：`chapter0_2_442941ca_1~_4` 与 `chapter0A_4_442941ca_1~_6` 互不干扰）——旧口径「计数按 label 独立」不够精确，粒度是 label+digest；④say 可用显式 `id` 子句钉死块 id（md5 退居 alternate；monologue 模式禁用 id 子句）——想让 id 不随原文微改漂移的关键台词可加。
 **打包发行版跑 lint**：系统 python 缺 pygame_sdl2 跑不了，用 `游戏.exe <basedir> lint`（basedir 必须是第一个参数，直接 `游戏.exe lint` 会把 lint 误认成目录报错）。
 

@@ -1,13 +1,13 @@
 ---
 name: renpy-vn-translation
-description: "翻译和维护 Ren'Py game/tl 译文，支持任意语言方向；用于游戏汉化、英化、rpy 翻译及原文修订同步。保留 id、结构、占位符和编码，加载对应语言身份；术语管理走 vn-termdb，全面译文复查走 vn-localization-audit。"
+description: "翻译和维护 Ren'Py game/tl 译文，覆盖游戏汉化、英化与原文修订同步；填 tl 时保留 id、结构、占位符与编码，并按目标语加载对应 vn-translate-*/vn-review-* 身份。术语口径归 vn-termdb，全面译文复查归 vn-localization-audit。"
 ---
 
 # Ren'Py 视觉小说翻译
 
 把 tl 翻译模板填成高质量译文。核心原则：**本地化优先——母语读者不费力读懂才算合格**；关键剧情忠实原文。操作层查 `HANDBOOK.md`。
 
-库房（按需）：`first-run.md` 新项目／`punct-registry-schema.md` 标点／`text-wrap-font-fallback.md` 折行；其余见 `references/`。
+库房：`first-run.md` 新项目／`punct-registry-schema.md` 标点／`text-wrap-font-fallback.md` 折行；其余见 `references/`。
 
 **主流程口径（08-25 拍板）**：翻译一律由 `vn-translate-*` 子代理**直接编辑 tl 译文文件**；日常禁止走 JSON 工作表，仅外包时启用。
 
@@ -105,12 +105,12 @@ description: "翻译和维护 Ren'Py game/tl 译文，支持任意语言方向�
 - 向游戏注入探针必须连 .rpyc 一并清除，否则游戏秒退；探针代码全程包 `try/except`。
 - 界面词批量替换**必须**全点位扫描、改完回扫旧形归零（`common.rpy` 常有多份拷贝）。
 
-## 案例与审校警示（来源标注与全文见 `cases.md`）
+## 案例与审校警示（全文见 `cases.md`）
 
 - 值得吸收：custom_strings、语言切换与日期分支、诗句韵律优先、无名说话人进译名表；**身份隐藏机关不许提前剧透**、分支线语域区分、场景节拍重构。
 - 审校警示：条目间合并/挪动 **≠** 串行事故，**不许凭"位置变了"就判事故**；只有信息点丢失才判错。
 
-## 引擎机制要点（8.5.3 一手取证，逐条失效条件见 `engine-facts-2026-09.md`）
+## 引擎机制要点（8.6.2 源码复核；8.5.3 一手实测沿用，逐条失效条件见 `engine-facts-2026-09.md`）
 
 - 可翻译字符串只有 `_`/`__`/`___`/`_p` 加字面量会被扫到，变量与拼接包了也白包。
 - **生成器收集行为随 SDK 版本变化**：生成后必须核对角色名与对话外字符串是否真收进去了。

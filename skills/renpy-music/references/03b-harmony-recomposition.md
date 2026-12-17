@@ -1,7 +1,5 @@
 # 03b — 乐理深度重做方法论（六维作曲）
 
-> 血统：整合自本技能前身（Hermes music profile 同主题技能，2026-08~09 实测积累）；
-
 ---
 
 ## B0 · 核心原则：重作曲 ≠ 加特效（六维）
@@ -56,9 +54,9 @@ triggers：用户要求把曲子"做得更好"、"深挖乐理"、"深度重做"
 > 出处：`SKILL.md` §4
 
 - 定音鼓古典惯例：**只调主属二音**（D 段只打 d/a，转 E 段改 e/b），不给其他和弦根音
-- 持续音用圆号贯穿整段（如 `note("<e2!8>")`）
+- 持续音用圆号贯穿整段：`note("<e2 ~ ~ ~ ~ ~ ~ ~>").legato(8)`（⚠️ 13 册 A4：`<x!n>` 是每 cycle 重触发 **N 个事件**，不是单长音；跨小节长音用槽位 + `.legato(N)`）
 
-【裁决→ 13 册】B4 `note("<e2!8>")` 用 `!` 保持音记长音，与 E3-composition A1 长音记法表"❌ `!` 保持音 = 重复触发不是长音"、SOUL 核心纪律 2026-08-24 探针更正"`<[ch]!N>` 每 cycle 重触发"直接矛盾：本处把 `!8` 当"贯穿整段的持续圆号"正例使用，另两处判 `!` 为重复触发（❌/需更正）。两边都抄，请裁决 `!N` 到底是持续长音还是每周期重触发（涉 Strudel 版本差异可能）。
+【已按 13 册 A4 裁】`<x!n>` = 每 cycle 重触发 n 个事件，**不是长音**；本处旧正例已改为槽位 + `.legato(8)`。使用，另两处判 `!` 为重复触发（❌/需更正）。两边都抄，请裁决 `!N` 到底是持续长音还是每周期重触发（涉 Strudel 版本差异可能）。
 
 ## B5 · 和声的无头验证（pitch-class set 法）
 
@@ -75,7 +73,7 @@ const pcsOf = (ev) => [...new Set(ev.map(e => toMidi(e.value.note) % 12))].sort(
 
 ⚠️ **教训：和声检查失败先怀疑期望值算错**。v7 首跑 12 个和声项全红，dump 后发现音乐全对、期望 pc-set 全是手算错的（把 A 大三写成 `[4,9,11]`）。先 dump 实际事件再改期望，别急着改曲子。
 
-【裁决→ 13 册】重复登记:B5 pc-set 用法与 E3-composition A6"呼应（应答声部）…验证器断言音名要先 toMidi 统一"同源（都用 `toMidi` 归一）；B5"和声检查失败先怀疑期望值算错"与 SOUL 核心纪律"验证器的期望值也不许猜…凭猜的期望值全是噪音"同义，跨文件相互印证，合并保留一份。
+【裁决→ 13 册】重复登记:B5 pc-set 用法与 E3-composition A6"呼应（应答声部）…验证器断言音名要先 toMidi 统一"同源（都用 `toMidi` 归一）；B5"和声检查失败先怀疑期望值算错"与 旧资产档案核心纪律"验证器的期望值也不许猜…凭猜的期望值全是噪音"同义，跨文件相互印证，合并保留一份。
 
 ## B6 · 卡农的正确写法（Strudel 载体）
 
@@ -92,7 +90,7 @@ const pcsOf = (ev) => [...new Set(ev.map(e => toMidi(e.value.note) % 12))].sort(
 
 gm_* 是 SoundFont 采样：揉弦/呼吸/力度微变化是死的，再好的乐理也补不回真人表现力。若需正式配乐，方向是把和声/结构导出 MIDI 给真音源（Kontakt 管弦库）/DAW，而不是在采样玩具里继续堆。向用户明说这个上限。
 
-【裁决→ 13 册】重复登记:B7"SoundFont 采样表现力上限，导 MIDI 给真音源"与 SOUL 资产现状"质感天花板：gm_* 是 SoundFont，追求发行级 → 导 MIDI 换 BBCSO Discover（免费），曲子不用改"同义（真音源举例不同：Kontakt 管弦库 vs BBCSO Discover），合并保留一份。
+【裁决→ 13 册】重复登记:B7"SoundFont 采样表现力上限，导 MIDI 给真音源"与 旧资产档案现状"质感天花板：gm_* 是 SoundFont，追求发行级 → 导 MIDI 换 BBCSO Discover（免费），曲子不用改"同义（真音源举例不同：Kontakt 管弦库 vs BBCSO Discover），合并保留一份。
 
 ## B8 · 情绪/悬疑织体技法 + 程序化配乐工程（摘要节）
 
@@ -151,7 +149,7 @@ rift_frost 注释原话："everything arrives slightly late, like the slow aura"
 **调式多样性是场景区分度的大杀器**：lydian / phrygian / phrygian-dominant / mixolydian / aeolian 各占一位，比"都写成大调/小调"更能让场景各自立住。写场景变体时先定调式再定音色，别默认大调/小调二选一。
 
 #### 4.5 分层力度（每层显式力度，音色各司其职）
-claudecraft 每层音色都带显式力度，让垫层几乎听不见、旋律浮出来：pad 0.09（只给厚度）< bass 0.28 < 旋律 flute 0.34，打击 0.07~0.17 点缀。对应我们 gm_* 的 `.gain()` 分层。**写变体先定"谁是主角（gain 最高）、谁是底色（压到 0.1 上下几乎听不见）"**——所有声部一样响 = 浑浊、分不出主次。这比"整体调音量"更根本：它是配器层面的"谁在说话"。
+claudecraft 每层音色都带显式力度，让垫层几乎听不见、旋律浮出来：pad 0.09（只给厚度）< bass 0.28 < 旋律 flute 0.34，打击 0.07~0.17 点缀。（⚠️ 属于浏览器试听语境的设计；渲染曲 gain 口径与低音下限见 13 册 D9）对应我们 gm_* 的 `.gain()` 分层。**写变体先定"谁是主角（gain 最高）、谁是底色（压到 0.1 上下几乎听不见）"**——所有声部一样响 = 浑浊、分不出主次。这比"整体调音量"更根本：它是配器层面的"谁在说话"。
 
 （仅浏览器试听语境；渲染曲 gain <0.16 听不见，见 13 册 D9）
 
@@ -162,7 +160,7 @@ const BIOME_MUSIC: Record<BiomeId, MusicZone> = {
 };
 // 没专门配乐的场景，就近借最像的那首
 ```
-TypeScript 编译器强制"每新增 biome 必须有对应主题，否则类型报错" + 兜底就近借用。**视觉小说同样适用**：把「场景→变体」映射显式写出来并验证，防止新增场景漏配。我的 `qingya-village-v8`（日常主 BGM）+ 主题曲只在片头/高潮/终章，已是这个思路，差的是把映射表显式化 + 防漏配检查。
+TypeScript 编译器强制"每新增 biome 必须有对应主题，否则类型报错" + 兜底就近借用。**视觉小说同样适用**：把「场景→变体」映射显式写出来并验证，防止新增场景漏配。我的 `example-project-village-v8`（日常主 BGM）+ 主题曲只在片头/高潮/终章，已是这个思路，差的是把映射表显式化 + 防漏配检查。
 
 ### 6. 合成音色去廉价感配方（⚠️ 仅 WebAudio 路径，采样路线用不上）
 它让纯合成音色不像廉价玩具，全部有规律：
@@ -184,7 +182,7 @@ TypeScript 编译器强制"每新增 biome 必须有对应主题，否则类型�
 
 **教训**：我现在的 health check 是"每首单独查削波/能量弧"，但**多首 BGM 之间响度是否统一**没有数值化对照。可给 `render_track.py` 加一步：输出每个变体的门控 RMS + trim 系数，让整部视觉小说 BGM 响度对齐。门控 RMS 核心（400ms 窗 / -15dB 门 / 掐弱窗）约 20 行，直接可写 Python 版。
 
-**✅ 已落地（2026-08-13）**：``<资产根>`\pipeline\gated_rms.py`（stdlib-only，与 check_wav.py 同风格，`python pipeline/gated_rms.py` 扫 output/*.wav，参考=qingya-village-v8）。实测 19 首成品响度 **±1.4 dB** 对齐、无 >3dB 离群——证明 loudnorm -16 LUFS 管线已把多 BGM 拉齐，此前只是缺横向对照。场景→BGM 映射表也落了地：``<资产根>`\scene-bgm-map.md`（兜底规则+缺口清单+候选重叠）。
+**✅ 已落地（2026-08-13）**：`<资产根>\pipeline\gated_rms.py`（stdlib-only，与 check_wav.py 同风格，`python pipeline/gated_rms.py` 扫 output/*.wav，参考=example-project-village-v8）。实测 19 首成品响度 **±1.4 dB** 对齐、无 >3dB 离群——证明 loudnorm -16 LUFS 管线已把多 BGM 拉齐，此前只是缺横向对照。场景→BGM 映射表也落了地：`<资产根>\scene-bgm-map.md`（兜底规则+缺口清单+候选重叠）。
 
 ### 8. 管线范式确认
 它最初运行时实时合成（省下载），后来太费 CPU 改成离线渲染 MP3 再流播 + 2.2s 交叉淡化。印证了我的方向：**先渲染成品再放**正确，实时合成只适合草稿。
@@ -197,10 +195,10 @@ TypeScript 编译器强制"每新增 biome 必须有对应主题，否则类型�
 3. **转 MIDI**：mido 把 NoteEvent → 每 inst 一轨（inst→GM program 近似映射），打击乐（frameDrum/warDrum/woodBlock/shaker/cymSwell 无音高）合到 channel 9 固定 GM note。验证：抽查某轨首音 vs 源码 compose 函数的首音。
 4. **钢琴卷帘可视化**：生成 self-contained HTML（themes.json 内嵌 + canvas 画，横=拍/纵=音高/色=乐器/亮度=力度），用户双击浏览器即看，零门槛。**坑：大段 JS 嵌 f-string 的 `{{}}` 转义极脆，改用 `.replace('__PLACEHOLDER__')` 占位符**。
 
-产物归档 ``<资产根>`\reference\claudecraft\`：midi(31)、viewer.html、themes.json(11772 音符)、music.ts。克隆的仓库（1.7GB）dump 完即删（删前向用户确认），只留分析产物。
+产物归档 `<资产根>\reference\claudecraft\`：midi(31)、viewer.html、themes.json(11772 音符)、music.ts。克隆的仓库（1.7GB）dump 完即删（删前向用户确认），只留分析产物。
 
 【裁决→ 13 册】重复登记:B9 §1"走调二度簇（小二度 dyad）"与 E3-composition A1"蓝调音（大和弦上的 ♭3/♭5/♭7）"均涉及不协和音程注入情绪，但机制不同（小二度背景垫 vs 大和弦上的蓝调音），非同一断言，并列保留勿混。B9 §1 "MIDI 数字 66/67" 与 A6"失谐双声 ⚠️ MIDI 渲染会取整成同音——只在网页试听路径用"口径相关：B9 是渲染前用整数 MIDI 音高（无冲突），A6 是 .07 微分音才会被取整。
-B9 §6/§B8"合成音色仅 WebAudio 预览，gm_* 采样路线用不上；用户明确排斥电子乐听感"与 E3-composition A0 防干扰、SOUL Defaults"管弦/电影感直接用 gm_* 采样不用合成波形"三处一致（相互印证），合并保留一份。
+B9 §6/§B8"合成音色仅 WebAudio 预览，gm_* 采样路线用不上；用户明确排斥电子乐听感"与 E3-composition A0 防干扰、旧资产档案默认值"管弦/电影感直接用 gm_* 采样不用合成波形"三处一致（相互印证），合并保留一份。
 
 ---
 
@@ -209,10 +207,10 @@ B9 §6/§B8"合成音色仅 WebAudio 预览，gm_* 采样路线用不上；用�
 > 出处：`references/music-teaching-and-listening.md`
 
 ### 一、给用户讲乐理（用户在主动学习，别甩术语）
-用户（用户本人）是视觉小说作者、不会传统编程，2026-08 起主动学乐理，明说"听不懂你说的术语"。他听不懂是我们的责任不是他的。沟通法：
+用户（用户）是视觉小说作者、不会传统编程，2026-08 起主动学乐理，明说"听不懂你说的术语"。他听不懂是我们的责任不是他的。沟通法：
 - **先人话后术语**：每个术语先给"听起来像什么"的类比，再给术语名。**天气类比最贴他**（大调=晴天、小调=阴天、lydian=梦幻天气、mixolydian=乡村傍晚、phrygian=暗异域）；果园/做饭类比也有效（他有果园背景）。
 - **用他自己的作品当教材**：讲调式就放 village-v8（D大调·晴）vs yedeng（a小调·阴）——比任何教科书有效；用 audio_analyzer 的 harmonic_analysis 实测调性当"参考答案"（返回 Estimated Key + 置信度，可直接引）。
-- **术语速查卡已存 ``<资产根>`\music-basics.md`**：三张皮（旋律=横/和声=竖/节奏力度=何时响+多响）+ 12 术语人话表 + 3 个听音练习 + 自学入口（musictheory.net / teoria.com，均免费）。讲新术语时顺手补进这个文件。
+- **术语速查卡已存 `<资产根>\music-basics.md`**：三张皮（旋律=横/和声=竖/节奏力度=何时响+多响）+ 12 术语人话表 + 3 个听音练习 + 自学入口（musictheory.net / teoria.com，均免费）。讲新术语时顺手补进这个文件。
 - **用户能做的听音练习**：①分辨大小调（先放晴曲再放阴曲感受亮暗）②数织体层数 ③不看屏猜情绪最高点再对照能量弧。
 
 ### 二、试听素材合规注记（原下载教学段已删，13 册 C3）
@@ -220,22 +218,22 @@ B9 §6/§B8"合成音色仅 WebAudio 预览，gm_* 采样路线用不上；用�
 分析发现保留：dusk/ember/haunt 与 8 个 rift_* 无独立 remaster（游戏内借 marsh/peaks/dungeon 当替身）；audio_analyzer 实测调性：town_eastbrook D 大调、town_fenbridge G、town_highwatch A、vale a 小、marsh e 小、peaks D 大；dungeon/combat 置信度 0.38–0.61 = **故意无调**（半音簇/全音阶制造悬疑，机器测不准本身即是特征）。
 
 【裁决→ 13 册】重复登记:B10 天气类比"大调=晴天、小调=阴天、lydian=梦幻天气、mixolydian=乡村傍晚、phrygian=暗异域"与 E3-composition A2 调式表性格列（Lydian 亮+漂浮/科幻感、Mixolydian 民谣/摇滚、Phrygian 暗+异域）语义一致但用词分叉（"梦幻天气/乡村傍晚"人话 vs "亮+漂浮/接地气"术语），属同一调式色彩的两种表述。合并时：面向用户的沟通类比（B10）与作曲技法的调式表（A2）建议分层保留（一为人话讲解、一为技术定义），标注"同一调式、两套读者"，勿择一。
-B10"village-v8（D大调·晴）vs yedeng（a小调·阴）"与 E3-composition 无冲突，与 SOUL 资产现状 `qingya-village-v8`=乡村日常版主 BGM 一致。
+B10"village-v8（D大调·晴）vs yedeng（a小调·阴）"与 E3-composition 无冲突，与 旧资产档案现状 `example-project-village-v8`=乡村日常版主 BGM 一致。
 
 ---
 
-## 附：跨文件（本提取 ↔ E3-composition / SOUL）冲突与重复登记
+## 附：跨文件（本提取 ↔ E3-composition / 旧资产档案）冲突与重复登记
 
 | 断言 | 位置 A | 位置 B | 类型 |
 |---|---|---|---|
 | 转调：整体移调是否可用 | film §1 禁止硬切（B1） | craft A2 小三度有条件有效 | 口径矛盾，见【裁决→ 13 册】 |
 | `.late()` 卡农分级 | film §6 ❌（B6） | craft A6 ✅⚠️ | 字面分级不一，实质相容 |
-| `!N` 保持音 | film §4 当正例（B4） | craft A1 ❌ 重复触发 / SOUL 探针更正 | 直接矛盾 |
+| `!N` 保持音 | film §4 当正例（B4） | craft A1 ❌ 重复触发 / 旧资产档案 探针更正 | 直接矛盾 |
 | 半终止问句/完全终止答句 | film §2（B2） | craft A1/A2 问答+终止式 | 同义重复 |
 | 同主音小调 iv 借和弦 | film §1 Gm（B1） | craft A2 Fm | 同法异例，相互印证 |
-| pc-set/期望值不猜 | film §5（B5） | SOUL 核心纪律 | 相互印证 |
-| SoundFont 上限→导 MIDI 真音源 | film §7 Kontakt（B7） | SOUL 资产现状 BBCSO | 同义异例，重复 |
+| pc-set/期望值不猜 | film §5（B5） | 旧资产档案核心纪律 | 相互印证 |
+| SoundFont 上限→导 MIDI 真音源 | film §7 Kontakt（B7） | 旧资产档案现状 BBCSO | 同义异例，重复 |
 | 分层力度/五区"垫层几乎听不见" | craft A4 | film procedural §4.5（B9） | 同原则异述，重复 |
-| 合成音色仅 WebAudio/排斥电子乐 | film §6+§8（B8/B9） | craft A0 防干扰 + SOUL Defaults | 一致，相互印证 |
+| 合成音色仅 WebAudio/排斥电子乐 | film §6+§8（B8/B9） | craft A0 防干扰 + 旧资产档案默认值 | 一致，相互印证 |
 | 走调二度簇 vs 蓝调音 | film §1（B9） | craft A1 蓝调音 | 不同机制，并列保留 |
 | 调式色彩（天气类比 vs 术语表） | film B10 | craft A2 | 同调式两套读者，分层保留 |

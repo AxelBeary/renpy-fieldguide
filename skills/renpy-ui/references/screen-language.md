@@ -1,4 +1,4 @@
-# Screen Language 速查（考证自 Ren'Py 8.5 官方文档 screens.html）
+# Screen Language 速查（考证自 Ren'Py 8.6.2 官方文档 screens.html）
 
 ## screen 语句骨架
 
@@ -80,7 +80,7 @@ call screen my_imagemap                       # 显示并等交互，自动隐�
 ```
 
 - `show screen` / `call screen` 可加 `nopredict` 阻止预测。
-- 变体：按 `config.variants` 顺序取第一个存在的变体（同一名 screen 可定义多个 variant 块，**命中与定义顺序无关**，只看 `config.variants` 列表顺序——[SDK:display/screen.py:862-878] `get_screen_variant` 按 candidates 顺序遍历取首个命中，✅ 实测：定义在前不占优）；想在 PC 上开发触屏版可 init python 里 `config.variants.insert(0, "touch")` 或启动器设 `RENPY_VARIANT=touch`；
+- 变体：按 `config.variants` 顺序取第一个存在的变体（同一名 screen 可定义多个 variant 块，**命中与定义顺序无关**，只看 `config.variants` 列表顺序——[SDK:display/screen.py:885-901] `get_screen_variant` 按 candidates 顺序遍历取首个命中，✅ 实测：定义在前不占优）；想在 PC 上开发触屏版可 init python 里 `config.variants.insert(0, "touch")` 或启动器设 `RENPY_VARIANT=touch`；
 可用环境变量 `RENPY_VARIANT` 模拟。自动变体含 `steam_deck, steam_big_picture, large, medium, small, tablet, phone, touch, tv, firetv, chromeos, android, ios, mobile, pc, web` 及 `None`。
 
 ## 常用 renpy.* 界面相关函数

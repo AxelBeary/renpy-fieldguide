@@ -1,12 +1,13 @@
 ---
 name: vn-novel-to-renpy
-description: "按某在制项目项目约定将原稿脚本化；用于新章节、续写剧情 rpy，以及旧 Demo 与最新原稿融合。可改剧情脚本，文本照最新精修原稿、演出继承旧脚本，删旧内容须确认；只管项目映射与骨架，通用语法演出走 renpy-script，资源声明索引走 renpy-assets。"
+description: "按《某在制项目》项目约定把原稿脚本化为 Ren'Py 章节脚本：新章节、续写、旧 Demo 与最新原稿融合。文本照最新精修原稿、演出继承旧脚本，删改旧内容先确认；只管项目映射与骨架，通用语法与演出走 renpy-script。"
 ---
 
 # vn-novel-to-renpy — 某在制项目脚本化技能
 
 > 项目特定脚本化规则（2026-09-18/19 第一批：序章 + 系统骨架落地后固化）。
 > 通用 Ren'Py 能力不重复：语法/ATL/演出配方 → `renpy-script`；资源声明/索引 → `renpy-assets`；界面 → `renpy-ui`。
+> LLM 漫谈、比喻、来源考证与通用戒律一律不写进本技能；只留本项目的映射与验收口径。
 
 ## 核心原则（踩坑固化，务必遵守）
 
@@ -66,7 +67,7 @@ description: "按某在制项目项目约定将原稿脚本化；用于新章节
 4. `characters.rpy` 角色绑 `image=<tag>`：触发 `config.speaking_attribute="speaking"` 的说话态明暗（说话亮、不说话压暗 `_dim.png`）——**没绑 `image=` 则该 config 完全不生效**（骨架期角色多未绑，明暗暂不起作用，属已知）。
 5. 站位见 `transforms.rpy` 的 `POS_MAP`（`show_char` 的 `pos` 查它）；垂直定位交给 `fit_char`，站位 transform 不写 `yalign 1.0`。
 
-**sprite sheet 定论**：立绘组件用独立 PNG + LayeredImage（离散状态组合，改一层只重出一张）；动态效果优先 ATL Transform（呼吸/眨眼）；真·动态立绘直接上 Live2D。**不做 sprite sheet**（8.5.3 已无 `Filmstrip`；`Crop`+`Animation` 只值得用于连续帧动画）。
+**sprite sheet 定论**：立绘组件用独立 PNG + LayeredImage（离散状态组合，改一层只重出一张）；动态效果优先 ATL Transform（呼吸/眨眼）；真·动态立绘直接上 Live2D。**不做 sprite sheet**（官方文档未收录，但 8.6.2 源码 [SDK:renpy/display/anim.py:595] 仍有 `Filmstrip`；本项目仍不采用。`Crop`+`Animation` 只值得用于连续帧动画）。
 
 ## 已知坑（落地设计方案代码前必读）
 

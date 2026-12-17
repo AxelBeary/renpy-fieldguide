@@ -1,12 +1,12 @@
 """WAV 健康检查：峰值/静音/段落采样点能量（防止渲染出来是哑巴或削波）
 Python 3.13 移除了 audioop，用 struct 手解 16-bit PCM。
-用法: python aimusic__check_wav.py [wav文件]  （默认 qingya-village-v8.wav）"""
+用法: python aimusic__check_wav.py [wav文件]  （默认 example-project-village-v8.wav）"""
 import struct
 import sys
 import wave
 from pathlib import Path
 
-wav = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parent / "qingya-village-v8.wav"
+wav = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parent / "example-project-village-v8.wav"
 
 
 def stats(samples):

@@ -26,7 +26,7 @@ PROGRAMS = {
     "gm_music_box": 10, "gm_harp": 46, "gm_celesta": 8,
     # havatry 系列新增（dulcimer=15, taiko_drum=116）
     "gm_dulcimer": 15, "gm_taiko_drum": 116,
-    # qingya-title 系列新增（kalimba=108, shakuhachi=77, recorder=74, accordion=21）
+    # example-project-title 系列新增（kalimba=108, shakuhachi=77, recorder=74, accordion=21）
     "gm_kalimba": 108, "gm_shakuhachi": 77, "gm_recorder": 74, "gm_accordion": 21,
     # 低音区修正新增（acoustic_bass=32，E1 起干净；cello/pizz 低于 A1 会噗噗，2026-08 探针实测）
     "gm_acoustic_bass": 32,
@@ -66,7 +66,7 @@ CHANNELS = {
     # havatry 系列通道（taiko 与 timpani 共享 ch15、dulcimer 与 french_horn 共享 ch3，
     # 各自不同时出现在同一首曲子里）
     "gm_taiko_drum": 15, "gm_dulcimer": 3,
-    # qingya-title 系列通道（共享通道规则：同曲内不得与共享者同时发声，验证器有专项检测）
+    # example-project-title 系列通道（共享通道规则：同曲内不得与共享者同时发声，验证器有专项检测）
     "gm_kalimba": 13,      # 与 choir/marimba 共享
     "gm_shakuhachi": 1,    # 与 flute/ocarina 共享
     "gm_recorder": 1,      # 与 flute/ocarina 共享
@@ -132,7 +132,7 @@ SEMI = {"c": 0, "d": 2, "e": 4, "f": 5, "g": 7, "a": 9, "b": 11}
 
 
 def to_midi(v):
-    """音名 'd3' / 'f#4' / 'cs3'(德式升号,绯樱等外部曲用) / MIDI 数字 → MIDI 音高"""
+    """音名 'd3' / 'f#4' / 'cs3'(德式升号,某作品等外部曲用) / MIDI 数字 → MIDI 音高"""
     if isinstance(v, (int, float)):
         return int(round(v))
     pc = SEMI[v[0].lower()]
@@ -148,7 +148,7 @@ def main():
     ap.add_argument("events_json")
     ap.add_argument("output_mid")
     ap.add_argument("--cpm", type=int, required=True, help="setcpm 的值")
-    ap.add_argument("--name", default="QingYa Track", help="MIDI 曲名")
+    ap.add_argument("--name", default="example-project Track", help="MIDI 曲名")
     ap.add_argument("--humanize", type=float, default=0.0,
                     help="真人演奏感强度 0~1（0=关，向后兼容）：微时值抖动±15ms + 力度±10% + 和弦低→高滚动")
     ap.add_argument("--seed", type=int, default=42, help="humanize 随机种子（可复现）")

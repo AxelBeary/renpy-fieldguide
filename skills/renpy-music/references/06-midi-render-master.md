@@ -1,22 +1,20 @@
 # 06 — mido 多轨 MIDI / FluidSynth 渲染 / 母带化
 
-> 血统：整合自本技能前身（Hermes music profile 同主题技能，2026-08~09 实测积累）；
-
 ---
 
 ## 0. 管线总览与定位断言（两技能并录）
 
-PMG `SKILL.md` 开头：
+旧模板B `SKILL.md` 开头：
 
 > Pipeline: **Strudel (prototype melody) → MIDI (mido) → WAV (FluidSynth + SoundFont)**
 >
 > Use when the user wants original music without Suno/DAW, or needs a
 > melody/harmony sketch that can later be handed to a DAW or AI generator.
 
-PMG frontmatter `description`（原样）："Generate music programmatically: Strudel live-coding prototypes, MIDI composition with mido, FluidSynth rendering to WAV. Covers melody/harmony design, expression/humanization, and multi-track arrangement." · `tags: [music, midi, strudel, fluidsynth, live-coding, composition, audio]` · `platforms: [linux, macos, windows]`
-PMG `triggers`（8 条，原样）：`generate music` / `write a theme/soundtrack` / `MIDI generation` / `Strudel pattern` / `live coding music` / `render audio from MIDI` / `game soundtrack` / `leitmotif / theme variation` / `user hummed/recorded a melody — identify source & arrange`
+旧模板B frontmatter `description`（原样）："Generate music programmatically: Strudel live-coding prototypes, MIDI composition with mido, FluidSynth rendering to WAV. Covers melody/harmony design, expression/humanization, and multi-track arrangement." · `tags: [music, midi, strudel, fluidsynth, live-coding, composition, audio]` · `platforms: [linux, macos, windows]`
+旧模板B `triggers`（8 条，原样）：`generate music` / `write a theme/soundtrack` / `MIDI generation` / `Strudel pattern` / `live coding music` / `render audio from MIDI` / `game soundtrack` / `leitmotif / theme variation` / `user hummed/recorded a melody — identify source & arrange`
 
-AMM `SKILL.md` `Core Principle`（原样）：
+旧模板A `SKILL.md` `Core Principle`（原样）：
 
 > **Strudel is a sketchpad, not a production studio.** Its built-in synths
 > (sine/saw/square/triangle/supersaw/noise) will always sound "electronic."
@@ -27,26 +25,26 @@ AMM `SKILL.md` `Core Principle`（原样）：
 > and it'll sound like Hans Zimmer." The value of Strudel is rapid iteration
 > on pitch/rhythm/structure, not timbral quality.
 
-AMM frontmatter `description`（原样）："Strudel live coding, MIDI generation (mido), SoundFont rendering (FluidSynth), and game audio integration." · `tags: [strudel, live-coding, midi, fluidsynth, soundfont, game-audio, renpy, tidalcycles]` · `platforms: [linux, macos, windows]`
-AMM `triggers`（原样）：`strudel code` / `live coding music` / `generate MIDI` / `render audio from MIDI` / `game soundtrack` / `leitmotif / theme music` / `SoundFont rendering` / `algorithmic composition`
-AMM `When to Use`（5 条，原样）：User wants music/sound for a game project (Ren'Py, Unity, etc.) / User asks for Strudel / Tidal Cycles / live coding patterns / User needs MIDI files generated programmatically / User wants to render MIDI to WAV/MP3 without a DAW / User asks about leitmotif systems / theme variation for narrative media
+旧模板A frontmatter `description`（原样）："Strudel live coding, MIDI generation (mido), SoundFont rendering (FluidSynth), and game audio integration." · `tags: [strudel, live-coding, midi, fluidsynth, soundfont, game-audio, renpy, tidalcycles]` · `platforms: [linux, macos, windows]`
+旧模板A `triggers`（原样）：`strudel code` / `live coding music` / `generate MIDI` / `render audio from MIDI` / `game soundtrack` / `leitmotif / theme music` / `SoundFont rendering` / `algorithmic composition`
+旧模板A `When to Use`（5 条，原样）：User wants music/sound for a game project (Ren'Py, Unity, etc.) / User asks for Strudel / Tidal Cycles / live coding patterns / User needs MIDI files generated programmatically / User wants to render MIDI to WAV/MP3 without a DAW / User asks about leitmotif systems / theme variation for narrative media
 
-AMM `SKILL.md` 结尾 `The ideal pipeline for game music`（原样）：
+旧模板A `SKILL.md` 结尾 `The ideal pipeline for game music`（原样）：
 `Strudel (sketch) → MIDI (export) → DAW/Suno (production) → game engine (integrate)`
 
-【冲突待裁决 C-A11】生产路径口径：PMG 说本技能用于"**without Suno/DAW**"、生产级走 `DAW + Spitfire LABS / CSS / BBC SO`；AMM 的理想管线把 **Suno** 列为生产环节之一（`DAW/Suno (production)`），并在定位表里给 Suno 一行。
+【冲突待裁决 C-A11】生产路径口径：旧模板B 说本技能用于"**without Suno/DAW**"、生产级走 `DAW + Spitfire LABS / CSS / BBC SO`；旧模板A 的理想管线把 **Suno** 列为生产环节之一（`DAW/Suno (production)`），并在定位表里给 Suno 一行。
 
 ---
 
 ## 1. Strudel 原型期：定位、已踩陷阱表、快查、何时停用
 
-### 1.1 PMG `SKILL.md` §1 定位断言（原样）
+### 1.1 旧模板B `SKILL.md` §1 定位断言（原样）
 
 > Strudel is a **loop-based pattern language** — ideal for quickly auditioning
 > melodies, rhythms, and timbral combinations. NOT a composition tool: no linear
 > narrative structure, no real instruments, synth-waveform ceiling.
 
-### 1.2 PMG `SKILL.md` §1「Critical Pitfalls (learned through failure)」全表（6 行，原样，含 2026-08 更正痕迹）
+### 1.2 旧模板B `SKILL.md` §1「Critical Pitfalls (learned through failure)」全表（6 行，原样，含 2026-08 更正痕迹）
 
 | Pitfall | Wrong | Right |
 |---|---|---|
@@ -57,7 +55,7 @@ AMM `SKILL.md` 结尾 `The ideal pipeline for game music`（原样）：
 | Note + scale indirection | `n("4 7 9").scale("D major")` — extra parse layer, easy to get wrong | `note("a4 d5 f#5 e5")` — what you see is what you hear |
 | String quoting | Single quotes `'C minor'` = plain string, NOT mini-notation | Double quotes `"C minor"` or backticks for multi-line |
 
-### 1.3 PMG `SKILL.md`「Strudel Quick Reference」代码块（原样，含行内注释）
+### 1.3 旧模板B `SKILL.md`「Strudel Quick Reference」代码块（原样，含行内注释）
 
 ```js
 setcpm(76)  // tempo: cycles per minute
@@ -76,18 +74,18 @@ $: note("a4 d5 f#5 e5 d5 ~ b4 ~")  // $: = register pattern
   .vib(0.12)           // vibrato
   .tremolo(0.15)       // amplitude LFO
   .someCyclesBy(0.3, x => x.add(12))  // 30% of cycles: +1 octave
-  .degradeBy(0.4)      // randomly drop 40% of events
+  .degradeBy(0.4)      // randomly drop 40% of events（⚠️ 只用于单音旋律；和弦/进行层禁用，13 册 A11）
 ```
 
 【冲突待裁决 C-A01】`.hp()` 存在性，同技能内三处 + 另一技能两处，共 5 种口径：
-- PMG `SKILL.md` 陷阱表：`**Corrected 2026-08**: .hp() exists as alias of .hpf() (verified in core); .hpf() always safe`
-- PMG `SKILL.md` 快查代码注释：`.hpf(200)  // high-pass filter (NOT .hp!)`
-- PMG `SKILL.md` 末尾 Pitfalls Summary：`Strudel .hp(): corrected 2026-08 — exists in core as an alias of .hpf(); the older "crashes the audio graph" report was version-dependent. When in doubt use .hpf() (always safe). Do NOT treat .hp() as a forbidden call.`
-- PMG `references/strudel-api-verified.md`：`.hpf(freq)` — high-pass cutoff (**NOT `.hp()`** — does not exist, crashes)
-- AMM `SKILL.md` §1：`.hp()` — historical trap: did NOT exist in older versions; in current Strudel (verified 2026-08) `.hp` IS registered as an alias of `.hpf()`. Prefer the canonical `.hpf()` anyway — it works on every version.
-- AMM `references/strudel-pitfalls.md`：`.hp(9000)` does NOT exist. The correct name is `.hpf(9000)`（并列入 "NOT: .lp(), .hp(), .bp(), .cutoff()"）
+- 旧模板B `SKILL.md` 陷阱表：`**Corrected 2026-08**: .hp() exists as alias of .hpf() (verified in core); .hpf() always safe`
+- 旧模板B `SKILL.md` 快查代码注释：`.hpf(200)  // high-pass filter (NOT .hp!)`
+- 旧模板B `SKILL.md` 末尾 Pitfalls Summary：`Strudel .hp(): corrected 2026-08 — exists in core as an alias of .hpf(); the older "crashes the audio graph" report was version-dependent. When in doubt use .hpf() (always safe). Do NOT treat .hp() as a forbidden call.`
+- 旧模板B `references/strudel-api-verified.md`：`.hpf(freq)` — high-pass cutoff (**NOT `.hp()`** — does not exist, crashes)
+- 旧模板A `SKILL.md` §1：`.hp()` — historical trap: did NOT exist in older versions; in current Strudel (verified 2026-08) `.hp` IS registered as an alias of `.hpf()`. Prefer the canonical `.hpf()` anyway — it works on every version.
+- 旧模板A `references/strudel-pitfalls.md`：`.hp(9000)` does NOT exist. The correct name is `.hpf(9000)`（并列入 "NOT: .lp(), .hp(), .bp(), .cutoff()"）
 
-### 1.4 PMG `SKILL.md`「When to Stop Using Strudel」（原样，含 3 条 + ⚠️ 长条款）
+### 1.4 旧模板B `SKILL.md`「When to Stop Using Strudel」（原样，含 3 条 + ⚠️ 长条款）
 
 - User says "sounds like electronic music" → they want real instruments → move to MIDI pipeline
 - User wants >30 seconds of linear structure → Strudel loops; use MIDI for narrative form
@@ -105,7 +103,7 @@ $: note("a4 d5 f#5 e5 d5 ~ b4 ~")  // $: = register pattern
 
 ---
 
-## 2. Strudel API — 官方文档已验证全清单（PMG `references/strudel-api-verified.md` 全文）
+## 2. Strudel API — 官方文档已验证全清单（旧模板B `references/strudel-api-verified.md` 全文）
 
 标题行原文：`# Strudel API — Verified from Official Docs (codeberg.org/uzu/strudel)`
 `Checked: 2026-08. Source: website/src/pages/learn/*.mdx in the repo.`
@@ -180,7 +178,7 @@ $: note("a4 d5 f#5 e5 d5 ~ b4 ~")  // $: = register pattern
 - `.speed(v)` — sample playback speed
 
 **Randomness / Variation**
-- `.degradeBy(p)` — drop p fraction randomly
+- `.degradeBy(p)` — drop p fraction randomly（⚠️ 13 册 A11：和弦/进行层禁用，会挖和声空洞；只用于单音旋律碎片）
 - `.sometimesBy(p, fn)` — apply fn with probability p
 - `.someCyclesBy(p, fn)` — apply fn to p fraction of cycles
 - `.often(fn)` `.rarely(fn)` `.sometimes(fn)` `.almostAlways(fn)` `.almostNever(fn)`
@@ -220,11 +218,11 @@ $: note("a4 d5 f#5 e5 d5 ~ b4 ~")  // $: = register pattern
 - Ambient: 60-80 | House/Techno: 120-130 | Jungle/DnB: 160-174
 - Film score ballad: 66-80
 
-（重复断言，未裁决：AMM `SKILL.md` 给 `setcpm(N)`…`76 cpm ≈ 76 BPM in 4/4`；PMG 快查用 `setcpm(76)` 作电影配乐模板速度；AMM `strudel-pitfalls.md` §7 给换算算例。见 C-A19。）
+（重复断言，未裁决：旧模板A `SKILL.md` 给 `setcpm(N)`…`76 cpm ≈ 76 BPM in 4/4`；旧模板B 快查用 `setcpm(76)` 作电影配乐模板速度；旧模板A `strudel-pitfalls.md` §7 给换算算例。见 C-A19。）
 
 ---
 
-## 4. Strudel REPL 会话踩坑全集（AMM `references/strudel-pitfalls.md` 全文）
+## 4. Strudel REPL 会话踩坑全集（旧模板A `references/strudel-pitfalls.md` 全文）
 
 标题行原文：`# Strudel REPL Pitfalls (discovered in session, 2026-08)`
 
@@ -258,7 +256,7 @@ When scale() fails silently, `n("4 7 9")` outputs raw MIDI numbers (4, 7, 9 = ~2
 - Mini-notation equivalents: `"x/8"` = slow(8), `"x*2"` = fast(2)
 
 ⚠️ **slow() period vs arrange segment length**: a 16-slot melody with `.slow(4)` has period 4, so inside an 8-cycle segment it loops TWICE (28 events where 14 were intended). Before placing any `slow(N)` pattern in an `arrange` segment, compute period = slots × slow factor and confirm it divides the segment length — or deliberately choose the remainder (e.g. slow(16) in an 8-cycle segment plays exactly the first 8 slots once, a useful "plays the question and stops to nap" effect). Same family of bug as the arrange-period rule; the event-count check in the verifier is what catches it (v8: 28 events flagged → slow(4) was wrong, slow(16) intended).
-（与 PMG 的 arrange() 双触发条同族，两边均抄：PMG §1.2 第一行。）
+（与 旧模板B 的 arrange() 双触发条同族，两边均抄：旧模板B §1.2 第一行。）
 
 **5. Orbit sharing** — All patterns default to orbit 1. If two patterns set different `.room()` or `.roomsize()` on the same orbit, the last one wins for ALL voices on that orbit. Fix: assign different `.orbit(N)` to voices that need different reverb settings.
 
@@ -278,7 +276,7 @@ strudel.cc returns 403 to curl without proper headers. Use Codeberg raw URLs ins
 
 **gm_* sample-name verification**: before writing instrumentation with `gm_*` names, fetch `https://codeberg.org/uzu/strudel/raw/branch/main/packages/soundfonts/gm.mjs` and exact-match each candidate name. The `dev` branch path 404s — use `main`. Never write instrument names from memory (e.g. `gm_shaker` and `gm_tambourine` do NOT exist; `gm_woodblock` does).
 
-### AMM `SKILL.md` §1「The Big Three」+ Other Rules（原样补充，含 `.late()` 陷阱）
+### 旧模板A `SKILL.md` §1「The Big Three」+ Other Rules（原样补充，含 `.late()` 陷阱）
 
 1. **`$:` prefix is mandatory for multi-voice.** Without it, only the LAST top-level expression plays. Every voice layer needs `$:` at line start.（代码块同 §4 第 1 条，注释为 `// ❌ Only the last one plays` / `// ✅ Both play simultaneously`）
 2. **Function names must be exact.** A wrong function name throws an exception that kills the ENTIRE stack, not just that voice. Common traps:
@@ -289,7 +287,7 @@ strudel.cc returns 403 to curl without proper headers. Use Codeberg raw URLs ins
    - ⚠️ `.late(n)` semantics depend on chain position: at the END of the chain (`.s().gain().room().late(0.25)`) = pure time shift; at the START = original + delayed overlay (events double). For echoes use explicit `stack()` of multiple lines with chain-end `.late()`.
 3. **Prefer explicit note names over scale-dependent patterns.** `note("a4 d5 f#5")` is unambiguous. `n("4 7 9").scale("d:major")` depends on scale parsing working correctly — if the scale string format is wrong, you get raw MIDI numbers (20Hz rumble) instead of music. Use scale-based patterns only when you need transposition/modulation.
 
-Other Rules（AMM `SKILL.md`，原样）：
+Other Rules（旧模板A `SKILL.md`，原样）：
 - `setcpm(N)` sets tempo (cycles per minute). 76 cpm ≈ 76 BPM in 4/4.
 - Double quotes `"..."` = mini-notation (parsed as pattern). Single quotes `'...'` = plain string (NOT parsed). Backticks = multiline.
 - `.slow(N)` stretches over N cycles. `.fast(N)` compresses.
@@ -297,18 +295,18 @@ Other Rules（AMM `SKILL.md`，原样）：
 - `.room(amount)` = reverb send. `.roomsize(N)` = reverb space size.
 - `.delay(amount)` + `.delaytime(seconds)` for echo.
 - `.bank("RolandTR909")` for drum samples (bd, sd, hh, cp, etc.)
-- `.degradeBy(0.3)` randomly removes 30% of events (organic feel).
+- `.degradeBy(0.3)` randomly removes 30% of events (organic feel)（⚠️ 13 册 A11：和弦/进行层禁用，只用于单音旋律碎片）。
 - `.someCyclesBy(prob, fn)` applies fn to some cycles (evolution).
 - `.sometimesBy(prob, fn)` applies fn to some events within a cycle.
 
-Documentation Source（AMM `SKILL.md`，原样）：Official docs live at `codeberg.org/uzu/strudel` (migrated from GitHub). Website pages: `website/src/pages/learn/*.mdx` Key pages: synths.mdx, effects.mdx, notes.mdx, tonal.mdx, time-modifiers.mdx, mini-notation.mdx Raw access: `https://codeberg.org/uzu/strudel/raw/branch/main/website/src/pages/learn/<page>.mdx`
+Documentation Source（旧模板A `SKILL.md`，原样）：Official docs live at `codeberg.org/uzu/strudel` (migrated from GitHub). Website pages: `website/src/pages/learn/*.mdx` Key pages: synths.mdx, effects.mdx, notes.mdx, tonal.mdx, time-modifiers.mdx, mini-notation.mdx Raw access: `https://codeberg.org/uzu/strudel/raw/branch/main/website/src/pages/learn/<page>.mdx`
 > When unsure about API, FETCH THE DOCS. Don't guess from memory. The project iterates fast and function signatures change.
 
 ---
 
 ## 5. mido 多轨 MIDI 生成
 
-### 5.1 PMG `SKILL.md` §2「Setup」+「Architecture Pattern: TrackBuilder」（原样）
+### 5.1 旧模板B `SKILL.md` §2「Setup」+「Architecture Pattern: TrackBuilder」（原样）
 
 ```powershell
 pip install mido
@@ -324,7 +322,7 @@ Key design decisions:
   This prevents CCs from landing after their note or note_off before note_on
 - **Separate channels per instrument** (0-15), one track per instrument
 
-### 5.2 PMG `SKILL.md` §2「Expression / Humanization (what makes it "not a typewriter")」全表（原样）
+### 5.2 旧模板B `SKILL.md` §2「Expression / Humanization (what makes it "not a typewriter")」全表（原样）
 
 | Technique | Implementation | Effect |
 |---|---|---|
@@ -336,7 +334,7 @@ Key design decisions:
 | Ritardando | `set_tempo` events with decreasing BPM | Slowing down at the end |
 | Staggered entry | Chord notes offset by 0.03-0.05 beats each | Avoids "block" sound |
 
-### 5.3 AMM `SKILL.md` §2「Multi-track structure」+「Key patterns」（原样）
+### 5.3 旧模板A `SKILL.md` §2「Multi-track structure」+「Key patterns」（原样）
 
 ```
 pip install mido
@@ -363,9 +361,9 @@ def note_to_midi(name):  # "f#4" → 66
     return notes[base] + (1 if sharp else 0) + (octave + 1) * 12
 ```
 
-【冲突待裁决 C-A13】三套音名→MIDI 实现互不兼容（详见 E2-script-inventory §6.1）：AMM `SKILL.md` 的 `note_to_midi` 只识别 `#`、八度取 `name[-1]`；PMG 模板 `n2m` 支持 `#`/`b` 并带 `rest[1:].lstrip('-').isdigit()` 护栏、可处理 `'~'`/`'-'`；AMM 模板 `note_name_to_midi` 用 `'b' in name and name[0] != 'b'` 判降号、八度取 `name[2:]`/`name[1:]`。三份代码谁为准未定。
+【冲突待裁决 C-A13】三套音名→MIDI 实现互不兼容（详见 E2-script-inventory §6.1）：旧模板A `SKILL.md` 的 `note_to_midi` 只识别 `#`、八度取 `name[-1]`；旧模板B `n2m` 支持 `#`/`b` 并带 `rest[1:].lstrip('-').isdigit()` 护栏、可处理 `'~'`/`'-'`；旧模板A `note_name_to_midi` 用 `'b' in name and name[0] != 'b'` 判降号、八度取 `name[2:]`/`name[1:]`。三份代码谁为准未定。
 
-### 5.4 PMG `SKILL.md` §2「Structure Template (film-score form)」（原样）
+### 5.4 旧模板B `SKILL.md` §2「Structure Template (film-score form)」（原样）
 
 ```
 Intro (4-8 bars)    — sparse, establish key/mood
@@ -377,7 +375,7 @@ Climax (8 bars)     — full forces, melody doubled at octave
 Outro (4 bars)      — ritardando + diminuendo, solo instrument farewell
 ```
 
-### 5.5 PMG `SKILL.md` §7 步骤 1 的 MIDI 解析 CLI（原样，脚本全量事实见 E2-script-inventory）
+### 5.5 旧模板B `SKILL.md` §7 步骤 1 的 MIDI 解析 CLI（原样，脚本全量事实见 E2-script-inventory）
 
 > 1. **Parse** — `scripts/programmatic__midi_to_notetable.py <file.mid> --parsons` → readable
 >    note table (start/dur/pitch/velocity), tempo, program, Parsons contour code.
@@ -387,7 +385,7 @@ Outro (4 bars)      — ritardando + diminuendo, solo instrument farewell
 
 ## 6. GM 音色程序号表（全表并录，两技能各一张，逐行保留）
 
-### 6.1 PMG `SKILL.md` §2「GM Program Numbers (useful subset)」
+### 6.1 旧模板B `SKILL.md` §2「GM Program Numbers (useful subset)」
 
 | # | Instrument | Use for |
 |---|---|---|
@@ -400,7 +398,7 @@ Outro (4 bars)      — ritardando + diminuendo, solo instrument farewell
 | 60 | French Horn | Warm sustained pad |
 | 68 | Oboe | Countermelody / pastoral |
 
-### 6.2 AMM `SKILL.md` §2「GM Program numbers for common game-music voices」
+### 6.2 旧模板A `SKILL.md` §2「GM Program numbers for common game-music voices」
 
 | Program | Name | Use |
 |---------|------|-----|
@@ -438,10 +436,10 @@ Outro (4 bars)      — ritardando + diminuendo, solo instrument farewell
 > instrument pairs may share one channel with mid-track `program_change` — e.g.
 > glockenspiel↔tubular bells — to stay within 16 channels.)
 
-【冲突待裁决 C-A12】music-box/sparkle 音色归属：PMG 把 `8 Celesta` 标为 "Music-box / sparkle arpeggios"、`9 Glockenspiel` 标为 "Light metallic accents"；AMM 表无 program 8，把 `9 Glockenspiel` 标为 "Music box, sparkle"、`11 Vibraphone` 标为 "Celesta-like melody"。同一音色用途挂到不同程序号。
+【冲突待裁决 C-A12】music-box/sparkle 音色归属：旧模板B 把 `8 Celesta` 标为 "Music-box / sparkle arpeggios"、`9 Glockenspiel` 标为 "Light metallic accents"；旧模板A 表无 program 8，把 `9 Glockenspiel` 标为 "Music box, sparkle"、`11 Vibraphone` 标为 "Celesta-like melody"。同一音色用途挂到不同程序号。
 
-（重复断言，未裁决：program 0/32/48/60/68 两表均有，用途措辞不同 —— PMG "Melody, arpeggios"/"Bass line"/"Pad / harmony"/"Warm sustained pad"/"Countermelody / pastoral" vs AMM "Melody, chords"/"Bass line"/"Pad, sustained chords"/"Pedal tones, heroic statements"/"Lament / counter-melody"。）
-（AMM 独有且 PMG 无对应：program 14/40/42/43/44/45/46/47/49/52/56/73/80/24/25/70/71/12/79/105/110/115，以及 Timpani 的"只用主属音"古典惯例约束、非同域乐器对可共用一个 channel 的中轨 `program_change` 技巧。）
+（重复断言，未裁决：program 0/32/48/60/68 两表均有，用途措辞不同 —— 旧模板B "Melody, arpeggios"/"Bass line"/"Pad / harmony"/"Warm sustained pad"/"Countermelody / pastoral" vs 旧模板A "Melody, chords"/"Bass line"/"Pad, sustained chords"/"Pedal tones, heroic statements"/"Lament / counter-melody"。）
+（旧模板A 独有且 旧模板B 无对应：program 14/40/42/43/44/45/46/47/49/52/56/73/80/24/25/70/71/12/79/105/110/115，以及 Timpani 的"只用主属音"古典惯例约束、非同域乐器对可共用一个 channel 的中轨 `program_change` 技巧。）
 
 ---
 
@@ -449,7 +447,7 @@ Outro (4 bars)      — ritardando + diminuendo, solo instrument farewell
 
 ### 7.1 Setup（两个版本并录，命令原样）
 
-PMG `SKILL.md` §3「Setup (Windows）」：
+旧模板B `SKILL.md` §3「Setup (Windows）」：
 
 ```powershell
 # Download FluidSynth binary from GitHub releases
@@ -460,7 +458,7 @@ PMG `SKILL.md` §3「Setup (Windows）」：
 curl.exe -sL -o "GM.sf2" "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/MuseScore_General.sf2" -H "User-Agent: Mozilla/5.0"
 ```
 
-AMM `SKILL.md` §3「Setup (Windows)」：
+旧模板A `SKILL.md` §3「Setup (Windows)」：
 
 ```powershell
 # Download FluidSynth binary from GitHub releases
@@ -471,12 +469,12 @@ Expand-Archive fluidsynth.zip -DestinationPath fluidsynth
 curl.exe -sL -o GM.sf2 "https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/MuseScore_General.sf2"
 ```
 
-【冲突待裁决 C-A09】FluidSynth 二进制获取：PMG 只给 releases 页面 URL + "Extract to tools/fluidsynth/bin/fluidsynth.exe"；AMM 给固定版本直链 `v2.4.3/fluidsynth-2.4.3-win10-x64.zip` + `Expand-Archive ... -DestinationPath fluidsynth`。
-【冲突待裁决 C-A10】下载 SoundFont 是否必须带 `-H "User-Agent: Mozilla/5.0"`：PMG 带，AMM 不带。两处 URL 相同。
+【冲突待裁决 C-A09】FluidSynth 二进制获取：旧模板B 只给 releases 页面 URL + "Extract to tools/fluidsynth/bin/fluidsynth.exe"；旧模板A 给固定版本直链 `v2.4.3/fluidsynth-2.4.3-win10-x64.zip` + `Expand-Archive ... -DestinationPath fluidsynth`。
+【冲突待裁决 C-A10】下载 SoundFont 是否必须带 `-H "User-Agent: Mozilla/5.0"`：旧模板B 带，旧模板A 不带。两处 URL 相同。
 
 ### 7.2 Render Command 与 flags（两版并录）
 
-PMG `SKILL.md` §3「Render Command」：
+旧模板B `SKILL.md` §3「Render Command」：
 
 ```powershell
 cmd.exe /c "fluidsynth.exe -ni --reverb --chorus -g 3.5 GM.sf2 input.mid -F output.wav -r 44100"
@@ -492,7 +490,7 @@ cmd.exe /c "fluidsynth.exe -ni --reverb --chorus -g 3.5 GM.sf2 input.mid -F outp
 > **PowerShell pitfall**: Don't use `& "path\fluidsynth.exe"` — the `&` gets
 > misinterpreted. Use `cmd.exe /c "..."` wrapper instead.
 
-AMM `SKILL.md` §3「Render」：
+旧模板A `SKILL.md` §3「Render」：
 
 ```powershell
 & fluidsynth\bin\fluidsynth.exe -ni GM.sf2 input.mid -F output.wav -r 44100
@@ -500,14 +498,14 @@ AMM `SKILL.md` §3「Render」：
 
 > Flags: `-n` = no audio device (file only), `-i` = no interactive shell.
 
-【冲突待裁决 C-A03】调用方式直接矛盾：PMG 明令"不要用 `& "path\fluidsynth.exe"`，改用 `cmd.exe /c "..."` 包裹"；AMM 的渲染命令正是 `& fluidsynth\bin\fluidsynth.exe ...`。
-【冲突待裁决 C-A04】`--reverb --chorus`：PMG 标为 "critical — without these it's bone dry"，AMM 渲染命令完全没有这两个参数。
-（另：`-n`/`-i` 语义解释不一致 —— PMG 把 `-ni` 整体解释为 "No interactive mode, render and exit"，AMM 拆成 `-n` = no audio device、`-i` = no interactive shell。）
+【冲突待裁决 C-A03】调用方式直接矛盾：旧模板B 明令"不要用 `& "path\fluidsynth.exe"`，改用 `cmd.exe /c "..."` 包裹"；旧模板A 的渲染命令正是 `& fluidsynth\bin\fluidsynth.exe ...`。
+【冲突待裁决 C-A04】`--reverb --chorus`：旧模板B 标为 "critical — without these it's bone dry"，旧模板A 渲染命令完全没有这两个参数。
+（另：`-n`/`-i` 语义解释不一致 —— 旧模板B 把 `-ni` 整体解释为 "No interactive mode, render and exit"，旧模板A 拆成 `-n` = no audio device、`-i` = no interactive shell。）
 
 ### 7.3 增益与削波（两条互相覆盖的断言）
 
-- PMG `SKILL.md` Pitfalls Summary：`FluidSynth default gain is nearly inaudible → always use -g 3.0 or higher`
-- AMM `SKILL.md` §3「Pitfall: `-g` gain and clipping」：
+- 旧模板B `SKILL.md` Pitfalls Summary：`FluidSynth default gain is nearly inaudible → always use -g 3.0 or higher`
+- 旧模板A `SKILL.md` §3「Pitfall: `-g` gain and clipping」：
 
 ```
 ### Pitfall: `-g` gain and clipping
@@ -515,22 +513,22 @@ AMM `SKILL.md` §3「Render」：
 Use `-g 2.0-2.5` and let loudnorm handle final loudness.
 ```
 
-【裁决→ 13 册 B1】`-g` 取值：默认 2.0–2.5 保守带；"3.5 必削波"为厚织体经验值非定律（本批实测轻织体 -g 3.5 峰值 0.943 未削波），一律以 wav_health 终检为准。（原始登记：PMG `3.5`/typical 3-4x vs AMM `2.0-2.5`；probe_register_floor 硬编码 `-g 2.2` 落 AMM 带内，见 §9.5。）
+【裁决→ 13 册 B1】`-g` 取值：默认 2.0–2.5 保守带；"3.5 必削波"为厚织体经验值非定律（本批实测轻织体 -g 3.5 峰值 0.943 未削波），一律以 wav_health 终检为准。（原始登记：旧模板B `3.5`/typical 3-4x vs 旧模板A `2.0-2.5`；probe_register_floor 硬编码 `-g 2.2` 落 旧模板A 带内，见 §9.5。）
 
 ### 7.4 SoundFont 质量层级（两套表并录，数字原样）
 
-PMG `SKILL.md`「SoundFont Tier List (free, verified 2026-08)」：
+旧模板B `SKILL.md`「SoundFont Tier List (free, verified 2026-08)」：
 
 | SF2 | Source | Notes |
 |---|---|---|
 | MuseScore General (205MB) | osuosl.org (above) | Baseline; choir patch 52/53 sounds synth-organ-like |
 | FluidR3_GM (141MB) | Debian repo deb (deb.debian.org/debian/pool/main/f/fluid-soundfont/), unpack with Python ar+tarfile | Slightly below MuseScore General in user A/B |
 | GeneralUser GS (30.8MB) | **作者官方页 schristiancollins.com/generaluser**（不给第三方 raw 直链，13 册 C2） | Smallest, weakest of the three |
-| SGM-V2.01 | （存在性事实记录；**授权一手出处查无，本技能不教下载/分发**，见 13 册 C1） | 前身笔记评其合唱/管弦采样最强（⚠️ 主观听感级，13 册 B8）；分卷/多 sf2 同载机制注记保留 |
+| SGM-V2.01 | （存在性事实记录；**授权一手出处查无，本技能不教下载/分发**，见 13 册 C1） | ⚠️ 主观听感：前身笔记评其合唱/管弦采样**较强**（非客观分级；13 册 B8）；分卷/多 sf2 同载机制注记保留 |
 
-AMM `SKILL.md`「SoundFont quality tiers」：
+旧模板A `SKILL.md`「SoundFont quality tiers」：
 
-- **MuseScore General** (215MB) — best free option, multi-layer samples
+- **MuseScore General** (215MB) — best free option（**指 MIT 授权下的首选**；听感维度见 §7.4，⚠️ 13 册 B8）, multi-layer samples
 - **FluidR3_GM** (148MB) — classic, slightly older samples
 - **GeneralUser GS** (30MB) — lightweight, decent for prototyping
 - **TinyGM** (<5MB) — emergency only, sounds like 1998
@@ -538,30 +536,30 @@ AMM `SKILL.md`「SoundFont quality tiers」：
 **MIT 再分发署名义务（保留声明）**：MuseScore General © Frank Wen / MuseScore；FluidR3_GM © Michael Cowgill；GeneralUser GS © S. Christian Collins（freeware 非 MIT，条款以作者页为准）。本仓不携带任何 .sf2 实体，只教取源与校验。
 
 【裁决见册末→ 13 册】以下 C-A05…C-A08 为原始登记文本（保留作裁决依据）：体积 205/215/141/148 系 MiB/MB 与四舍五入混用，唯一事实源见 13 册 B5（GM.sf2 = 215,614,036 B ≈ 206 MiB）；"最佳免费"按 13 册 B8（MuseScore General 首选，SGM 评价降 ⚠️）。
-【冲突待裁决 C-A05】MuseScore General 体积：PMG tier 表 205MB / PMG Setup 注释 215MB / AMM Setup 注释 215MB / AMM tiers 215MB；另 PMG `references/soundfont-register-floors.md` 的可用音域表标注为 MuseScore General 实测，AMM `workspace-asset-cleanup.md` 记"真音源只有 tools/GM.sf2（205MB）"。
-【冲突待裁决 C-A06】FluidR3_GM 体积 141MB（PMG）vs 148MB（AMM）。
-【冲突待裁决 C-A07】GeneralUser GS 体积 30.8MB（PMG）vs 30MB（AMM）。
-【冲突待裁决 C-A08】"最佳免费 SoundFont"结论：AMM 判 MuseScore General = "best free option"；PMG 判 SGM-V2.01 = "**Strongest free SF2 candidate**"、把 MuseScore General 降为 "Baseline"，并记 FluidR3_GM "Slightly below MuseScore General in user A/B"、GeneralUser GS "Smallest, weakest of the three"。TinyGM 一档仅 AMM 有，PMG 未提。
-SGM-V2.01 三卷分包 / 多 sf2 同载 / `tar.exe -xzf` / Debian deb 用 Python `ar+tarfile` 解包等事实仅 PMG 有。
+【冲突待裁决 C-A05】MuseScore General 体积：旧模板B tier 表 205MB / 旧模板B Setup 注释 215MB / 旧模板A Setup 注释 215MB / 旧模板A tiers 215MB；另 旧模板B `references/soundfont-register-floors.md` 的可用音域表标注为 MuseScore General 实测，旧模板A `workspace-asset-cleanup.md` 记"真音源只有 tools/GM.sf2（205MB）"。
+【冲突待裁决 C-A06】FluidR3_GM 体积 141MB（旧模板B）vs 148MB（旧模板A）。
+【冲突待裁决 C-A07】GeneralUser GS 体积 30.8MB（旧模板B）vs 30MB（旧模板A）。
+【冲突待裁决 C-A08】"最佳免费 SoundFont"结论：旧模板A 判 MuseScore General = "best free option"；旧模板B 判 SGM-V2.01 = "**Strongest free SF2 candidate**"、把 MuseScore General 降为 "Baseline"，并记 FluidR3_GM "Slightly below MuseScore General in user A/B"、GeneralUser GS "Smallest, weakest of the three"。TinyGM 一档仅 旧模板A 有，旧模板B 未提。
+SGM-V2.01 三卷分包 / 多 sf2 同载 / `tar.exe -xzf` / Debian deb 用 Python `ar+tarfile` 解包等事实仅 旧模板B 有。
 
 ### 7.5 下载源陷阱（两版并录）
 
-PMG `SKILL.md` §3：
+旧模板B `SKILL.md` §3：
 
 > **SoundFont download pitfall**: Many URLs (google-code-archive, keymusician S3,
 > GitHub musescore releases) return tiny error pages (300-800 bytes) instead of
 > the actual file. Always verify file size > 10MB. The osuosl.org mirror works.
 
-AMM `SKILL.md` §3「Pitfall: SoundFont download sources」：
+旧模板A `SKILL.md` §3「Pitfall: SoundFont download sources」：
 
 > Many URLs return error pages (a few hundred bytes) instead of the actual file.
 > ALWAYS verify file size after download. A real GM SoundFont is >20MB.
 > Working source (verified 2026): `https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/MuseScore_General.sf2`
 
-【冲突待裁决 C-A14】下载后体积阈值：PMG "> 10MB" vs AMM ">20MB"（真 GM 音源判据）。
-（PMG 独有的具体坏源名单：google-code-archive、keymusician S3、GitHub musescore releases；并指出 osuosl.org 是 **mirror**。）
+【冲突待裁决 C-A14】下载后体积阈值：旧模板B "> 10MB" vs 旧模板A ">20MB"（真 GM 音源判据）。
+（旧模板B 独有的具体坏源名单：google-code-archive、keymusician S3、GitHub musescore releases；并指出 osuosl.org 是 **mirror**。）
 
-### 7.6 0 字节 SoundFont → 静默 WAV（AMM `SKILL.md`，原样全文）
+### 7.6 0 字节 SoundFont → 静默 WAV（旧模板A `SKILL.md`，原样全文）
 
 > ### Pitfall: 0-byte SoundFont → silent WAV with exit code 0
 > FluidSynth does NOT fail loudly on a corrupt/empty .sf2 — it renders a
@@ -575,7 +573,7 @@ AMM `SKILL.md` §3「Pitfall: SoundFont download sources」：
 
 （与 §7.5 的阈值并列时注意：此处"<1MB is suspect"是第三档判据。）
 
-### 7.7 母带化 loudnorm 与 WAV 健康检查（AMM `SKILL.md`「Mastering step (required for production WAV)」原样全文）
+### 7.7 母带化 loudnorm 与 WAV 健康检查（旧模板A `SKILL.md`「Mastering step (required for production WAV)」原样全文）
 
 > FluidSynth output peaks easily clip on full-ensemble passages. Do NOT fix
 > by lowering `-g` globally (crushes quiet-section dynamics). Instead:
@@ -603,10 +601,10 @@ ffmpeg -hide_banner -i final.wav -c:a libvorbis -q:a 6 "$(曲名).ogg"
 > Python 3.13+ removed `audioop` — parse 16-bit PCM with
 > `struct.unpack(f"<{len(data)//2}h", data)` instead.
 
-PMG 侧对应事实（`SKILL.md` Whisper-velocity 条内，原样）：`The mastering loudnorm step **hides this** (it pulls average loudness back up), so the real energy deficit is only visible on the **pre-master raw FluidSynth WAV**` … `After the fix, re-check raw-wave peak/energy, not just post-master LUFS.`；
-PMG「Soundfont A/B Evaluation Method」第 3 步：`loudnorm both to -16 LUFS / TP=-1.5`（与 AMM 的 `I=-16:TP=-1.5:LRA=11` 数值一致，未冲突）。
+旧模板B 侧对应事实（`SKILL.md` Whisper-velocity 条内，原样）：`The mastering loudnorm step **hides this** (it pulls average loudness back up), so the real energy deficit is only visible on the **pre-master raw FluidSynth WAV**` … `After the fix, re-check raw-wave peak/energy, not just post-master LUFS.`；
+旧模板B「Soundfont A/B Evaluation Method」第 3 步：`loudnorm both to -16 LUFS / TP=-1.5`（与 旧模板A 的 `I=-16:TP=-1.5:LRA=11` 数值一致，未冲突）。
 
-### 7.8 Soundfont A/B 评估方法（PMG `SKILL.md`，原样全文，"battle-tested 2026-08"）
+### 7.8 Soundfont A/B 评估方法（旧模板B `SKILL.md`，原样全文，"battle-tested 2026-08"）
 
 > When the user asks "is X better" about any sound source, don't answer from
 > memory — render the evidence:
@@ -623,7 +621,7 @@ PMG「Soundfont A/B Evaluation Method」第 3 步：`loudnorm both to -16 LUFS /
 > 6. User's ears decide — never pre-judge the verdict, even with prior A/B
 >    history on other candidates
 
-### 7.9 合唱音源阶梯与 pedalboard（PMG `SKILL.md`，原样全文）
+### 7.9 合唱音源阶梯与 pedalboard（旧模板B `SKILL.md`，原样全文）
 
 > **Choir specifically** — free-source ladder (2026-08, verified):
 > GM.sf2 patch 52/53 (synth-organ floor) → GeneralUser GS（作者页取，13 册 C2）
@@ -644,7 +642,7 @@ PMG「Soundfont A/B Evaluation Method」第 3 步：`loudnorm both to -16 LUFS /
 
 ## 8. 质量天花板 / 诚实定位（两表并录）
 
-PMG `SKILL.md` §4「Quality Ceiling (Honest Assessment)」：
+旧模板B `SKILL.md` §4「Quality Ceiling (Honest Assessment)」：
 
 | Level | Tool | Quality |
 |---|---|---|
@@ -656,7 +654,7 @@ PMG `SKILL.md` §4「Quality Ceiling (Honest Assessment)」：
 > The MIDI file is the portable artifact — it works at any level above.
 > Always deliver the .mid alongside the .wav so the user can upgrade rendering later.
 
-AMM `SKILL.md` §5「Honest Positioning (tell the user)」：
+旧模板A `SKILL.md` §5「Honest Positioning (tell the user)」：
 
 | Tool | Good for | NOT good for |
 |------|----------|--------------|
@@ -665,11 +663,11 @@ AMM `SKILL.md` §5「Honest Positioning (tell the user)」：
 | Suno | Full production tracks with vocals, genre-accurate sound | Precise melodic control, leitmotif consistency across tracks |
 | DAW + VST | Final production quality, expressive control | Speed of iteration, requires setup |
 
-（重复断言，未裁决：PMG"Prototype/Demo/Production/Professional"四级 vs AMM"按工具列优缺点"的二维表；两者对 Strudel 上限与 FluidSynth 表现力的判断一致，但 PMG 有"free tier: LABS Soft Piano + Strings"与 NotePerformer/Dorico 顶层，AMM 有 Suno 行且把 DAW+VST 列为最终质量。）
+（重复断言，未裁决：旧模板B"Prototype/Demo/Production/Professional"四级 vs 旧模板A"按工具列优缺点"的二维表；两者对 Strudel 上限与 FluidSynth 表现力的判断一致，但 旧模板B 有"free tier: LABS Soft Piano + Strings"与 NotePerformer/Dorico 顶层，旧模板A 有 Suno 行且把 DAW+VST 列为最终质量。）
 
 ---
 
-## 9. 低音寄存器空洞与探针方法（PMG `references/soundfont-register-floors.md` 全文）
+## 9. 低音寄存器空洞与探针方法（旧模板B `references/soundfont-register-floors.md` 全文）
 
 标题原文：`# SoundFont Register Floors (low-register "puff/fart" distortion)`
 
@@ -685,7 +683,7 @@ AMM `SKILL.md` §5「Honest Positioning (tell the user)」：
 > sorted by absolute tick in strict time order, no overlap; each instrument's
 > program_change placed immediately before its first note; ≥0.35s gap between notes.
 > Measure RMS in a 0.5s window starting 0.12–0.15s into each note (skips attack/release
-> edges); threshold ~0.4% RMS = audible. Working scripts: ``<资产根>`\workspace-temp\probe_range3..6.py`.
+> edges); threshold ~0.4% RMS = audible. Working scripts: `<资产根>\workspace-temp\probe_range3..6.py`.
 
 ### 9.2 Verified-usable register table（MuseScore General, reliable method, 2026-08）全表原样
 
@@ -778,7 +776,7 @@ the values as a starting hypothesis, re-run the script, and only then trust them
 
 ## 10. 其余已记录陷阱（全部原样带出）
 
-### 10.1 PMG `SKILL.md`「Pitfalls Summary」前两条长条款（全文）
+### 10.1 旧模板B `SKILL.md`「Pitfalls Summary」前两条长条款（全文）
 
 - **"Whisper-velocity syndrome": linear gain→velocity mapping makes everything sound unfinished** (diagnosed 2026-08-23 across a 50+ track library). Typical Strudel `.gain()` values (0.15–0.35) map to MIDI velocity 19–45, which selects the *weakest, muffliest sample layers* of a SoundFont — tracks sound like "unfinished demos" even when the writing is good. The mastering `loudnorm` step **hides this** (it pulls average loudness back up), so the real energy deficit is only visible on the **pre-master raw FluidSynth WAV**. Diagnosis recipe: compute avg velocity per track across the library; user-approved tracks averaged 36–46 while "thin" ones sat at 13–26. Fix without touching a single note: **piecewise velocity lift** (≤40 ×2.0, 41–70 ×1.35, >70 untouched — protects deliberate SFX/impact peaks from clipping) + lower synth gain to compensate + `--humanize` timing/velocity jitter (stability 0.00–0.07 = machine-precise also contributes to "demo feel"). After the fix, re-check raw-wave peak/energy, not just post-master LUFS.
 - **Truncation blind spot in verifiers/render params**: `queryArc(0, total)` only returns events inside [0,total), so a verifier CANNOT detect content that continues past `total` — a stale `--cycles` silently chops the tail. ⚠️ Do NOT detect truncation by querying `total+extra` and counting events with begin ≥ total: arrange() loops infinitely, so out-of-range events are ALWAYS loop repeats — that check false-positives on every track (tried and disproved 2026-08-23). Also disproved the same session: fixed-window signature comparison (phase-shifted alternating basslines misfire) and full-field signature comparison (time-varying `saw.range`/`isaw` controls take absolute-time values, so loop segments always differ). **The ONLY reliable check: assert passed total ≡ sum of arrange() segment lengths parsed from the score source.** Likewise never trust a hand-maintained cpm/cycles table: **parse setcpm() and arrange() segment lengths from the score source itself** (one library had 8 stale entries, several with wrong cpm = wrong tempo entirely). Working implementation: `checkTruncation(srcPath, total, check)` in the project's `verify/lib.mjs`.
@@ -791,19 +789,19 @@ the values as a starting hypothesis, re-run the script, and only then trust them
 - Don't call the same section-building function twice on the same beat range (doubles events, causes CC conflicts)
 - Strudel `.hp()`: corrected 2026-08 — exists in core as an alias of `.hpf()`; the older "crashes the audio graph" report was version-dependent. When in doubt use `.hpf()` (always safe). Do NOT treat `.hp()` as a forbidden call.
 
-（交叉事实核对：AMM 模板 `algorithmic__generate_theme_midi.py` 的旋律轨正是硬编码 `velocity=85` 常量，与 PMG"MIDI velocity 85 constant = robotic"直接对撞 —— 见 C-A15。）
+（交叉事实核对：旧模板A `algorithmic__generate_theme_midi.py` 的旋律轨正是硬编码 `velocity=85` 常量，与 旧模板B"MIDI velocity 85 constant = robotic"直接对撞 —— 见 C-A15。）
 
-### 10.2 AMM `SKILL.md` §2「Pitfall: mido message times must be int」原样
+### 10.2 旧模板A `SKILL.md` §2「Pitfall: mido message times must be int」原样
 
 > `Message(..., time=float)` raises "message time must be int in MIDI file"
 > on save. Always `int(round(cycles * ticks_per_cycle))` before creating messages.
 
-### 10.3 AMM `SKILL.md` §2 程序号表下的通道约束（原样，见 §6.2 注记）
+### 10.3 旧模板A `SKILL.md` §2 程序号表下的通道约束（原样，见 §6.2 注记）
 
 `Non-overlapping instrument pairs may share one channel with mid-track program_change — e.g. glockenspiel↔tubular bells — to stay within 16 channels.`
 `Timpani: keep to tonic/dominant pitches — classical convention`
 
-### 10.4 Parsons/解析侧的一条完整性事实（PMG `references/melody-intake-and-originality.md` §1，与 MIDI 解析有关，原样）
+### 10.4 Parsons/解析侧的一条完整性事实（旧模板B `references/melody-intake-and-originality.md` §1，与 MIDI 解析有关，原样）
 
 - Track 0 is usually tempo/time-sig meta; notes live in later tracks — parse ALL tracks.
 - Tempo: collect `set_tempo` (assume 500000 µs = 120 bpm if none present).
@@ -814,19 +812,19 @@ the values as a starting hypothesis, re-run the script, and only then trust them
 - Beat position = cumulative ticks / ticks_per_beat.
 - Also print `program_change` — reveals intended instrument (program 0 = piano).
 
-（同族断言亦见 PMG `SKILL.md` §7 步骤 1；脚本实现细节见 E2-script-inventory §2。）
+（同族断言亦见 旧模板B `SKILL.md` §7 步骤 1；脚本实现细节见 E2-script-inventory §2。）
 
 ---
 
-## 11. 工作区资产位置与渲染产物清理（AMM 侧，两处来源全文）
+## 11. 工作区资产位置与渲染产物清理（旧模板A 侧，两处来源全文）
 
-### 11.1 AMM `SKILL.md` §4b.2「工作区资产位置与清理（2026-08 迁移后现状）」原样
+### 11.1 旧模板A `SKILL.md` §4b.2「工作区资产位置与清理（2026-08 迁移后现状）」原样
 
-- 资产根：``<资产根>`\`（原 `（旧机器工作区，现=资产根）strudel-themes` 只剩 tools/；README.md = 索引）
+- 资产根：`<资产根>\`（原 `（旧机器工作区，现=资产根）strudel-themes` 只剩 tools/；README.md = 索引）
   - `scores/` 乐谱源码（4 定稿 + 6 主旋律候选 A–F + piano 候选）· `output/` 成品 WAV · `midi/` 成品 MIDI
   - `pipeline/` render_track.py + strudel_to_midi.py + check_wav.py + 4 诊断脚本（detect_clicks/locate_transients/spectrum_compare/spikiness）
   - `verify/` 无头验证（npm run test）· `tools/` fluidsynth + GM.sf2 + mcp/ · `archive/` 历史版本（处理前需用户确认）· `workspace-temp/` 中间产物
-- **删"疑似重复"前先比哈希**：文件大小相同 ≠ 内容相同（archive/qingya-theme-v7-final.wav 与 output/qingya-theme-v7.wav 同 28.76MB，SHA256 完全不同 = 独立版本，差点误删）。用 `Get-FileHash` 比对后再删
+- **删"疑似重复"前先比哈希**：文件大小相同 ≠ 内容相同（archive/example-project-theme-v7-final.wav 与 output/example-project-theme-v7.wav 同 28.76MB，SHA256 完全不同 = 独立版本，差点误删）。用 `Get-FileHash` 比对后再删
 - **垃圾特征速认**：`_b64_*.txt` = base64 传输碎片（`Ly8g` 开头即 `//` 注释，源文件在 scores/ 即可删，无需解码）；几字节的 .sf2 = 下载失败残留（真音源只有 tools/GM.sf2 205MB）；tools/ 里安装包 .zip = 解压完即可删
 - **渲染失误特征**：WAV 大小远超正常成品（v7 正常 28MB，v7-master 125MB → 废文件）
 - **workspace-temp 清理**：音频/事件 json/听诊源码可删，诊断 .py 挪 pipeline/ 保留
@@ -834,14 +832,14 @@ the values as a starting hypothesis, re-run the script, and only then trust them
 - ⚠️ **README 索引会滞后**：scores/ 有 A–F 六个候选，README 只列 A/B/C——清理后提醒用户同步
 - 完整分类清单与命令见 `references/workspace-asset-cleanup.md`
 
-### 11.2 AMM `references/workspace-asset-cleanup.md` 全文
+### 11.2 旧模板A `references/workspace-asset-cleanup.md` 全文
 
 标题：`# 音乐工作区资产清理流程（2026-08 实战）`
 
 触发：用户说"工作区清理 / 老资产拉过来了 / 有用的留下没用的删了"。
 目标：分类 → 删垃圾 → 保留交付物 → 争议项用户拍板。
 
-**分类清单（`<资产根>` 2026-08 实测）**
+**分类清单（<资产根> 2026-08 实测）**
 
 | 目录/文件 | 判定 | 处置 |
 |---|---|---|
@@ -858,14 +856,14 @@ the values as a starting hypothesis, re-run the script, and only then trust them
 **垃圾特征速认**
 - `_b64_*.txt`：base64 编码的源码副本（4KB/8KB 分片）。`Ly8g` 开头 = `//` 注释。
   解码报错（非标准 base64）也正常——不看内容，确认同名源文件在 scores/ 即可删。
-  2026-08 实例：碎片内容 = qingya-theme-v7.js 的编码副本，正本 12KB 完好。
+  2026-08 实例：碎片内容 = example-project-theme-v7.js 的编码副本，正本 12KB 完好。
 - 几字节的 .sf2：下载失败残留，不是音源备份（archive 里曾有三个 9B~813B 的空壳）。
   真音源只有 tools/GM.sf2（205MB）。
 - tools/ 里的安装包 .zip：解压完成即可删（fluidsynth.zip 6.6MB）。
 
 **删"疑似重复"前必须比哈希**
-同大小 ≠ 同文件。2026-08 实例：archive/qingya-theme-v7-final.wav 与
-output/qingya-theme-v7.wav 都是 28.76MB，SHA256 完全不同（AFEB691C… vs A3A203F9…）
+同大小 ≠ 同文件。2026-08 实例：archive/example-project-theme-v7-final.wav 与
+output/example-project-theme-v7.wav 都是 28.76MB，SHA256 完全不同（AFEB691C… vs A3A203F9…）
 ——是独立渲染版本，差点当重复删掉。
 
 ```powershell
@@ -893,24 +891,24 @@ README 只列 A/B/C。清理完提醒用户同步索引，或直接顺手更新�
 
 | 编号 | 冲突/重复主题 | 甲说 | 乙说 | 出处 |
 |---|---|---|---|---|
-| C-A01 | `.hp()` 是否存在 | 已验证为 `.hpf()` 别名（2026-08 更正） | 不存在、会崩；同文件快查注释又写 "NOT .hp!" | PMG SKILL ×3 / PMG strudel-api-verified / AMM SKILL / AMM strudel-pitfalls |
-| C-A02 | FluidSynth `-g` 取值 | `-g 3.5`，typical 3-4x，下限 3.0 | `-g 3.5` 会削波，用 2.0-2.5 | PMG SKILL §3+Pitfalls / AMM SKILL §3 |
-| C-A03 | PowerShell 调用方式 | 禁用 `& "path\fluidsynth.exe"`，须 `cmd.exe /c` | 渲染命令就是 `& fluidsynth\bin\fluidsynth.exe` | PMG SKILL §3 / AMM SKILL §3 |
-| C-A04 | `--reverb --chorus` | critical，缺则全干 | 渲染命令未含此二参 | PMG SKILL §3 / AMM SKILL §3 |
-| C-A05 | MuseScore General 体积 | 205MB（tier 表 / 工作区真音源） | 215MB（两份 SKILL 注释） | PMG / AMM |
-| C-A06 | FluidR3_GM 体积 | 141MB（+Debian deb 取法） | 148MB | PMG / AMM |
-| C-A07 | GeneralUser GS 体积 | 30.8MB | 30MB | PMG / AMM |
-| C-A08 | 最佳免费 SoundFont | SGM-V2.01 最强、MSG 仅 baseline、无 TinyGM 档 | MSG "best free option"、另有 TinyGM 应急档 | PMG / AMM |
-| C-A09 | FluidSynth 下载 | 只给 releases 页 URL + 目标路径 | 给 v2.4.3 win10-x64 直链 + Expand-Archive | PMG / AMM |
-| C-A10 | curl 是否带 UA | 带 `-H "User-Agent: Mozilla/5.0"` | 不带 | PMG / AMM |
-| C-A11 | 生产环节口径 | "without Suno/DAW"，Production=DAW+LABS/CSS/BBC SO，顶层 NotePerformer/Dorico | 理想管线含 `DAW/Suno (production)`，定位表有 Suno 行 | PMG SKILL 开头+§4 / AMM SKILL §5 |
-| C-A12 | music-box/sparkle 挂哪个程序号 | 8=Celesta(music-box)，9=Glockenspiel(metallic accents) | 表无 8；9=Glockenspiel(music box)，11=Celesta-like | PMG §2 / AMM §2 |
-| C-A13 | 音名→MIDI 实现 | `n2m`（支持 #/b、`~`/`-`、isdigit 护栏） | `note_to_midi`（只认 #，八度取末字符）／`note_name_to_midi`（'b' in name 判降号） | PMG 模板 / AMM SKILL + AMM 模板 |
-| C-A14 | 下载体积合格线 | >10MB（另处 <1MB suspect 见 AMM） | >20MB | PMG §3 / AMM §3 |
-| C-A15 | velocity=85 常量 | 陷阱："MIDI velocity 85 常量=机器人" | 模板旋律轨正用 `velocity=85` | PMG Pitfalls / AMM `algorithmic__generate_theme_midi.py` |
-| C-A16 | 探针轨道策略 | 必须 ONE track 合并全部事件（多轨探针不可信） | 脚本按乐器分次渲染（每乐器一次 render） | PMG soundfont-register-floors §Probe / PMG `programmatic__probe_register_floor.py` |
-| C-A17 | 和声/织体变奏是否可用 degradeBy | `degradeBy(0.4)` 作有机感/碎片感手段 | `degradeBy` 用于和声=和声空洞，只对单声旋律安全 | AMM SKILL §1 Other Rules + §4 步骤3 "straight → degraded" / AMM SKILL §4 ⚠️ degradeBy 条 |
-| C-A18 | `setcpm` 换算口径 | `setcpm(120) ≈ 120 BPM`，1 cycle = 1 bar(4/4)；Film score ballad 66-80 | `76 cpm ≈ 76 BPM in 4/4`；模板取 76 | PMG strudel-api-verified Tempo Guide / AMM SKILL+模板 |
-| C-A19 | GM 表用途措辞与覆盖范围 | 8 行 subset | 26 行、含民谣/打击乐色组，多出"16 通道内共用 channel"技巧 | PMG §2 / AMM §2（重复断言，未裁决） |
+| C-A01 | `.hp()` 是否存在 | 已验证为 `.hpf()` 别名（2026-08 更正） | 不存在、会崩；同文件快查注释又写 "NOT .hp!" | 旧模板B SKILL ×3 / 旧模板B strudel-api-verified / 旧模板A SKILL / 旧模板A strudel-pitfalls |
+| C-A02 | FluidSynth `-g` 取值 | `-g 3.5`，typical 3-4x，下限 3.0 | `-g 3.5` 会削波，用 2.0-2.5 | 旧模板B SKILL §3+Pitfalls / 旧模板A SKILL §3 |
+| C-A03 | PowerShell 调用方式 | 禁用 `& "path\fluidsynth.exe"`，须 `cmd.exe /c` | 渲染命令就是 `& fluidsynth\bin\fluidsynth.exe` | 旧模板B SKILL §3 / 旧模板A SKILL §3 |
+| C-A04 | `--reverb --chorus` | critical，缺则全干 | 渲染命令未含此二参 | 旧模板B SKILL §3 / 旧模板A SKILL §3 |
+| C-A05 | MuseScore General 体积 | 205MB（tier 表 / 工作区真音源） | 215MB（两份 SKILL 注释） | 旧模板B / 旧模板A |
+| C-A06 | FluidR3_GM 体积 | 141MB（+Debian deb 取法） | 148MB | 旧模板B / 旧模板A |
+| C-A07 | GeneralUser GS 体积 | 30.8MB | 30MB | 旧模板B / 旧模板A |
+| C-A08 | 最佳免费 SoundFont | SGM-V2.01 **较强（主观听感）**、MSG 仅 baseline、无 TinyGM 档 | MSG "best free option"、另有 TinyGM 应急档 | 旧模板B / 旧模板A |
+| C-A09 | FluidSynth 下载 | 只给 releases 页 URL + 目标路径 | 给 v2.4.3 win10-x64 直链 + Expand-Archive | 旧模板B / 旧模板A |
+| C-A10 | curl 是否带 UA | 带 `-H "User-Agent: Mozilla/5.0"` | 不带 | 旧模板B / 旧模板A |
+| C-A11 | 生产环节口径 | "without Suno/DAW"，Production=DAW+LABS/CSS/BBC SO，顶层 NotePerformer/Dorico | 理想管线含 `DAW/Suno (production)`，定位表有 Suno 行 | 旧模板B SKILL 开头+§4 / 旧模板A SKILL §5 |
+| C-A12 | music-box/sparkle 挂哪个程序号 | 8=Celesta(music-box)，9=Glockenspiel(metallic accents) | 表无 8；9=Glockenspiel(music box)，11=Celesta-like | 旧模板B §2 / 旧模板A §2 |
+| C-A13 | 音名→MIDI 实现 | `n2m`（支持 #/b、`~`/`-`、isdigit 护栏） | `note_to_midi`（只认 #，八度取末字符）／`note_name_to_midi`（'b' in name 判降号） | 旧模板B / 旧模板A SKILL + 旧模板A |
+| C-A14 | 下载体积合格线 | >10MB（另处 <1MB suspect 见 旧模板A） | >20MB | 旧模板B §3 / 旧模板A §3 |
+| C-A15 | velocity=85 常量 | 陷阱："MIDI velocity 85 常量=机器人" | 模板旋律轨正用 `velocity=85` | 旧模板B Pitfalls / 旧模板A `algorithmic__generate_theme_midi.py` |
+| C-A16 | 探针轨道策略 | 必须 ONE track 合并全部事件（多轨探针不可信） | 脚本按乐器分次渲染（每乐器一次 render） | 旧模板B soundfont-register-floors §Probe / 旧模板B `programmatic__probe_register_floor.py` |
+| C-A17 | 和声/织体变奏是否可用 degradeBy | `degradeBy(0.4)` 作有机感/碎片感手段 | `degradeBy` 用于和声=和声空洞，只对单声旋律安全 | 旧模板A SKILL §1 Other Rules + §4 步骤3 "straight → degraded" / 旧模板A SKILL §4 ⚠️ degradeBy 条 |
+| C-A18 | `setcpm` 换算口径 | `setcpm(120) ≈ 120 BPM`，1 cycle = 1 bar(4/4)；Film score ballad 66-80 | `76 cpm ≈ 76 BPM in 4/4`；模板取 76 | 旧模板B strudel-api-verified Tempo Guide / 旧模板A SKILL+模板 |
+| C-A19 | GM 表用途措辞与覆盖范围 | 8 行 subset | 26 行、含民谣/打击乐色组，多出"16 通道内共用 channel"技巧 | 旧模板B §2 / 旧模板A §2（重复断言，未裁决） |
 
 （注：C-A17、C-A19 亦在 03-leitmotif-and-rework.md 中带出，合并时按编号去重，不重复计数。）

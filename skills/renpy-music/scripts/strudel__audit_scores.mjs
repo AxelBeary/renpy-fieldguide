@@ -1,5 +1,5 @@
 // strudel__audit_scores.mjs — 全库谱面音乐性体检（旋律声部量化）
-// 用法：复制到 `<资产根>`\verify\ 下运行 `node strudel__audit_scores.mjs`（依赖 @strudel + lib.mjs）
+// 用法：复制到 <资产根>\verify\ 下运行 `node strudel__audit_scores.mjs`（依赖 @strudel + lib.mjs）
 // 对每份谱子无头加载，按音色分声部，量化旋律性指标，输出 TSV 分诊表
 // 判据（探针实测校准，非猜）：
 //   旋律声部 = 单音顶层线：音域5-30半音、密度0.8-6音/小节、级进率≥30%、有长音或气口

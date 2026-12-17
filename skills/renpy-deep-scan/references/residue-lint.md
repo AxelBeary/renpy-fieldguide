@@ -1,8 +1,8 @@
 # 演出残留六查（起而未止／跨场未清）
 
 触发条件：怀疑上一场的幕、相机、音乐、粒子、循环视频、浮动文字留到了下一场；或审计要判断场景切换处有没有清场动作。
-适用范围：Ren'Py 8.x；引擎侧结论一手锚 8.5.3 官方文档与本机 SDK 源码，跨大版本需复测。
-失效条件：引擎清场语义变更（`scene`／`camera`／`movie` 通道任一改动）即失效 ｜ 复核到期：绑 SDK 8.5.3。
+适用范围：Ren'Py 8.x；引擎侧结论锚 8.6.2 官方文档与本机 SDK 源码，跨大版本需复测。
+失效条件：引擎清场语义变更（`scene`／`camera`／`movie` 通道任一改动）即失效 ｜ 复核到期：绑 SDK 8.6.2。
 
 ## 先判这条：本维在本项目里成不成立
 
@@ -33,7 +33,7 @@
   `Camera propagates transform state, while show layer resets transform state.`
   `The transforms applied with show layer are cleared at the next scene statement, while camera transforms last until explicitly cleared.` [DOC:displaying_images.html]
   复位手段就是同页给的 `To stop applying transforms to the layer, use: camera`。
-- ⚠ 别按 `reset` 语句找复位点：8.5.3 的 113 页文档全文 `reset` 语句形态零命中（同批阳性对照 `Show Statement` 命中 12 页，通道有灵敏度），`camera` 语句实现里也是写死 `reset=False` [SDK:renpy/ast.py]。
+- ⚠ 别按 `reset` 语句找复位点：8.6.2 的 117 页文档全文 `reset` 语句形态零命中（同批阳性对照 `Show Statement` 命中 12 页，通道有灵敏度），`camera` 语句实现里也是写死 `reset=False` [SDK:renpy/ast.py]。
 
 ### 3 音乐／环境音跨场漏停
 
@@ -53,7 +53,7 @@
 - 跑什么：带 `loop` 的视频对象（`Movie(..., loop=True)`，参数表见 [DOC:movie.html]）的 `show`／`hide` 配对；另查有没有停 `movie` 通道的收尾。
 - 什么算红：`show expression Movie(...)` 起循环，label 末既无 `hide`，也没有 `renpy.music.stop(channel="movie")` 一类的通道收尾。
 - 引擎侧：视频音频挂在名为 `movie` 的通道上，引擎内部收尾用的就是这个调用 [SDK:renpy/display/video.py]。
-- ⚠ **不要按 `play movie`／`stop movie` 语句去找**：8.5.3 四通道核对（`renpy/ast.py` 语句类清单／`common/` 的 `.rpy`／文档全页去标签／文档原始 HTML）均未证其存在，
+- ⚠ **不要按 `play movie`／`stop movie` 语句去找**：8.6.2 四通道核对（`renpy/ast.py` 语句类清单／`common/` 的 `.rpy`／文档全页去标签／文档原始 HTML）均未证其存在，
   而同通道阳性对照 `play music` 在 `renpy/common/000statements.rpy` 与文档里各有命中 ⇒ 该形态按**未证实**处理，写进报告就是假判据。
 
 ### 6 浮动文字未消

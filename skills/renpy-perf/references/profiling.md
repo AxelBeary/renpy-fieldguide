@@ -27,7 +27,7 @@ $ PPP("my_event_start", detail="some_info")
 
 ## 二、F3/F4/F7/F8 四个官方热键
 
-注册在 `00keymap.rpy` 的 `config.keymap` 中：`[SDK:renpy/common/00keymap.rpy:155-158]` ✅一手
+注册在 `00keymap.rpy` 的 `config.keymap` 中：`[SDK:renpy/common/00keymap.rpy:156-159]` ✅一手
 
 | 键 | 事件名 | 功能 | 处理函数 |
 |---|---|---|---|
@@ -47,7 +47,7 @@ $ PPP("my_event_start", detail="some_info")
 - 经 `config.per_frame_screens.append("_performance")`:91 常驻（但实际 show 需按 F3）
 - 可拖动窗口显示：FPS / 当前帧 ms / 最大 ms / 当前 render 名
 - 含 `powersave` / `performance` 切换按钮（控制帧率上限）
-- 另有 `renpy.get_renderer_info()`:1041 获取渲染器名称等信息 `[SDK:renpy/exports/displayexports.py:1041]`
+- 另有 `renpy.get_renderer_info()`:1041 获取渲染器名称等信息 `[SDK:renpy/exports/displayexports.py:1069]`
 
 用途：演出压测时不用自己写 screen，直接 F3 开官方 HUD。
 

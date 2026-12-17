@@ -10,7 +10,7 @@
 
 ```
 $SK = (Join-Path $HOME '.agents\skills')      # 技能库根：别的机器换成自己的用户目录
-$P  = 'E:\Path\To\Project'                 # 你当次开工的项目根
+$P  = '<工程目录>'                 # 你当次开工的项目根
 $G  = Join-Path $P 'game'
 ```
 

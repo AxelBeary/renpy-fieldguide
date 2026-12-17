@@ -1,6 +1,6 @@
 ---
 name: renpy-deep-scan
-description: "只读审计 Ren'Py 脚本、跳转、变量、资源引用与演出一致性，输出分级中文报告；用于工程体检、rpy 报错、立绘缺失、跳错分支及剧情矛盾线索排查。不修改代码，默认排除 tl；译文巡检走 vn-localization-audit，原文文笔精修走 vn-source-polish。"
+description: "只读审计 Ren'Py 工程：脚本错误、label 可达性、变量链、资源引用、演出残留与剧情矛盾，出高/中/低分级中文报告。全程不改文件（lint 重写 log.txt），默认排除 game/tl。"
 ---
 
 # Ren'Py 视觉小说深度连锁扫描
@@ -11,8 +11,8 @@ description: "只读审计 Ren'Py 脚本、跳转、变量、资源引用与演�
 
 - **只以游戏原始文本与脚本为准**：默认忽略 `game/tl/` 下所有翻译文件，不把译文差异当问题。除非用户明确要求检查译文。
 - 全程只读。唯一例外：跑 lint 会重写 `log.txt`（正常现象）。
-- 若项目根目录有"遗留问题清单"类文档，先读它，避免把已知/已修问题重复上报，并对其中"未解决项"逐条验证是否仍存在。
-- **与翻译技能的分工**：译文（tl）质量、原文修订后的译文同步、原文剧情设定逻辑研判，归个人技能 `renpy-vn-translation`（含 translate id 算法与修订同步轮流程）；本技能只管引擎/代码/资源/演出层，默认不碰翻译层。原文文笔层面的精修（语义/节奏/语域/交叉一致性，默认只出报告、明示才改原文）归 `vn-source-polish`。
+- 若项目根目录有"遗留问题清单"类文档，先读它，避免重复上报已知/已修问题，并对其中"未解决项"逐条验证是否仍存在。
+- **与翻译技能的分工**：tl 译文质量与修订同步归 `renpy-vn-translation`，全语言译文巡检归 `vn-localization-audit`，原文文笔精修归 `vn-source-polish`。本技能只管引擎/代码/资源/演出层，默认不碰翻译层。
 
 
 
@@ -53,11 +53,11 @@ python scripts/check_resources.py <项目根>/game
 （Linux/Mac 对应 `lib/py3-linux-x86_64`；若本机装了 Ren'Py SDK，直接 `renpy.exe game lint` 亦可。）lint 报告同时写入 `log.txt`。
 
 ### 步骤5 跳转与变量链核对
-**label 可达性先跑静态调用图工具自动建图**（官方 lint 不查 label 可达性，这是它的盲区；113 页官方文档全库 grep 核实 + lint.py:952-955 显式把所有 label 视为可达）：
+**label 可达性先跑静态调用图工具自动建图**（官方 lint 不查 label 级可达性，静态图与 testcase 全跑互补不可互替）：
 
 ```bash
-python <仓库根>/tools/reachability/reachability_graph.py <项目根>/game
-# 工具正身 tools/reachability/reachability_graph.py（manifest install_path 同此；同目录 README.md/SELFTEST.md；单文件、仅标准库、只读分析、不跑引擎）
+python <<仓库根>>/tools/reachability/reachability_graph.py <项目根>/game
+# 本机位置：<仓库根>\tools\reachability\（单文件、仅标准库、只读分析、不跑引擎；换机器先确认该路径）
 ```
 
 - 退出码：`0` 全可达；`2` 有发现（不可达 label / 孤儿 label / menu 选项死分支）；`1` 工具错误（含路径不存在——目录打错不会静默报 0 问题）。结果 JSON 走 stdout，`--with-edges` 附全边。

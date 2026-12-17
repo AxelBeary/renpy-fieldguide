@@ -1,13 +1,13 @@
 ---
 name: renpy-perf
-description: "诊断 Ren'Py 卡顿、掉帧、内存增长与 screen 性能；用于 profiling、性能调参、CLI 诊断、截图回归及工程指标出数。可实施优化，探针仅写私有副本，量化结论须实测；脚本错误与剧情矛盾走 renpy-deep-scan，界面开发走 renpy-ui。"
+description: "诊断并优化 Ren'Py 卡顿、掉帧、内存增长与 screen 性能：profiling、config 调参、CLI 诊断、截图回归与工程指标出数。探针只写私有副本与存档目录，量化结论须实测。"
 ---
 
 # renpy-perf — Ren'Py 性能与工程诊断
 
 界面开发走 `renpy-ui`，剧本演出走 `renpy-script`，素材归位走 `renpy-assets`；screen 性能优化仍在本技能范围。
 
-> 语法基于 Ren'Py 8.5.3 SDK 源码与 113 页官方文档考证。目标版本锚定 **Ren'Py 8.x**。
+> 基于 Ren'Py 8.6.2 SDK 源码与官方文档核实，目标版本 Ren'Py 8.x。
 
 ## 何时使用
 
@@ -44,26 +44,20 @@ description: "诊断 Ren'Py 卡顿、掉帧、内存增长与 screen 性能；�
 |---|---|---|
 | `renpy_check.py` | screen/label 边界/缩进/Py2 静态检查 | `skills/renpy-ui/scripts/` |
 | `asset_audit.py` | 图片/音频资源引用对账 | `skills/renpy-script/scripts/` |
-| `reachability_graph.py` | label 可达性调用图（lint 盲区补刀） | `tools/reachability/` |
+| `reachability_graph.py` | label 可达性调用图（补 lint 盲区） | `<仓库根>\tools\reachability\`（换机器先确认） |
 
-本技能暂不带新自研工具；后续新增走两级火箭（inbox tmp → 主代理判定 → tools/）。
+本技能暂不带自研工具。
 
-## 已知 ❓ 清单（不得当结论）
+## 已知 ❓（不得当结论）
 
-- config 旋钮对帧率的具体影响百分比：❓（帧率价目表技巧卡原文写"绝对数值不可横向引用"）
-- `--debug-image-cache` 对启动时间的额外开销：❓
-- `profile_screen` 报告在 Web 端可用性：❓
-- mipmap 在移动端 vs 桌面的帧率差异：❓
-- 各优化手段的实际加速比：❓（无同条件复测存证）
-- 多渲染实例（`DynamicDisplayable`／多 `Movie`／头像独立上下文）是否需要统一帧驱动，帧率旋钮读数是否失真：❓（形态取证见 `techniques/staging--立绘多技术栈按需加载与统一帧.md`，我方侧未实测）
-- 低画质档同时降滤镜分辨率与粒子密度这一策略在 Ren'Py 侧的等价手段与代价：❓（同上卡，未实测）
+config 旋钮对帧率的影响百分比（技巧卡原文口径「**绝对数值不可横向引用**」，故本项只列候选不列百分比）、各优化手段的加速比、`--debug-image-cache` 的启动开销、mipmap 的移动端差异、`profile_screen` 在 Web 端的可用性、多渲染实例是否需统一帧驱动——本机均无同条件复测存证。
 
 ## 存档隔离的真实判据
 
 - `--savedir` **不是**"传了就隔离"。桌面平台有无条件追加的**第二条写入通道**：
-  保存位置管理器依次登记：①`config.savedir`（`--savedir` 覆盖的是它，[SDK:main.py:429-433]）；
-  ②**`<gamedir>/saves`（桌面无条件追加，[SDK:savelocation.py:697-703]）**；③`config.extra_savedirs`。
-  另外 MultiPersistent 另有落点（Windows：`~/RenPy/Persistent` 与 `%APPDATA%/RenPy/persistent`，出口只有环境变量 `RENPY_MULTIPERSISTENT`，[SDK:persistent.py:594-607]）。
+  保存位置管理器依次登记：①`config.savedir`（`--savedir` 覆盖的是它，[SDK:main.py:428-432]）；
+  ②**`<gamedir>/saves`（桌面无条件追加，[SDK:savelocation.py:795-801]）**；③`config.extra_savedirs`。
+  另外 MultiPersistent 另有落点（Windows：`~/RenPy/Persistent` 与 `%APPDATA%/RenPy/persistent`，出口只有环境变量 `RENPY_MULTIPERSISTENT`，[SDK:persistent.py:650-663]）。
 
 ⇒ 隔离验证的判据从"我传了 --savedir"改成"跑完去这几处路径都回读确认"：
   ①运行前登记本次私有副本及专属存档允许写入路径；对原项目、共享持久化目录和其他保存落点记录文件清单与内容哈希；

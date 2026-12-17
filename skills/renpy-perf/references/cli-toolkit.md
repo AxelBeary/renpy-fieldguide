@@ -17,7 +17,7 @@ renpy.arguments.register_command("mycheck", my_check_function, uses_display=Fals
 - `function`: 接收参数列表的 callable
 - `uses_display=False`: 无头运行（适合 CI），True 需窗口环境
 
-`[SDK:renpy/arguments.py:285]`、`[DOC:cli.html]` ✅一手
+`[SDK:renpy/arguments.py:281]`、`[DOC:cli.html]` ✅一手
 
 把散落的 Python 体检脚本变成 `renpy <我的子命令>`，CI 里一条命令跑完。
 
@@ -64,7 +64,7 @@ renpy.arguments.register_command("mycheck", my_check_function, uses_display=Fals
 
 ## 三、全局诊断旗标
 
-`[SDK:renpy/arguments.py:108-186,221-235]`、`[DOC:cli.html]`、`[DOC:developer_tools.html]` ✅一手
+`[SDK:renpy/arguments.py:104-182,217-231]`、`[DOC:cli.html]`、`[DOC:developer_tools.html]` ✅一手
 
 | 旗标 | 作用 | 典型场景 |
 |---|---|---|
@@ -106,15 +106,17 @@ renpy.arguments.register_command("mycheck", my_check_function, uses_display=Fals
 
 | 旗标 | 作用 |
 |---|---|
-| `--enable_all` | 启用全部测试用例 |
-| `--overwrite_screenshots` | 生成/覆盖截图基线 |
+| `--enable-all` | 启用全部测试用例（8.6.2 用连字符） |
+| `--overwrite-screenshots` | 生成/覆盖截图基线（8.6.2 用连字符） |
+| `--list` | 只列出匹配的用例/套件，不跑 |
+| `--persist` / `--nopersist` | 测完保持运行 / 退出（默认退出） |
 | `--hide-header` | 隐藏报告头部 |
 | `--hide-execution` | 取值 no/hooks/testcases/all |
 | `--hide-summary` | 隐藏摘要 |
 | `--report-detailed` | 详细报告 |
 | `--report-skipped` | 包含跳过的用例 |
 
-CI 用法：首次 `--overwrite_screenshots` 生成基线，后续不带此旗标跑回归。
+CI 用法：首次 `--overwrite-screenshots` 生成基线，后续不带此旗标跑回归；8.6.2 起 `test` 测完默认自动退出、失败退出码 1（`--persist` 可留）。
 
 ---
 

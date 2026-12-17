@@ -1,5 +1,5 @@
 // strudel__audit_returns.mjs — 跨段落主题回归率（完成感的核心结构指标）
-// 用法：复制到 `<资产根>`\verify\ 下运行 `node strudel__audit_returns.mjs`（依赖 @strudel + lib.mjs）
+// 用法：复制到 <资产根>\verify\ 下运行 `node strudel__audit_returns.mjs`（依赖 @strudel + lib.mjs）
 // 原理：有完成感的曲子，主题会跨段落回归（原样/移调/变奏）。
 // 方法：按 arrange 段长切时间轴 → 每段取旋律线（排除打击乐/低音/和弦墙）→
 //       音程序列（移调不变）→ 段间归一化相似度聚类 → 回归率

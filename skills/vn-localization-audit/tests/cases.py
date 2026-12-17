@@ -321,7 +321,7 @@ CASES = [
 
     _f("V7_second_stmt_prefill", "verify.py",
        "**回馈 P1-4（计数口径）**：一个 translate 块可含多条语句"
-       "（[SDK:translation/__init__.py:337-389] create_translate 收到的 block 就是语句列表），"
+       "（[SDK:translation/__init__.py:337-388] create_translate 收到的 block 就是语句列表），"
        "而旧版按块只判首句 ⇒「首句已译、次句仍预填」的块被整块判成已译（又一处假绿）。"
        "v2 按**语句**数槽。",
        dict(exit=1, contains=['"blocks": 1', '"say_slots": 2', '"translated": 1',

@@ -1,11 +1,11 @@
 ---
 name: renpy-assets
-description: "整理 Ren'Py 图片、音频与字体；用于素材导入、命名归类、资源清单和资产声明。可整理文件并生成 assets_map.md、assets.rpy；scan 只报告。剧本演出走 renpy-script，界面走 renpy-ui，只读工程体检走 renpy-deep-scan。"
+description: "整理 Ren'Py 图片、音频与字体：素材导入归位、命名归类、资源清单（assets_map.md）、资产声明（assets.rpy）与发布前资源卫生。scan 只报告不改文件；剧本走 renpy-script，界面走 renpy-ui，体检走 renpy-deep-scan。"
 ---
 
 # renpy-assets — Ren'Py 资源整理
 
-> 命名规则考证自 Ren'Py 8.5 官方文档（displaying_images.html / audio.html）。与 [renpy-script](../renpy-script/SKILL.md)（脚本改编）、[renpy-ui](../renpy-ui/SKILL.md)（界面）共用同一套资产契约。
+> 命名规则依据 Ren'Py 8.x 官方文档（displaying_images.html / audio.html）与 8.6.2 源码核实。与 [renpy-script](../renpy-script/SKILL.md)（脚本改编）、[renpy-ui](../renpy-ui/SKILL.md)（界面）共用同一套资产契约。
 
 ## 何时使用
 
@@ -35,8 +35,8 @@ game/
 3. **音频引用名必须能作 Python 变量名**：`door_slam` ✓、`8track` ✗、`my song` ✗。合法名免声明；不合法名必须 `define audio.名 = "路径"`。
 4. **同名冲突静默丢失**：去掉大小写/扩展名后同名的文件只有按路径字母序第一个生效——scan 会报 ERROR/WARN。
 5. 图像支持 `.jpg .jpeg .png .webp .avif .svg`；音频自动定义支持 `.wav .mp2 .mp3 .ogg .opus .flac` 六格式
-   （8.5 源码 00audio.rpy 核实：只按扩展名判定，**不查位深**；“WAV 须 16 位 PCM”是**播放**约束不是自动定义条件）；
-   且仅扫描 `audio/` 目录（`config.audio_directory`）。
+   （8.6.2 源码 00audio.rpy 核实：只按扩展名判定，**不查位深**；“WAV 须 16 位 PCM”是**播放**约束不是自动定义条件）；
+   自动扫描默认只认 `audio/`（新项目用 `config.audio_directories`，默认 `["audio"]`，可加目录；≤8.5 兼容工程由 00compat 设 `config.audio_directory="audio"`，00audio 两名单合并扫描）。
 6. 文件名统一小写+下划线，语义化命名（`bg/school_day.webp` 而非 `未命名1.png`）。例外：文件名本身含空格时可自动得到多词图像名（如 `eileen happy.png` → `eileen happy`），但统一改用下划线+声明的方式更可控。
 7. 同名冲突的"生效者"按 **game/ 下相对路径的区分大小写字符串序**（与引擎 `renpy.list_files()` 一致）判定，scan/map 与引擎同序。
 
@@ -112,8 +112,7 @@ python <本技能目录>/scripts/renpy_assets.py decl <game目录> -o <game目�
 
 ## 打包提示（发布前）
 
-- 资源侧发布清单（封包策略·体积·命名与 `build.classify`/`build.archive` 分工） → 读 [references/release.md](references/release.md)
-- 命名卫生（保留名／控制字符／零宽）与 SDK 私有·许可随构建登记 → 细则读 [references/release.md](references/release.md)
+- 发布前资源侧处理（封包策略·体积与格式·命名卫生·许可登记·检查单） → 读 [references/release.md](references/release.md)
 
 资源打包规则在 options.rpy 的 `init python: build.classify(...)`；未匹配文件默认全进 `all`。想排除开发废稿：`build.classify("game/images/raw/**", None)`。档案化用 `build.archive("images", "all")` + classify 到档案名。
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // strudel__velocity_audit.mjs — 全库力度审计 + 分档抬升建议（2026-08-23 修订版）
 // 用法（⚠️ 位置敏感：Node 按脚本父目录链解析 @strudel/*，不是按 cwd）:
-//   先把本脚本复制到 @strudel 可解析的目录，如青芽工作区:
-//   Copy-Item <本文件> `<资产根>`\verify\  →  cd `<资产根>`\verify
+//   先把本脚本复制到 @strudel 可解析的目录，如某项目工作区:
+//   Copy-Item <本文件> <资产根>\verify\  →  cd <资产根>\verify
 //   node strudel__velocity_audit.mjs [scores目录，默认 ../scores]
 //   （从 skills 原目录直接跑 = ERR_MODULE_NOT_FOUND，2026-08-23 实测）
 // 输出：每首平均力度(=mean gain×127)/最响力度/弱音占比/音色数 + 渲染抬升分档建议 + 截尾守卫

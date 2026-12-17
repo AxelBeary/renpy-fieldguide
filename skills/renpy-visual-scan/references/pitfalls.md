@@ -2,7 +2,7 @@
 
 触发条件：**报任何缺陷之前**先来这里查一遍是不是探针自伤；写新探针前扫一遍；某路截图 0 张或结果诡异时按症状反查
 适用范围：Ren'Py 7.x–8.5.x｜Windows｜构造态与导航态通用（标注例外）
-失效条件：对应引擎行为被修 ｜ 复核到期：SDK 版本绑定（✅一手项锚 8.5.3，其余按标注）
+失效条件：对应引擎行为被修 ｜ 复核到期：SDK 版本绑定（✅一手项锚 8.6.2，其余按标注）
 
 ---
 
@@ -35,7 +35,7 @@
 | B1 | 主菜单 `python hide` 挂死、restart 后卡异常、`ShowMenu("save")` 无响应 | 用新版 SDK（8.5.3）跑按老版（8.4.1）写的游戏：新版 `_layout`（如 screen_main_menu）与游戏自带 screens.rpy 冲突 | 视觉巡检**必须**用项目配套引擎。"能用 SDK 就 SDK"在此场景**不成立** | 📋单实证（烧掉整条 SDK 路线） |
 | B2 | 照抄另一代 DSL 语法直接报错 | 两代 testcase DSL 不通用 | 先读目标引擎 `renpy/test/testparser.py` 的 `@test_statement` 清单 | ✅一手（8.5.3 侧）＋📋（8.4 侧） |
 | B3 | `Exception: config.xxx is not a known configuration variable` | 凭记忆写配置名 | 改配置前 grep SDK 源码 | 📋单实证 |
-| B4 | 8.5+ 想要基线回归却发现 diff 从不触发 | 内置 screenshot 的参考图查找路径在副本内，副本销毁即基线销毁；参考图不存在时只存图不比对、直接通过 | 基线图存副本外稳定目录，每轮复制进副本；并故意改一处 UI 自证 diff 会触发 | ✅一手 `[SDK:renpy/test/testast.py:1471]`、`[SDK:renpy/test/testsettings.py:68]` |
+| B4 | 8.5+ 想要基线回归却发现 diff 从不触发 | 内置 screenshot 的参考图查找路径在副本内，副本销毁即基线销毁；参考图不存在时只存图不比对、直接通过 | 基线图存副本外稳定目录，每轮复制进副本；并故意改一处 UI 自证 diff 会触发 | ✅一手 `[SDK:renpy/test/testast.py:1754]`、`[SDK:renpy/test/testsettings.py:74]` |
 
 ## C. 引擎行为限制（诚实登记为采集缺口，不硬刚）
 
@@ -54,12 +54,12 @@
 | # | 症状 | 根因 | 处置 | 状态 |
 |---|---|---|---|---|
 | D1 | 截图不在 saves/、也不在 AppData，找不到 | `renpy.screenshot(相对路径)` 落在**进程工作目录** | 用 `os.path.join(renpy.config.gamedir, "saves", 名字)` 构造绝对路径 | 🔁双实证（两项目独立撞到） |
-| D2 | 游戏启动后 1 秒内退出，无 traceback | 在 init 里赋值 `config.savedir` | 回退赋值，改用 `--savedir` CLI 参数 | 📋单实证＋✅一手（`[SDK:renpy/main.py:432]` 证实 CLI 覆盖是官方通路） |
-| D3 | 语言没切过去，或切了但字体没跟着变 | 自己写配置文件再调 `renpy.change_language()`，时机与优先级都不如引擎原生通路 | 用环境变量 `RENPY_LANGUAGE`（优先级高于 config 与偏好，且 force） | ✅一手 `[SDK:renpy/common/00start.rpy:84]` |
+| D2 | 游戏启动后 1 秒内退出，无 traceback | 在 init 里赋值 `config.savedir` | 回退赋值，改用 `--savedir` CLI 参数 | 📋单实证＋✅一手（`[SDK:renpy/main.py:431]` 证实 CLI 覆盖是官方通路） |
+| D3 | 语言没切过去，或切了但字体没跟着变 | 自己写配置文件再调 `renpy.change_language()`，时机与优先级都不如引擎原生通路 | 用环境变量 `RENPY_LANGUAGE`（优先级高于 config 与偏好，且 force） | ✅一手 `[SDK:renpy/common/00start.rpy:88]` |
 | D4 | 写日志时 `encoding` 参数不生效、或 `os.open` 行为怪异 | init python 里 `os.open` 是底层 fd 版；`open` 被 renpy.compat 遮蔽不吃 `encoding` | 用 `import io; io.open(path, "ab")` | 📋单实证 |
 | D5 | harness 定义的 `label start` 没生效，仍走原 start | 引擎按路径字母序处理文件，重复 label 最后定义者赢；`_visual_scan.rpy` 排在 `scripts/` 之前被覆盖 | 文件名改 `zzz_` 前缀，并开 `config.allow_duplicate_labels = True` | 📋单实证 |
 | D6 | `NameError: name 'name' is not defined` | 覆盖 `label start` 时跳过了原 start 里给后续代码用的变量赋值（如 `renpy.input()` 设 `name`） | 覆盖前先读原 start，补齐依赖变量 | 📋单实证 |
-| D7 | 内置 screenshot 语句给的绝对路径没生效、图落到别处 | 它把路径强制拼到 `<basedir>/tests/screenshots/`，源码里先 `lstrip("/")` | 导航态用内置语句就接受它的落点；要自定义绝对路径就用 `renpy.screenshot()` | ✅一手 `[SDK:renpy/test/testast.py:1491]` |
+| D7 | 内置 screenshot 语句给的绝对路径没生效、图落到别处 | 它把路径强制拼到 `<basedir>/tests/screenshots/`，源码里先 `lstrip("/")` | 导航态用内置语句就接受它的落点；要自定义绝对路径就用 `renpy.screenshot()` | ✅一手 `[SDK:renpy/test/testast.py:1774]` |
 
 ## E. 调度与环境
 

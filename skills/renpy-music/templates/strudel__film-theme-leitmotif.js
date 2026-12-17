@@ -4,6 +4,8 @@
 // Key: D major | Tempo: ~76 cpm | 8 bars
 // Leitmotif: 上行四度 A4→D5 + 级进下行 F#5→E5→D5
 // Usage: paste into strudel.cc REPL, Ctrl+Enter
+// Each layer is prefixed with $: -- top-level expressions do not auto-stack
+// (without it only the last expression sounds; 04 册 rule 4 / 13 册 A1).
 // All function names verified against Codeberg docs (2026-08)
 // ═══════════════════════════════════════════════════════════
 
@@ -11,7 +13,7 @@ setcpm(76)
 
 // ─── Melody (triangle ≈ music box / celesta) ─────────────
 // Direct note names — no scale parsing, zero ambiguity
-note("a4 d5 f#5 e5 d5 ~ b4 ~ g4 a4 b4 d5 f#5 e5 f#4 d4")
+$: note("a4 d5 f#5 e5 d5 ~ b4 ~ g4 a4 b4 d5 f#5 e5 f#4 d4")
   .s("triangle")
   .legato(1.6)
   .lpf(2800)
@@ -21,7 +23,7 @@ note("a4 d5 f#5 e5 d5 ~ b4 ~ g4 a4 b4 d5 f#5 e5 f#4 d4")
 
 // ─── String pad (supersaw, darkened, background) ─────────
 // D → Bm → G → A (I-vi-IV-V), one chord per 2 bars
-note("[d4 f#4 a4] [b3 d4 f#4] [g3 b3 d4] [a3 c#4 e4]")
+$: note("[d4 f#4 a4] [b3 d4 f#4] [g3 b3 d4] [a3 c#4 e4]")
   .s("supersaw")
   .lpf(650)
   .gain(0.16)
@@ -30,14 +32,14 @@ note("[d4 f#4 a4] [b3 d4 f#4] [g3 b3 d4] [a3 c#4 e4]")
   .slow(2)
 
 // ─── Bass (sawtooth low-passed, foundation) ───────────────
-note("<d2 b1 g2 a2>")
+$: note("<d2 b1 g2 a2>")
   .s("sawtooth")
   .lpf(220)
   .gain(0.3)
   .slow(2)
 
 // ─── Arpeggio (sine + dotted delay, light dapples) ───────
-note("<d4 f#4 a4 d5 a4 f#4>")
+$: note("<d4 f#4 a4 d5 a4 f#4>")
   .s("sine")
   .gain(0.12)
   .room(0.7)
@@ -47,7 +49,7 @@ note("<d4 f#4 a4 d5 a4 f#4>")
 
 // ─── Pulse (minimal, just breathing) ─────────────────────
 // stack() used here intentionally: two drum layers share .slow(2)
-stack(
+$: stack(
   s("~ sd ~ ~")
     .bank("RolandTR909")
     .gain(0.1)
@@ -60,7 +62,7 @@ stack(
   .slow(2)
 
 // ─── Sparkle (sparse high notes, memory fragments) ───────
-note("~ ~ ~ d6 ~ ~ ~ e6")
+$: note("~ ~ ~ d6 ~ ~ ~ e6")
   .s("sine")
   .gain(0.08)
   .room(0.9)

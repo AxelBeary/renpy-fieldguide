@@ -1,15 +1,13 @@
 ---
 name: renpy-music
-description: "为 Ren'Py／视觉小说创作、返工并验证原创音乐；用于主题曲、场景 BGM、无缝循环、动机变奏、哼唱转录、MIDI 渲染和音频体检。可制作并交付音乐资产，覆盖已有产物前须备份，清理归档须用户拍板；现成音频归位走 renpy-assets，剧情中播放演出走 renpy-script。"
+description: "视觉游戏原创音乐全流程：主题曲与场景 BGM、无缝循环、动机变奏、哼唱转录、MIDI 渲染与成品音频体检，直到接入 Ren'Py。覆盖已有产物前先备份，删除归档须用户拍板；现成音频归位走 renpy-assets，剧情播放演出走 renpy-script。"
 ---
 
 # renpy-music — 游戏音乐全管线（打样→作曲→渲染→验证→接入）
 
 工程脚本与资源引用的只读体检走 `renpy-deep-scan`；本技能保留音乐资产健康检查。
 
-> 血统：吸纳自 Hermes `music` profile 的 10 门实测技能（2026-08~09 血泪积累），经 2026-09-21 批
-> "无头探针 + 网络核证 + 实操复跑 + 本地 SDK 一手复核 + 多代理辩论"修订。**各册正文与本技能任何
-> 文件冲突时，一律以 13 册裁决台账为准。**
+> **各册正文与本技能任何文件冲突时，一律以 13 册裁决台账为准。**
 
 ## 何时使用
 
@@ -22,7 +20,7 @@ description: "为 Ren'Py／视觉小说创作、返工并验证原创音乐；�
    健康检查（`scripts/strudel__wav_health.py`：时长/峰值/响度/静音/削波）。验证要到**能出声**层面：
    非法音名（如 `note("x")`）事件存在但采样静音，只查"事件存在"=漏检。
 2. **API 不凭记忆。** Strudel 拿不准 → 抓 codeberg 文档或跑最小探针（`references/04-strudel-syntax-pitfalls.md`
-   §8）；Ren'Py 音频接口只认 `references/09-RenPy-integration.md`（8.5.3 一手核证；
+   §8）；Ren'Py 音频接口只认 `references/09-RenPy-integration.md`（8.6.2 一手核证；
    `config.music_channels`/`preferences.music_volume`/`initial_volume_*` 等旧口径作废——**仅约束新代码**，
    存量工程能出声不主动重写）。
 3. **验证器期望值也不许猜。** 先实测真实行为再写断言；猜的断言给假信心，比没有更糟。
@@ -35,18 +33,18 @@ description: "为 Ren'Py／视觉小说创作、返工并验证原创音乐；�
 8. **成品交付物必过健康检查**：峰值不削波、时长以实测为准（不信脚本自报公式，13 册 B7）；
    删"疑似重复"前先比 SHA256（大小相同≠内容相同）。
 9. **对音色天花板诚实：** 内置波形永远"电子味"；接近管弦靠 gm_* SoundFont + MIDI 渲染管线。
-10. **写入护栏四句式**（所有产出/渲染/清理动作）：写前判存在换名备份、删前比哈希且归档须用户拍板、
-    改共享文件前重读、批量先 dry-run。**永不对游戏工程目录裸跑 ffmpeg -y / 解包 / 删除。**
+10. **写入护栏**（所有产出/渲染/清理动作）：写前判存在并换名备份、删前比哈希且归档须用户拍板、
+    改共享文件前重读、批量先 dry-run。**永不对游戏工程目录裸跑 `ffmpeg -y` / 解包 / 删除。**
 
 ## 资产根与环境（开工先核对）
 
-- **音乐资产根（本机 ``<资产根>`\`）**：`scores/` 谱 · `midi/` · `output/` 成品 · `pipeline/` 渲染链 ·
+- **音乐资产根（本机 `<资产根>\`）**：`scores/` 谱 · `midi/` · `output/` 成品 · `pipeline/` 渲染链 ·
   `verify/` 无头验证（node_modules）· `tools/`（fluidsynth.exe + GM.sf2 ≈206 MiB/MIT）。
   各册与部分脚本默认参数指向此根——**换机器不是"只改一处"**：按 `references/12-script-inventory.md`
   逐件核对路径；**无资产根环境=先向用户要**（音源/引擎路径/既有曲库口径），要不到就只做打样层，
   渲染/审计段停机，不得静默降级跳验证。
 - 本机已核：Python 3.13（audioop 已移除）+ mido 1.3.3 · Node 24 · ffmpeg（开工 `ffmpeg -version` 一查）。
-- 曲目代号（hum-2、qingtian、title2、desk-ember、绯樱…）= 资产根 `scores/` 案例库曲名，可回查复算。
+- 曲目代号（hum-2、qingtian、title2、desk-ember、某作品…）= 资产根 `scores/` 案例库曲名，可回查复算。
 
 ## 工作流路由（任务 → 取册）
 
@@ -60,7 +58,7 @@ description: "为 Ren'Py／视觉小说创作、返工并验证原创音乐；�
 | 4 编排 | gm_* 采样、arrange 曲式、力度人性化 | `references/05-arrange-orchestration.md` |
 | 5 渲染 | mido 多轨、FluidSynth、母带化、WAV→ogg | `references/06-midi-render-master.md` |
 | 6 验证 | 无头验证器、审计脚本、候选迭代 | `references/07-verification.md` |
-| 6b 外稿 | **收陌生谱面（人/别的模型/外包）先过单稿闸门再进渲染队列** | 07 册 §9 第 5/6 条 + `scripts/strudel__gate_score.mjs` + `strudel__safe_whitelist.mjs` |
+| 6b 外稿 | 收陌生谱面（人 / 别的模型 / 外包）先过单稿闸门再进渲染队列 | 07 册 §9 第 5/6 条 + `scripts/strudel__gate_score.mjs` + `strudel__safe_whitelist.mjs` |
 | 7 循环 | 无缝 loop BGM、stinger、试听前置门 | `references/08-loop-stinger.md` |
 | 8 接入 | 通道/淡化/循环/音量/格式选型 | `references/09-RenPy-integration.md` |
 | 补课 | 乐理六阶梯（零基础向） | `references/10-theory-primer.md` |
@@ -79,9 +77,9 @@ description: "为 Ren'Py／视觉小说创作、返工并验证原创音乐；�
 - 渲染链：`scripts/aimusic__strudel_to_midi.py`、`aimusic__render_track.py`、`aimusic__check_wav.py`
 - 体检/探针：`scripts/strudel__wav_health.py`、`programmatic__midi_to_notetable.py`、
   `programmatic__probe_register_floor.py`
-- **外稿验收（2026-10-17 新增）**：`scripts/strudel__gate_score.mjs`（**单份陌生谱面 10 秒 PASS/FAIL**，需 `--asset-root`）·
-  `scripts/strudel__gate_score_selftest.mjs`（3 正 + 7 负对照＝**闸门自身的证据**）·
-  `scripts/strudel__safe_whitelist.mjs`（**A∩B 安全音色交集**，产出 json + 可直接下发的文本卡）。用法见 07 册 §9 第 5/6 条。
+- **外稿验收**：`scripts/strudel__gate_score.mjs`（单份陌生谱面约 10 秒出 PASS/FAIL，需 `--asset-root`）·
+  `scripts/strudel__gate_score_selftest.mjs`（3 正 + 7 负对照，验证闸门本身）·
+  `scripts/strudel__safe_whitelist.mjs`（A∩B 安全音色交集，产出 json 与可直接下发的文本卡）。用法见 07 册 §9 第 5/6 条。
 
 ## 反幻觉红线（本批已裁，照此执行）
 
@@ -89,7 +87,7 @@ description: "为 Ren'Py／视觉小说创作、返工并验证原创音乐；�
   谱面 setcpm 与渲染 `--cpm` 必须同值，速度终裁听感+实测总时长。
 - `.transpose` 需 `@strudel/tonal`（REPL 可用、裸 core 不可）→ 保守写 `.add(note(±12))`；
   `.hp()` 是别名但规范写 `.hpf()`（A2/A3）。
-- **2026-11-16 三条（57 首返工实测，13 册 A17／B9／B10／D8／D9）**：① `~` 是休止不延长前音；小节内长音写 `[e5@3 d5]` 或 `[c5 _ _ d5]`，
+- **三条实测结论（57 首返工实测，13 册 A17／B9／B10／D8／D9）**：① `~` 是休止不延长前音；小节内长音写 `[e5@3 d5]` 或 `[c5 _ _ d5]`，
   跨小节长音＝单槽＋`.legato(N)`。② 渲染曲 gain×127＝力度，**<0.16 听不见**；档位见 D9；**过闸 ≠ 形状合格**，还须量力度／长短音／起伏（D8）。
   ③ 渲染统一加 `--autochan --safeoff`（防音色互串、防同音被掐；默认关＝旧行为），渲染后查 MIDI 同音重叠＝0（05 册 §8.6）。
 - `x!n` 三分法（A4）：平铺=短音重复、`<x!n>`=每 cycle 重触发、`~!n`=静默延长；长音用槽位+legato/release。

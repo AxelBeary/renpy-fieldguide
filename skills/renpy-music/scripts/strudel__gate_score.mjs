@@ -31,7 +31,7 @@ const file = argv[0];
 const report = argv[1] || (file ? file + '.gate.txt' : null);
 if (!file || !report) { console.error('usage: node strudel__gate_score.mjs <score.strudel.js> <report.txt> [--asset-root <dir>] [--whitelist <json>]'); process.exit(2); }
 
-const ROOT = opt('asset-root', process.env.AIMUSIC_ROOT || '<资产根>');
+const ROOT = opt('asset-root', '<资产根>');
 const WL_PATH = opt('whitelist', [join(ROOT, 'verify', 'safe-whitelist.json'), join(ROOT, 'verify', 'brain-whitelist.json')].find(p => existsSync(p)) || join(ROOT, 'verify', 'safe-whitelist.json'));
 const LIB_PATH = join(ROOT, 'verify', 'lib.mjs');
 

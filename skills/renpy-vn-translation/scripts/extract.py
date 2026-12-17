@@ -115,7 +115,7 @@ def collect_block(lines, bid, a, b, entries):
     entry = {'kind': 'block', 'id': bid, 'src': src, 'speaker': None,
               'multiline': False, 'current': None,
               # 2026-10-02 加（回馈 P0-1/P1-4）：块内**全部**译文物理行（去缩进）。
-              # 一个 translate 块可以装多条语句（[SDK:translation/__init__.py:337-389]
+              # 一个 translate 块可以装多条语句（[SDK:translation/__init__.py:337-388]
               # create_translate 收到的 block 就是语句列表），而 current 只反映首句——
               # 只看首句会把"首句已译、次句仍是预填源文"的块判成已译（假绿）。
               'code_lines': [lines[t].strip() for t in trans_idx]}

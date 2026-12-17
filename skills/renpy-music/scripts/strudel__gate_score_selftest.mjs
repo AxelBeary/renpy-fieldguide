@@ -5,8 +5,8 @@
 //
 //   node strudel__gate_score_selftest.mjs --asset-root <资产根> [--good <score>] [--good <score>...]
 //
-// Default positives: <asset-root>/scores/qingya-village-v8.strudel.js, qingya-credits-v1.strudel.js,
-// qingya-theme-v7.strudel.js. Mutants are written under <asset-root>/workspace-temp/gate_selftest/.
+// Default positives: <asset-root>/scores/example-project-village-v8.strudel.js, example-project-credits-v1.strudel.js,
+// example-project-theme-v7.strudel.js. Mutants are written under <asset-root>/workspace-temp/gate_selftest/.
 // ASCII only.
 
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
@@ -18,7 +18,7 @@ const argv = process.argv.slice(2);
 const opt = (n, d = null) => { const i = argv.indexOf('--' + n); return i >= 0 ? argv[i + 1] : d; };
 const all = (n) => { const o = []; argv.forEach((a, i) => { if (a === '--' + n) o.push(argv[i + 1]); }); return o; };
 
-const ROOT = opt('asset-root', process.env.AIMUSIC_ROOT || '<资产根>');
+const ROOT = opt('asset-root', '<资产根>');
 const HERE = dirname(fileURLToPath(import.meta.url));
 const GATE = join(HERE, 'strudel__gate_score.mjs');
 const TMP = join(ROOT, 'workspace-temp', 'gate_selftest');
@@ -39,7 +39,7 @@ function inside(base, name) {
 
 let goods = all('good');
 if (!goods.length) {
-  goods = ['qingya-village-v8.strudel.js', 'qingya-credits-v1.strudel.js', 'qingya-theme-v7.strudel.js']
+  goods = ['example-project-village-v8.strudel.js', 'example-project-credits-v1.strudel.js', 'example-project-theme-v7.strudel.js']
     .map(f => inside(join(ROOT, 'scores'), f)).filter(existsSync);
 }
 if (!goods.length) { console.error('no positive-control scores found under ' + join(ROOT, 'scores')); process.exit(2); }

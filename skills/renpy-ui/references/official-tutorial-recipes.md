@@ -200,7 +200,7 @@ vpgrid:
 
 ## 4. 教学顺序：官方认为哪些坑要先教（反哺技能禁令口径）
 
-⚠️ 派工单点名的 `<RenPySDK>\tutorial\game\common.rpy`（"1,464 行"）**本机不存在**：Glob `**/common.rpy` 仅在 某在制项目 的 `game/tl/*/common.rpy`（翻译产物）命中，tutorial/game 目录零命中。转场文件头注释"defined in common/definitions.rpy"指的是**引擎** `renpy/common/00definitions.rpy`，不是示例工程文件。⇒ 教学顺序证据改从权威源 `script.rpy` 的课程菜单取。✅
+⚠️ 派工单点名的 `<RenPySDK>\tutorial\game\common.rpy`（"1,464 行"）**本机不存在**：Glob `**/common.rpy` 仅在 JIGSAW_PUZZLES 的 `game/tl/*/common.rpy`（翻译产物）命中，tutorial/game 目录零命中。转场文件头注释"defined in common/definitions.rpy"指的是**引擎** `renpy/common/00definitions.rpy`，不是示例工程文件。⇒ 教学顺序证据改从权威源 `script.rpy` 的课程菜单取。✅
 
 官方把课程登记为数据（`script.rpy` 第 56–92 行的 `Section`/`Tutorial`），这就是**官方权威的教学次序**：
 - Quickstart 段（先教）：玩家体验→新建→写对话→加图→摆位→**转场**→音乐音效→**选项与 Python**→输入插值→视频→NVL→工具/导演→打包。[SDK:tutorial/game/script.rpy:58-70] ✅
@@ -213,15 +213,15 @@ vpgrid:
 
 ## 5. 预取/预测（可达性）——示例零使用，引擎名先证后写
 
-任务点名的四个名字，逐一处理（四通道：`<RenPySDK>\renpy` 全树 grep + `<RenPySDK>\doc` 113 页 + 大小写不敏感复扫，阳性对照 `start_predict`/`CropMove` 均命中）：
+任务点名的四个名字，逐一处理（四通道：`<RenPySDK>\renpy` 全树 grep + `<RenPySDK>\doc` 117 页 + 大小写不敏感复扫，阳性对照 `start_predict`/`CropMove` 均命中）：
 
 | 名字 | 示例里用到吗 | 引擎里有吗 | 出处与机制 |
 |---|---|---|---|
 | `renpy.start_predict` | **否**（tutorial/game grep 零命中） | ✅ 有 | [SDK:renpy/exports/predictexports.py:63]。让指定显示件在**每次交互**期间被预加载，直到 `renpy.stop_predict` [100]。字符串含 `*` 走通配；**含 `.` 匹配文件名，否则匹配 image 名**。等预测完成用 `renpy.pause(..., predict=True)`。[DOC:displaying_images.html] ✅ |
 | `renpy.start_predict_screen` | 否 | ✅ 有 | [SDK:renpy/exports/predictexports.py:120]，配套 `stop_predict_screen` [137]。预渲染某 screen（带参数）。已收录在 `custom-displayables.md` 性能表。[DOC:screen_python.html] ✅ |
-| `predict_all` | 否 | ✅ 有，但**是注册参数不是脚本关键字** | [SDK:renpy/statements.py:56] `register_statement(..., predict_all=True)` 控制该语句预测时是否遍历**全部**显示件；另有 `config.conditionswitch_predict_all`（默认 False）[SDK:renpy/config.py:948] 管 ConditionSwitch。❓ 脚本里裸写 `predict_all` 的用法未在任何示例出现，勿当语句子句。 |
-| `config.predict_prefers` | 否 | ❌ **不存在** | 全 `<SDK>` 大小写不敏感零命中；doc 通道零命中（阳性对照 start_predict 大量命中）。判为**臆造名**，见 §6 上报。 |
-| `will_start_predict` | 否 | ❌ **不存在** | 同上四通道零命中。CDD 侧真实的预测报备钩子是 `visit()`（[SDK:tutorial/game/indepth_minigame.rpy:50]），内部还有 `im` 的私有 `start_prediction`（[SDK:renpy/display/im.py:497]，小写、内部）。`will_start_predict` 非公开名。 |
+| `predict_all` | 否 | ✅ 有，但**是注册参数不是脚本关键字** | [SDK:renpy/statements.py:56] `register_statement(..., predict_all=True)` 控制该语句预测时是否遍历**全部**显示件；另有 `config.conditionswitch_predict_all`（默认 False）[SDK:renpy/config.py:965] 管 ConditionSwitch。❓ 脚本里裸写 `predict_all` 的用法未在任何示例出现，勿当语句子句。 |
+| `config.predict_prefers` | 否 | ❌ **不存在** | 全 `<RenPySDK>` 大小写不敏感零命中；doc 通道零命中（阳性对照 start_predict 大量命中）。判为**臆造名**，见 §6 上报。 |
+| `will_start_predict` | 否 | ❌ **不存在** | 同上四通道零命中。CDD 侧真实的预测报备钩子是 `visit()`（[SDK:tutorial/game/indepth_minigame.rpy:50]），内部还有 `im` 的私有 `start_prediction`（[SDK:renpy/display/im.py:508]，小写、内部）。`will_start_predict` 非公开名。 |
 
 对 `renpy-perf` 可用的机制口径（本文件不深入，仅锚点）：预测＝引擎在交互"空闲"时预解图像/纹理，避免下次 show 卡；`cache_pin`/`cache_unpin` **已废弃**（[SDK:renpy/exports/predictexports.py:30,36] `:undocumented: Cache pinning has been removed`），别再用它做"钉住缓存"配方。
 
@@ -240,4 +240,4 @@ vpgrid:
 5. **臆造名上报（交 V-NAMES）**：`config.predict_prefers`、`will_start_predict`、`MultipleFlash`（见转场卡）三个名字在示例与引擎均不存在，任何资产若把它们当官方 API 写了即需订正；本仓现状 grep 三者在长期资产零出现，暂无需改，登记防未来幻觉。
 
 ---
-绑定 8.5.3 SDK；失效条件：官方示例工程改版或 style/viewport 子句变动即复核。交叉：`styles-gui.md`（属性目录）、`screen-language.md`（组件语法）、`custom-displayables.md`（CDD 契约+self 卫生，与 extend `displayable-and-render.md` §1 同源，勿三写）、`official-layout-anatomy.md`（他队，布局解剖）。
+绑定 8.6.2 SDK；失效条件：官方示例工程改版或 style/viewport 子句变动即复核。交叉：`styles-gui.md`（属性目录）、`screen-language.md`（组件语法）、`custom-displayables.md`（CDD 契约+self 卫生，与 extend `displayable-and-render.md` §1 同源，勿三写）、`official-layout-anatomy.md`（他队，布局解剖）。

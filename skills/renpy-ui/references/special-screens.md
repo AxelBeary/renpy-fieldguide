@@ -1,4 +1,4 @@
-# 特殊 Screen 速查（考证自 Ren'Py 8.5 官方文档 screen_special.html / gui.html）
+# 特殊 Screen 速查（考证自 Ren'Py 8.6.2 官方文档 screen_special.html / gui.html）
 
 ## 清单
 
@@ -42,7 +42,7 @@ screen choice(items):
             textbutton i.caption action i.action
 ```
 
-## 占位/禁用选项（灰色不可选）配方（8.5 源码核实）
+## 占位/禁用选项（灰色不可选）配方（8.6.2 源码核实）
 
 menu 里的**裸字符串行**（无冒号、无 block）是 caption：运行时该项 `action=None`。
 而 `textbutton` 的 action 为 None 时，`per_interact` 走 `clicked=None` 分支 → **自动套用 insensitive 样式前缀且不可聚焦**——

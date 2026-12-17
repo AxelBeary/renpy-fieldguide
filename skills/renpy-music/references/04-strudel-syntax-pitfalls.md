@@ -1,7 +1,5 @@
 # 04 — Strudel 语法 / mini-notation / 已验证陷阱清单
 
-> 血统：整合自本技能前身（Hermes music profile 同主题技能，2026-08~09 实测积累）；
-
 ---
 
 ## 1. Cardinal Rule（铁律）
@@ -27,7 +25,7 @@ Verification procedure: see `references/api-pitfalls-and-docs.md` for doc-fetchi
 验证器断言动态弧线时，只测旋律层（gain 高于伴奏层的事件），否则固定 gain 的左手伴奏会稀释 LFO 信号导致假失败。
 - **Time**: `.slow(n)`, `.fast(n)`, `.legato(n)`, `.euclid(p,s)`, `.rev()`, `.palindrome()`
 - **Tonal**: `.scale("D major")`, `.transpose(semitones)`, `.chord("C^7")`, `.voicing()`；八度移动用 `.add(note(12))`/`.add(note(-12))`（两方向 2026-08 实测精确；❌ 裸 `.add(12)` 对 note 无效静默返回原值）
-  - 【裁决→ 13 册】此处 `.transpose(semitones)` 列为可用 Tonal API；而 05 册(arrange 编排)\SKILL.md §〇.5「八度/移调的正确写法」写「❌ `.transpose(12)` 在 note pattern 上不是函数」。两边照抄。
+  - 【裁决→ 13 册 A3（已裁）】`.transpose(n)` 依赖 `@strudel/tonal`：REPL/引入 tonal 后可用，纯 core 无头路径报 not a function；保守统一写 `.add(note(±12))`。
 - **Structure**: `stack(a, b, c)`, `.layer(fn)`, `.superimpose(fn)`
 - **Tempo**: `setcpm(n)` — cycles per minute
 - **Wavetable**: `.s("wt_flute")` with `samples('bubo:waveforms')`
@@ -105,11 +103,11 @@ Full pitfall list with doc evidence: `references/api-pitfalls-and-docs.md`
 ### 7.0 Why This Exists（根因案例）
 
 Session 2026-08-03: wrote a full 6-layer film theme from memory. User reported "根本跑不起来，
-只有吵闹的动次打次". Root cause: `.hp(9000)` does not exist (correct: `.hpf(9000)`). The exception killed the entire `stack()`, leaving only the drum layer audible. Secondary issue: `.scale("d:major")` format is non-standard.
+只有吵闹的动次打次". Root cause（2026-08 旧版本）: `.hp(9000)` does not exist (correct: `.hpf(9000)`). The exception killed the entire `stack()`, leaving only the drum layer audible. Secondary issue: `.scale("d:major")` format is non-standard.
 
 **Lesson: one wrong function name in Strudel doesn't degrade gracefully — it nukes everything.**
 
-> 【裁决→ 13 册】本节断言 `.hp(9000)` 不存在（会崩）；而 §6 SKILL.md 表与 midi-film-score 均记「`.hp()` 是 `.hpf()` 的别名，2026-08 无头验证 core 里 hp===hpf，新版可用」。两边照抄。
+> 【裁决→ 13 册 A2（已裁）】`.hp()` 在 core 1.2.6 下是 `.hpf()` 的别名、**可用**；本节旧「不存在会崩」属版本差异误判。规范写法仍统一用 `.hpf()`。
 
 ### 7.1 Fatal（throws exception, kills entire stack）
 
@@ -133,11 +131,11 @@ Session 2026-08-03: wrote a full 6-layer film theme from memory. User reported "
 
 | Pattern | Better | Why |
 |---|---|---|
-| Wrapping everything in one `stack()` | Multiple top-level expressions | REPL auto-stacks. `stack()` only needed for sub-grouping (e.g. two drum layers sharing `.slow(2)`). |
+| Wrapping everything in one `stack()` | Multiple top-level expressions | ⚠️ **不自动叠加**（13 册 A1）：REPL 只播最后一个表达式；每层各自 `$:` 前缀，或包进 `stack()`。 |
 | `setcpm()` omitted | Always first line | Without it, default tempo may not match intent. |
 | Single quotes for mini-notation | Double quotes | code.mdx: "double quoted strings and backtick strings are turned into mini calls (single quoted strings are left as is)" |
 
-> 【裁决→ 13 册】本节 "REPL auto-stacks"（多个顶层表达式自动叠加）与 §6 SKILL.md 表"顶层多个表达式必须各自 `$:` 前缀，无 `$:` 时只有最后一个响"直接矛盾。两边照抄，不裁决。
+> 【裁决→ 13 册 A1（已裁）】**顶层多表达式不自动叠加**，只有最后一个发声；旧「REPL auto-stacks」笔记作废。
 
 ## 8. 文档获取流程（Doc-Fetching Procedure, Windows/PowerShell）
 
@@ -197,7 +195,7 @@ curl.exe -sL -H "User-Agent: Mozilla/5.0" "https://codeberg.org/api/v1/repos/uzu
 
 ## 9. clip / legato / release 引擎级行为（源码实证）
 
-【出处：04 册(Strudel 语法)\references\clip-release-engine-behavior.md；场景：拾绘 Inkglean 开箱循环 BGM，用户报"弦乐演奏一半突然掐掉"。结论：不是引擎限制，是 `.clip(1)` 用在延续性乐器上。所有证据来自 `npm pack superdough` 解出的引擎源码 + 无头探针实测。§四 MIDI 渲染管线 release 支持归属 E2】
+【出处：04 册(Strudel 语法)\references\clip-release-engine-behavior.md；场景：某品牌项目 开箱循环 BGM，用户报"弦乐演奏一半突然掐掉"。结论：不是引擎限制，是 `.clip(1)` 用在延续性乐器上。所有证据来自 `npm pack superdough` 解出的引擎源码 + 无头探针实测。§四 MIDI 渲染管线 release 支持归属 E2】
 
 ### 9.1 引擎源码证据
 
@@ -333,7 +331,7 @@ npm pack @strudel/soundfonts@1.2.6; tar -xzf strudel-soundfonts-1.2.6.tgz
 （2026-08 title2·画只熊 探针实测，网格零偏离）：每小节 7 个八分音符 = 0.875 cycle；**56-token 字面量 + `.slow(7)`**（每槽 0.125），`arrange([7, pat])` = 7 cycles 正好 8 小节循环一遍。❌ 别用 `cat()+fast(8/7)`（边界事件错位：2 小节实出 16 事件≠14，尾音乱序，探针实测弃用）。多行小节数组写法用生成脚本断言 token 数（手写 56 token 首版被抓出 6 处错位）。
 
 ### 规则 19 — ❌ mido 渲染管线 `--name` 只收 ASCII
-（2026-08 实测）：track_name 用 latin-1 编码，中文曲名直接 `UnicodeEncodeError: 'latin-1' codec can't encode` 渲染崩溃。render_track.py 的 `--name` 一律用拼音/英文（如 `QingYa Title2 Yushengzhan`），中文名只放谱子注释和 README。✅ 已在管线加固：strudel_to_midi.py 自动降级非 ASCII 曲名为 'Track' 并打印警告，不再崩溃（2026-08-23 实测）。（渲染细节归属 E2）
+（2026-08 实测）：track_name 用 latin-1 编码，中文曲名直接 `UnicodeEncodeError: 'latin-1' codec can't encode` 渲染崩溃。render_track.py 的 `--name` 一律用拼音/英文（如 `example-project Title2 Yushengzhan`），中文名只放谱子注释和 README。✅ 已在管线加固：strudel_to_midi.py 自动降级非 ASCII 曲名为 'Track' 并打印警告，不再崩溃（2026-08-23 实测）。（渲染细节归属 E2）
 
 ### 规则 20 — ❌ 和弦组 `[a,b,c]` + 标量控制修饰 = 事件翻倍（双触发）
 （2026-08-23 hum-2 实测，17 轮探针定位）：`note("[c3,e3,g3] ...").slow(6)` 裸跑 9 事件正常，但加 `.s()` / `.release()` / `.gain(标量)` / `.pan()` 中任何一个**标量控制**就变 18 事件——每个音被切成两个 part 片段（`part=[0,1]`+`part=[1,2]`，whole 相同）双触发，垫底音色会变糊变厚。**唯一不翻倍的是 Pattern 型控制**（`gain(saw.range(...))`，part 保持完整 [0,2]）。
@@ -348,22 +346,22 @@ arrange 段内的持续和弦一律用**尖括号槽位** `note("<[和弦] ~ ~>"
 （2026-08-23 用户哼唱 2.mid 转录实测）：手抄 48 槽旋律串必错（首版 3 处长音写丢、休止数错导致整体偏移）。流程：① mido dump 权威数据（midi/start_beat/dur_beat 表）；② Python 脚本按拍位生成槽串+legato 串（断言槽位不冲突、不越界）；③ 验证器逐音对照权威表断言音序/起始/时值三口径全等。生成脚本模板见 workspace-temp/gen_hum2_slots.py。
 
 ### 规则 23 — ⚠️ gain 值 = 未来的 MIDI velocity，写谱要有"极弱采样层陷阱"意识
-（2026-08 全库取证，63 首实测）：渲染管线 gain×127 线性映射 → gain 0.1–0.2 = velocity 13–25 → SoundFont 命中极弱采样层（发闷/发虚/无泛音），整曲听感 = "简陋/像 demo"，与谱子好坏无关。健康区间：旋律主奏 gain 0.35–0.5、伴奏垫 0.2–0.3、低音 0.15–0.25、SFX 爆点 0.7–0.9。
+（2026-08 全库取证，63 首实测）：渲染管线 gain×127 线性映射 → gain 0.1–0.2 = velocity 13–25 → SoundFont 命中极弱采样层（发闷/发虚/无泛音），整曲听感 = "简陋/像 demo"，与谱子好坏无关。健康区间（**MIDI 渲染曲口径，见 13 册 D9**）：旋律主奏 **0.42–0.58**、伴奏垫 **0.24–0.32**、**低音 0.28–0.36**、点缀 0.22–0.30、SFX 爆点 **0.55–0.75**；**浏览器试听语境**沿用旧档 0.35–0.5 / 0.2–0.3 / 0.15–0.25。
 成品被嫌"简陋"时先跑力度审计（`07 册(交付验证)` §1.10 + scripts/strudel__velocity_audit.mjs），渲染端抬升即可，别急着重写谱。（渲染端参数归属 E2 midi-humanize-realism）
 ⚠️ **2026-10-17 更正（本册旧文把 piecewise 写成了通用默认包，实测是错的）**：`--velmode piecewise` 只对**力度塌陷**的谱（审计 avgVel ≤ 34）用；谱面本来就落在健康区（36–46）时再抬会**过亮**（实测同一份 A03：piecewise avgVel 60.6／中位 69 vs linear 39.7／中位 50）。**健康区一律 `--velmode linear`**。判据见本册规则 33。⚠️ 2026-11-16：低音档 0.15–0.25 对渲染曲作废，档位见 13 册 D9
 
 ### 规则 24 — ✅/⚠️ `fs4`/`cs3` 德式升号记法（2026-08-24 状态更新）
-mini 同时接受 `fs4`/`f#4`（浏览器试听都正常）。`pipeline/strudel_to_midi.py` 的 `to_midi()` 曾只认 `#`/`b` 后缀（`fs4` → `int('s4')` ValueError，2026-08 《归途》渲染崩溃），**现已支持 's' 后缀（实测 fs4=66 / cs3=49 ✓）**——外部曲（绯樱全曲用此记法）可直接渲染不崩。自写新曲仍推荐 `f#4`/`c#3`（可读性）；验证器 note 合法性正则用 `^([a-gA-G][#bs]?-?\d+|\d+)$` 两种记法都放行。
+mini 同时接受 `fs4`/`f#4`（浏览器试听都正常）。`pipeline/strudel_to_midi.py` 的 `to_midi()` 曾只认 `#`/`b` 后缀（`fs4` → `int('s4')` ValueError，2026-08 《某项目》渲染崩溃），**现已支持 's' 后缀（实测 fs4=66 / cs3=49 ✓）**——外部曲（某作品全曲用此记法）可直接渲染不崩。自写新曲仍推荐 `f#4`/`c#3`（可读性）；验证器 note 合法性正则用 `^([a-gA-G][#bs]?-?\d+|\d+)$` 两种记法都放行。
 
 ### 规则 25 — ✅ 可歌唱长旋律配方：每音占一槽，相邻槽自动连奏
-（2026-08 《归途》主题实测）：`~` **不延长**前音时值（每槽时值独立；Tidal"休止延长前音"的直觉在这里是错的，探针实测）。慢速歌唱旋律（setcpm(24) 每槽 2.5s）把每个音写进自己的槽位 `"d4 f4 a4 a4 bb4 f4 e4 a4 ~ ..."`，相邻槽天然首尾相接、无缝无重叠。❌ 别给旋律加 `.legato(2)`：每音延长进下一音槽位，相邻二度音叠在一起打架（实测 bb4×a4 小二度重叠）。踏板式长音 = 尖括号槽位 + `.legato(N)`（规则 16）。
+（2026-08 《某项目》主题实测）：`~` **不延长**前音时值（每槽时值独立；Tidal"休止延长前音"的直觉在这里是错的，探针实测）。慢速歌唱旋律（setcpm(24) 每槽 2.5s）把每个音写进自己的槽位 `"d4 f4 a4 a4 bb4 f4 e4 a4 ~ ..."`，相邻槽天然首尾相接、无缝无重叠。❌ 别给旋律加 `.legato(2)`：每音延长进下一音槽位，相邻二度音叠在一起打架（实测 bb4×a4 小二度重叠）。踏板式长音 = 尖括号槽位 + `.legato(N)`（规则 16）。
 
 ### 规则 26 — ❌ `/n`、`(x/n)`、嵌套组——三种"长音记法"全部不可用
-（2026-08 《归途》探针轮实测排除）：(a) `(d4/2)` 括号记法不存在 → parse error `Expected "<","["... but "(" found`；(b) `d4/2` 是"把这槽细分成两个连续 d4"（subdivision），不是一个双倍长音，与兄弟音并排时边界互相重叠（实测）；(c) 嵌套组 `[d4 ~ ~] f4 [a4 ~ ~ ~]` 时值语义不可控（每音起止位置不可预测，探针弃用）。❌ 另：`.struct()` 蒙版作用于长音踏板素材（`<d2!8>`）是 no-op（实测 8 事件原样不变）——鼓阵型一律尖括号显式写槽。
-长音唯一可靠路径：规则 16 尖括号 + legato。（限定：指跨小节长音；小节内长音见规则 35）
+（2026-08 《某项目》探针轮实测排除）：(a) `(d4/2)` 括号记法不存在 → parse error `Expected "<","["... but "(" found`；(b) `d4/2` 是"把这槽细分成两个连续 d4"（subdivision），不是一个双倍长音，与兄弟音并排时边界互相重叠（实测）；(c) 嵌套组 `[d4 ~ ~] f4 [a4 ~ ~ ~]` 时值语义不可控（每音起止位置不可预测，探针弃用）。❌ 另：`.struct()` 蒙版作用于长音踏板素材（`<d2!8>`）是 no-op（实测 8 事件原样不变）——鼓阵型一律尖括号显式写槽。
+长音**跨小节**的可靠路径：规则 16 尖括号 + legato（**小节内**长音见规则 35：`@`/`_`；13 册 A17）。
 
 ### 规则 27 — ❌ 控制序列周期 ≠ 事件间距 → 阶梯效果失效
-（2026-08 《归途》合唱坑，探针实测）：4-cycle 长和弦 + `gain("<0.07 0.1 0.13 0.16>")`（周期 4）→ 和弦全在 phase 0 触发、全采样第一值 0.07，"阶梯渐强"退化成恒定音量。修法：**控制序列展开成 事件间距×个数 的完整周期**（16 槽阶梯 `<0.07 0.07 0.07 0.07 0.1 ...>`），让每个事件落点采到不同档。通用原则：尖括号控制序列的周期必须与事件 onset 间距匹配，否则所有事件采样同一相位。
+（2026-08 《某项目》合唱坑，探针实测）：4-cycle 长和弦 + `gain("<0.07 0.1 0.13 0.16>")`（周期 4）→ 和弦全在 phase 0 触发、全采样第一值 0.07，"阶梯渐强"退化成恒定音量。修法：**控制序列展开成 事件间距×个数 的完整周期**（16 槽阶梯 `<0.07 0.07 0.07 0.07 0.1 ...>`），让每个事件落点采到不同档。通用原则：尖括号控制序列的周期必须与事件 onset 间距匹配，否则所有事件采样同一相位。
 
 ### 规则 28 — ✅ "围绕用户旋律编曲"完整流程
 （2026-08-24 hum-2 两版实测，用户交来自己的哼唱/桌面 MIDI 要求"改得更好听"）：铁律 = **旋律一个音不动，只升级外围**（和声/配器/曲式/速度）。步骤：① 先查 scores/ 是否已有该旋律的忠实转录（用户会重复提交同一旋律，昨天转录的今天别重转）；② mido dump 权威表 → 规则 22 槽串转录；③ 旋律定义成**共享 const**（48槽 melN + legato 值串），全曲所有段落引用同一个——逐位一致有代码保证；④ 变奏只动外围：主奏乐器轮换（钢琴→英管→弦乐齐奏）、八度 `.add(note(±12))`（两方向均实测精确）、
@@ -372,7 +370,7 @@ mini 同时接受 `fs4`/`f#4`（浏览器试听都正常）。`pipeline/strudel_
 
 ### 规则 29 — ✅ 用户报"旋律融不进节拍/怪怪的" = 自由节奏哼唱的诊疗
 （2026-08-24 hum-2-orch-fit 实测，78 断言绿）：诊断签名 = 哼出来的 MIDI 乐句长短不一（实测 10.5/4.5/6/4.5 拍）、高潮落弱拍、总拍数非小节整数倍（22.5 拍）→ 伴奏按小节严格换和弦，重音永远对不上 → "各走各的"。用户常自带授权："随手哼的，节奏可能不符合现代音乐"。**修法纪律：音高一个不改**（查重坐实的原创 DNA，只动节奏）：① 重排成 N 乐句 × 8 拍（每句 2 小节 = 16 个八分槽 × `.slow(2)` = 2 cycles，整除段长）；② 长音/高潮落拍 1（强拍），结尾落主音；
-③ **旋律切成按句的独立图案**（ph1~ph4 各自周期=段长）——别把整条旋律做成一个长图案塞进多个段（周期≠段长时每段重播整条）；④ 和声/拨弦/琶音全踩乐句边界；⑤ **16 槽+legato 串绝不手敲**——本会话手敲三版全错（legato 值、槽数必有一错），换生成器一次过：每句写设计表 `[拍点, 音名, 时值(拍)]` → 脚本按拍点展开成槽串+legato 串（断言槽位不冲突、不越句尾）→ 无头逐音验证起拍/时值 → 输出原样贴进谱（模板 ``<资产根>`/verify/gen_hum2fit.mjs`）；
+③ **旋律切成按句的独立图案**（ph1~ph4 各自周期=段长）——别把整条旋律做成一个长图案塞进多个段（周期≠段长时每段重播整条）；④ 和声/拨弦/琶音全踩乐句边界；⑤ **16 槽+legato 串绝不手敲**——本会话手敲三版全错（legato 值、槽数必有一错），换生成器一次过：每句写设计表 `[拍点, 音名, 时值(拍)]` → 脚本按拍点展开成槽串+legato 串（断言槽位不冲突、不越句尾）→ 无头逐音验证起拍/时值 → 输出原样贴进谱（模板 `<资产根>/verify/gen_hum2fit.mjs`）；
 ⑥ 验证器期望 = 设计表的 (拍, MIDI, 时值) 逐音断言 + 全曲音高序列仍 ≡ 原始 MIDI dump（重排不改音序）。用户未授权动节奏 → 走规则 28 忠实转录路线，只改速度与配器。（生成器脚本归属 E2）
 
 ### 规则 30 — ❌ 垫层和弦禁用 `<[四个和弦]>.slow(N)` 角括号循环写法
@@ -397,7 +395,7 @@ mini 同时接受 `fs4`/`f#4`（浏览器试听都正常）。`pipeline/strudel_
 
 ### 规则 34 — ⚠️ 谱面时长 ≠ 成品 WAV 时长（做 loop 必须扣尾巴）
 （2026-10-17 两条实测）：WAV 比公理值长，差值三段——① 末音 `.release(秒)` 被渲染器按时长延长（A21 谱 `release(4)` → 约 +8.6s）；② `pipeline/strudel_to_midi.py` 固定追加 **2 cycle** 收尾；③ FluidSynth 混响尾 ≈ +3s。
-实测：A21 谱 20 cycles（26cpm）= 46.2s → MIDI 54.8s → **WAV 57.8s**；A03 谱 56 cycles（34cpm）= 98.8s → **WAV 99.2s**（无长 release，几乎不差）。
+实测：A21 谱 20 cycles@26cpm = 46.2s → MIDI 54.8s → **WAV 57.8s**；A03 谱 56@34 = 98.8s → **WAV 99.2s**（无长 release，几乎不差）。
 ⇒ **场景曲不用管；无缝 loop 的曲子末小节不写长 release，成品按契约长度硬裁后再验接缝。**
 
 ### 规则 35 — ✅ 小节内长音用 `@`／`_`；❌ 别拿 `~` 当延长（2026-11-16，裁决＝13 册 A17）
@@ -412,9 +410,9 @@ gain 档位与「过闸 ≠ 形状合格」见 13 册 D9／D8（规则 23 的低
 
 - ❌ `.add(12)` 对 note 无效（静默返回原值 + 警告 "Can't do arithmetic on control pattern"）
 - ✅ `.add(note(12))` — 加 12 个半音 = 高八度
-- ❌ `.transpose(12)` 在 note pattern 上不是函数
+- ⚠️ `.transpose(12)` 在 note pattern 上**依赖 `@strudel/tonal`**：REPL/引入 tonal 后可用，纯 core 无头路径报 not a function（13 册 A3）；保守统一写 `.add(note(±12))`
 - 和声叠层同理：`ch.add(note(12))`
-> 【裁决→ 13 册】"❌ `.transpose(12)` 在 note pattern 上不是函数"与 §2 Key API Surface 列出 `.transpose(semitones)`、以及 §15 模板 strudel__film-theme-leitmotif.js 使用 `.transpose(12)`/`.transpose(-3)`/`.transpose(7)` 矛盾。两边照抄。
+> 【裁决→ 13 册 A3（已裁）】`.transpose(n)` **条件成立**：REPL/引入 tonal 后可用，纯 core 无头路径报 not a function；保守统一写 `.add(note(±12))`。
 
 ## 12. strudel.cc REPL 面板与 I/O 能力（2026-08 实地核查）
 
@@ -425,9 +423,10 @@ gain 档位与「过闸 ≠ 形状合格」见 13 册 D9／D8（规则 23 的低
 - **自定义音色**：sounds→import-sounds 拖文件夹；子文件夹名 = 音色名（`s("名字")`），同目录多采样用 `.n(0/1/2)` 索引（0 起始、字母序）。代码内也可直接 `samples({ name: 'URL' })` 或 `samples('github:org/repo')`；别名用 `soundAlias`/`aliasBank`
 - **导出**：export 标签**只有 WAV**（可设起止 cycle、采样率、复音数），**没有 .mid 导出**
 - **MIDI 是实时输出，不是文件转换**：`note(...).midi()` 走 WebMIDI，配 `.midiport()`/`.midichan()`/`.ccn()`/`.ccv()`/`.progNum()`/`.sysex()`；键盘输入 `const kb = await midikeys('设备名')`。要得到 .mid 文件只能接 DAW（或虚拟 MIDI 端口）录制。settings 里 Audio Engine Target 可切 `osc` 输出到外部 OSC 软件
-- **值得引入作曲的未用技法**（按实用性）：`stut(n, gain, time)`/`echoWith` 回声重影 > `swingBy(x, n)` 去机械感 > `slice(n, pat)` 采样切片重组 > `chunk(n, fn)` 周期性反转 > `ply(n)` 事件加密 > `every/when/mask/within/scramble`。
+- **值得引入作曲的未用技法**（按实用性）：`stut(n, gain, time)`/`echoWith` 回声重影 > `slice(n, pat)` 采样切片重组 > `chunk(n, fn)` 周期性反转 > `ply(n)` 事件加密
+  - ⚠️ **2026-12-08 删去 `swingBy(x, n)`**：13 册 A5 裁定 swingBy 事件被**复制不偏移**（8→16），达不到「去机械感」的目的。 > `every/when/mask/within/scramble`。
 ⚠️ **stut(n) = n 层总数 = 原音 + (n−1) 回声**，不是"原音 + n 回声"（2026-08-24 credits 实测：`<8音>.stut(2, 0.5, 0.2)` → 16 onset = 8 原音 gain1.0 + 8 回声 gain0.5；core 源码 `_t(0, n-1)` 佐证）。回声偏移 +time、gain 按 gain^k 衰减；裸查含负 begin 预卷碎片，经 arrange + hasOnset 过滤后干净
-  - 【裁决→ 13 册】此处把 `swingBy(x, n)`（去机械感）与 `scramble` 列为"值得引入作曲的未用技法"；而 05 册(arrange 编排)\SKILL.md §〇.7 记「swingBy — ❌ 事件被复制而非偏移（8→16），不推荐」「scramble — ❌ 对 note pattern 返回 0 事件，用法存疑」。两边照抄。
+  - 【裁决→ 13 册 A5（已裁）】`swingBy` ❌（事件被复制不偏移，8→16）；`scramble` 对 note pattern 返回 0 事件、用法存疑。旧「值得引入」清单是**实测前愿望，作废**；上句已删 `swingBy`。
 - **无头验证器陷阱**：`queryArc` 事件的 `value.note` 是双重表示——未做音高运算的是音名字符串（"d3"），经 `.add(note(2))` 等运算后变 MIDI 数字。比较音值前必须统一转换（toMidi 助手在 册 05（arrange 编排） skill，见 E2），否则 `Number("d3")=NaN` 全线假失败
 
 ### 12.x 新技法速查（无头逐条验证）
@@ -504,11 +503,11 @@ v.state.doc.toString()  // 读回编辑器内容，查长度（应为字符数�
 
 【出处：前身册·04 册(Strudel 语法) §§Framework Limitations (set expectations early)】
 
-> ⚠️ 2026-08 更新：下面两条"天花板"已被 gm_* SoundFont 采样 + arrange() 全曲作曲**证伪**（绯樱方法论，见 册 05-arrange-orchestration.md，13 段线性叙事 + 真实管弦采样已验证）。仅当用户**只用默认合成器音色**时才适用。
+> ⚠️ 2026-08 更新：下面两条"天花板"已被 gm_* SoundFont 采样 + arrange() 全曲作曲**证伪**（某作品方法论，见 册 05-arrange-orchestration.md，13 段线性叙事 + 真实管弦采样已验证）。仅当用户**只用默认合成器音色**时才适用。
 
 - **Timbre ceiling（已过时条件）**：Built-in default sounds are synthesizer waveforms only. 但 `s("gm_piano")`/`s("gm_string_ensemble_1")` 等 gm_* 加载真实 GM SoundFont 采样，orchestral quality 可达。查名用 REPL sounds 标签或 grep gm.mjs，别凭记忆。
 - **Structure（已过时条件）**：`arrange([8, patA], [8, patB], ...)` 支持真正的线性多段叙事（13 段 104 小节已验证）。约束：stack 内每个声部周期必须整除段落长度——**周期 > 段落长 = 后半被截断**（不是重叠），周期 < 段落长 = 循环重复。打击乐节奏型写成 4 槽分组 `<[x ~ ~ ~] ...>` 而非 16 槽平铺。
-  - 【裁决→ 13 册】此处"周期 > 段落长 = 后半被截断（不是重叠）"与 册midi-film-score·$2 §〇.5「声部周期对齐铁律」实例"6 槽位琶音（周期 12）塞进 8-cycle 段落 → 事件重叠加倍"表述相反（周期 12 > 段 8）。两边照抄。
+  - 【裁决→ 13 册 A7（已裁）】周期 12 > 段 8 → **后半被截断**（不是重叠加倍）；旧「事件重叠加倍」一说作废。
 - **Right positioning**: Strudel = melody/rhythm sketchpad + live performance toy **+（加 gm_*/arrange 后）可做完整电影配乐级全曲**。交付前必须过无头验证器（Node 跑 @strudel/core + queryArc 逐事件检查）。
 - **When user says "sounds like electronic music"**: 先问是不是还在用默认合成波形——换 gm_* 采样通常直接解决。
 
@@ -523,6 +522,8 @@ v.state.doc.toString()  // 读回编辑器内容，查长度（应为字符数�
 // Key: D major | Tempo: ~76 cpm | 8 bars
 // Leitmotif: 上行四度 A4→D5 + 级进下行 F#5→E5→D5
 // Usage: paste into strudel.cc REPL, Ctrl+Enter
+// Each layer is prefixed with $: -- top-level expressions do not auto-stack
+// (without it only the last expression sounds; 04 册 rule 4 / 13 册 A1).
 // All function names verified against Codeberg docs (2026-08)
 // ═══════════════════════════════════════════════════════════
 
@@ -530,7 +531,7 @@ setcpm(76)
 
 // ─── Melody (triangle ≈ music box / celesta) ─────────────
 // Direct note names — no scale parsing, zero ambiguity
-note("a4 d5 f#5 e5 d5 ~ b4 ~ g4 a4 b4 d5 f#5 e5 f#4 d4")
+$: note("a4 d5 f#5 e5 d5 ~ b4 ~ g4 a4 b4 d5 f#5 e5 f#4 d4")
   .s("triangle")
   .legato(1.6)
   .lpf(2800)
@@ -540,7 +541,7 @@ note("a4 d5 f#5 e5 d5 ~ b4 ~ g4 a4 b4 d5 f#5 e5 f#4 d4")
 
 // ─── String pad (supersaw, darkened, background) ─────────
 // D → Bm → G → A (I-vi-IV-V), one chord per 2 bars
-note("[d4 f#4 a4] [b3 d4 f#4] [g3 b3 d4] [a3 c#4 e4]")
+$: note("[d4 f#4 a4] [b3 d4 f#4] [g3 b3 d4] [a3 c#4 e4]")
   .s("supersaw")
   .lpf(650)
   .gain(0.16)
@@ -549,14 +550,14 @@ note("[d4 f#4 a4] [b3 d4 f#4] [g3 b3 d4] [a3 c#4 e4]")
   .slow(2)
 
 // ─── Bass (sawtooth low-passed, foundation) ───────────────
-note("<d2 b1 g2 a2>")
+$: note("<d2 b1 g2 a2>")
   .s("sawtooth")
   .lpf(220)
   .gain(0.3)
   .slow(2)
 
 // ─── Arpeggio (sine + dotted delay, light dapples) ───────
-note("<d4 f#4 a4 d5 a4 f#4>")
+$: note("<d4 f#4 a4 d5 a4 f#4>")
   .s("sine")
   .gain(0.12)
   .room(0.7)
@@ -566,7 +567,7 @@ note("<d4 f#4 a4 d5 a4 f#4>")
 
 // ─── Pulse (minimal, just breathing) ─────────────────────
 // stack() used here intentionally: two drum layers share .slow(2)
-stack(
+$: stack(
   s("~ sd ~ ~")
     .bank("RolandTR909")
     .gain(0.1)
@@ -574,17 +575,41 @@ stack(
   s("hh*4")
     .bank("RolandTR909")
     .gain(0.03)
-    .hpf(9000)          // NOT .hp() — that doesn't exist!
+    .hpf(9000)          // .hpf() canonical; .hp() is a registered alias in current core (see skill 13册 A2)
 )
   .slow(2)
 
 // ─── Sparkle (sparse high notes, memory fragments) ───────
-note("~ ~ ~ d6 ~ ~ ~ e6")
+$: note("~ ~ ~ d6 ~ ~ ~ e6")
   .s("sine")
   .gain(0.08)
   .room(0.9)
   .roomsize(10)
   .slow(4)
+
+// ═══════════════════════════════════════════════════════════
+// Variation quick-reference (change one line to audition)
+// ═══════════════════════════════════════════════════════════
+//
+// [Sad / flashback] melody line →
+//   .s("sine").legato(2).room(0.8).transpose(-3)
+//   pad line → .lpf(400).gain(0.12)
+//
+// [Tense / conflict]
+//   setcpm(96)
+//   melody → .s("square").lpf(1500)
+//   pulse gain → 0.25
+//
+// [Music box / childhood]
+//   melody → .transpose(12).legato(0.8).room(0.4)
+//   comment out pad / bass / pulse, keep melody + arp + sparkle
+//
+// [Finale / full ensemble]
+//   setcpm(84)
+//   melody append: .layer(x => x.transpose(7))
+//   pad gain → 0.25
+//
+// ═══════════════════════════════════════════════════════════
 ```
 
 > 注：模板内 `.hpf(9000) // NOT .hp() — that doesn't exist!` 与 §6/§7.0 关于 `.hp()` 是否为别名同样存在版本口径分歧（已在 §7.0、§17 标冲突）。
@@ -645,12 +670,12 @@ note("~ ~ ~ d6 ~ ~ ~ e6")
 
 ## 17. 【裁决→ 13 册】汇总（本节只登记，两边均已在上文就近抄出）
 
-1. **顶层多表达式是否自动叠加**：SKILL.md 规则 4 / §6 表 = "只有最后一个响，必须各自 `$:`"；api-pitfalls-and-docs.md §7.3 = "REPL auto-stacks"。
-2. **`.hp()` 是否存在**：api-pitfalls-and-docs.md §7.0/§7.1 = "不存在，会崩，kills stack"；SKILL.md §6 表 + midi-film-score = ".hp() 是 .hpf() 别名，2026-08 无头验证 core 里 hp===hpf，新版可用"。
-3. **`.transpose(n)` 能否作用于 note pattern**：SKILL.md §2 Key API Surface 列为可用 + 模板 §15 使用 `.transpose(12)/(-3)/(7)`；midi-film-score §〇.5 = "❌ .transpose(12) 在 note pattern 上不是函数"。
-4. **`x!n` / `<x!2>` 语义**：SKILL.md 规则 13/21 = "❌ 音符上 `!n` = n 个短音重触发，非长音"；midi-film-score §踩坑 = "用 `<x!2>` 原地拉长"。
-5. **`swingBy` / `scramble`**：SKILL.md §12 = "值得引入作曲的未用技法"；midi-film-score §〇.7 = "❌ 不推荐 / ❌ 返回 0 事件，存疑"。
-6. **`inside(n, rev)` / `inside(n, fn)`**：SKILL.md 规则 17 = "❌ inside(n, rev) 产生幽灵事件"；midi-film-score §〇.5 = "inside(n, fn) 可用"。
-7. **声部周期 > 段落长的后果**：SKILL.md §14 = "后半被截断（不是重叠）"；midi-film-score §〇.5 = 实例"周期 12 塞进 8-cycle 段 → 事件重叠加倍"。
+1. **顶层多表达式是否自动叠加**：SKILL.md 规则 4 / §6 表 = "只有最后一个响，必须各自 `$:`"；api-pitfalls-and-docs.md §7.3 = "REPL auto-stacks"。**已按 13 册 A1 裁：不自动叠加，旧笔记作废**。
+2. **`.hp()` 是否存在**：api-pitfalls-and-docs.md §7.0/§7.1 = "不存在，会崩，kills stack"；SKILL.md §6 表 + midi-film-score = ".hp() 是 .hpf() 别名，2026-08 无头验证 core 里 hp===hpf，新版可用"。**已按 13 册 A2 裁：可用（版本差异误判）；规范仍写 `.hpf()`**。
+3. **`.transpose(n)` 能否作用于 note pattern**：SKILL.md §2 Key API Surface 列为可用 + 模板 §15 使用 `.transpose(12)/(-3)/(7)`；midi-film-score §〇.5 = "❌ .transpose(12) 在 note pattern 上不是函数"。**已按 13 册 A3 裁：依赖 @strudel/tonal，条件成立**。
+4. **`x!n` / `<x!2>` 语义**：SKILL.md 规则 13/21 = "❌ 音符上 `!n` = n 个短音重触发，非长音"；midi-film-score §踩坑 = "用 `<x!2>` 原地拉长"。**已按 13 册 A4 裁：`<x!n>` = 每 cycle 重触发 n 事件，不是长音**。
+5. **`swingBy` / `scramble`**：SKILL.md §12 = "值得引入作曲的未用技法"；midi-film-score §〇.7 = "❌ 不推荐 / ❌ 返回 0 事件，存疑"。**已按 13 册 A5 裁：swingBy ❌（事件被复制）；旧清单作废**。
+6. **`inside(n, rev)` / `inside(n, fn)`**：SKILL.md 规则 17 = "❌ inside(n, rev) 产生幽灵事件"；midi-film-score §〇.5 = "inside(n, fn) 可用"。**已按 13 册 A6 裁：inside(n,rev) ❌；inside(n,fn) 可用**。
+7. **声部周期 > 段落长的后果**：SKILL.md §14 = "后半被截断（不是重叠）"；midi-film-score §〇.5 = 实例"周期 12 塞进 8-cycle 段 → 事件重叠加倍"。**以 13 册 A7 为准：后半截断，不是重叠加倍**（§〇.5 那句是待更正的一方）。
 8. **`.late(n)` 用法**：SKILL.md 规则 11 = "❌ 卡农/错位声部不用 `.late(n)`（回绕致重复）"；midi-film-score §踩坑 = "回声的正确写法是显式 stack 多行 + 链尾 `.late`"（语境：回声 vs 卡农）。
 9. **mini-notation 推荐 `x*4`（§3 表）与 `note` 合法性正则含 `#bs`（规则 24）/仅 `#b`（§6 表）** 两处正则宽度不一致：`^([a-gA-G][#b]?-?\d+|\d+)$`（§6）vs `^([a-gA-G][#bs]?-?\d+|\d+)$`（规则 24）。

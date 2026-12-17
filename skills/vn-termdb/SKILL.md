@@ -1,6 +1,6 @@
 ---
 name: vn-termdb
-description: "管理视觉小说本地化的单一 YAML 术语事实源；用于建库、术语拍板、新语言入库、白名单及术语一致性／防回退检查。可维护库与派生名单，词形变更须用户拍板，扫描默认只报告、修复须显式 apply；翻译流程走 renpy-vn-translation，本技能负责术语口径。"
+description: "维护视觉小说的单一 YAML 术语事实源 termdb.yaml：建库、术语拍板登记、派生白名单与防回退扫描。词形变更须用户拍板，扫描默认只报告、写盘须显式开关；译文本身归 renpy-vn-translation。"
 ---
 
 # VN 术语库管理（YAML 单一事实源）

@@ -1,20 +1,13 @@
 ---
 name: vn-localization-audit
-description: "编排 Ren'Py 全语言译文审计；用于译文巡检、多语质检或全面复查 game/tl，覆盖未译、残留、占位符、结构与术语回退。只出报告，修改须逐条拍板；语言判断一律交 vn-review-*，本技能不含语言知识。翻译执行走 renpy-vn-translation，画面巡检走 renpy-visual-scan。"
+description: "编排 Ren'Py game/tl 全语言译文审计（未译、残留、占位符、结构与术语回退）与全量双读审校。只出报告、不改译文，语言判断交 vn-review-* 身份席，本技能不含语言知识。"
 ---
-
 # vn-localization-audit
-
 全语言本地化深度审计的编排层：通用壳＋语言路由，不含语言专属知识，语言级判断派给 `vn-review-*`。
-
-库房（用到才读）：`sop.md` 执行/命令／`dispatch-protocol.md` 派工与报告／`audit-all.md` 闸门链／`maintenance-notes.md` 脚本与回归／`writeback-discipline.md` 写盘／`references/llm-audit-layer.md` 第三层／`references/scope-routing.md` 分工与语言路由。
-
+库房（用到才读）：`sop.md` 执行/命令／`dispatch-protocol.md` 派工与报告／`audit-all.md` 闸门链／`maintenance-notes.md` 脚本与回归／`writeback-discipline.md` 写盘／`references/llm-audit-layer.md` 第三层／`references/fullread-double-read.md` 全量双读／`references/scope-routing.md` 分工与语言路由。
 ## 身份库接线（开工第一件事，硬性）
-
 本技能只做编排；`vn-review-*` 正文在 `<PROFILE_ROOT>/identities/review/`（根未给＝`~/.agents/agent-profile/translate`）。派工前**必须**按 `<PROFILE_ROOT>/presets/injection-card.md` 注入：选席、整份注入、条件读、写入方向、自检全在该卡；注册根只有薄指针存根，⛔ 当正文。
-
 该语无席位＝停手报「该语无身份席」，⛔ 通用代理硬上或挪用邻语席。翻译腔归类加读 `<PROFILE_ROOT>/shared/` 公共块；语言知识不落本技能，只在身份档与公共块。
-
 ## 分工与语言路由
 
 - 分工表（本技能管什么、通用半归谁）与逐语言路由表见 `references/scope-routing.md`。
@@ -42,6 +35,15 @@ description: "编排 Ren'Py 全语言译文审计；用于译文巡检、多语�
 - ④派工**必须**走下方「派工协议」，附铁律全文、S1–S4 数据表、白名单、已拍板清单与近期施工史。
 - ⑤汇总三段格式，**必须**与台账逐条去重；见编号（F1/S1/T1）先核出处再引用。
 - ⑥拍板默认一次最多 3-4 条；"有意为之"保留项**必须**连理由写入台账或白名单。
+
+## 全量双读审校（用户要「逐块全读」时；细则 `references/fullread-double-read.md`）
+
+- 先冻结：`python <技能目录>/scripts/fullread_manifest.py --project <项目根> --out <工作目录>` 出快照、`coverage.tsv`（unit×locale×expected）与 `blocks.tsv`；派工卡只写 expected 与 sha256。
+- 机械层照常先跑 `audit_all.py`；全量阅读补语言与内容层，不替代机械闸门。
+- 整章席覆盖该章全部目标语言；至少首两章（或最高危章）另派独立分组第二读，互不看草稿；单读章必须写明残留风险不能排除。
+- 每席只报不改：报告顶表 `locale / 文件数 / expected / read / 高 / 中 / 低 / 总评`，正文逐条带完整 `路径:行`＋块 id＋源串摘录（≤20 字）；摘要计数必须等于表体。
+- 队头逐份回盘：覆盖对 `coverage.tsv`、摘要对表体、行号回锚 `translate <locale> <id>:`、摘录回源串；双读分歧回读 tl 裁决，记 `VERIFY.md` 与 `CROSS.tsv`。不采信自报。
+- 合并以整章席为基，分组席单列补出；只交报告，修复另起批。身份接线与语言判断照本文件开头，未注入身份档要标「非身份席」。
 
 ## 派工协议（成本＝往返次数×上下文基数；细则 `references/dispatch-shelf-rules.md`，完整协议 `dispatch-protocol.md`）
 

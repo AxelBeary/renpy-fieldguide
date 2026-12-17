@@ -2,7 +2,7 @@
 
 触发条件：要建库骨架、跑结构自检、按编号/词形检索术语、生成白名单与错字报警、跑防回退扫描，或做易变码点扫描/修复时，来这份查完整命令行与参数。
 适用范围：本技能 scripts/ 下 termdb_init.py、gen_whitelist.py、punct_guard.py 三个脚本；`--db` 传术语库路径（可传目录），`--scan` 传译文目录，`--langs` 限定语言码，`--out-dir` 传生成物落点（项目本地；真写盘必填，指技能目录即 `[POLLUTION]` rc=3，漏传即 `[MISSING]` rc=3）。`gen_whitelist.py --selftest` 与 `termdb_init.py selftest` 是这两脚本的反证夹具。punct_guard 的 safewrite 写盘护栏与姊妹技能 renpy-vn-translation 的 apply.py 同一口径。
-失效条件：三脚本 CLI 参数改名或语义变更、safewrite 备份/审计默认路径或覆盖变量（RVT_BACKUP_DIR/RVT_AUDIT_FILE）调整时本配方失效 ｜ 复核到期：绑 SDK 8.5.3 ｜ 180 天
+失效条件：三脚本 CLI 参数改名或语义变更、safewrite 备份/审计默认路径或覆盖变量（RVT_BACKUP_DIR/RVT_AUDIT_FILE）调整时本配方失效 ｜ 复核到期：绑 SDK 8.6.2 ｜ 180 天
 
 ```bash
 # 建库骨架（幂等，不覆盖既有库）

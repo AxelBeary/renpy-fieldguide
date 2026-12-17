@@ -1,7 +1,5 @@
 # 05 — gm_* 采样管线与 arrange 全曲编排
 
-> 血统：整合自本技能前身（Hermes music profile 同主题技能，2026-08~09 实测积累）；
-
 ---
 
 ## 1. 无头验证环境（写 Strudel 代码前必做）
@@ -51,7 +49,7 @@ const whole = vm.runInContext(`(() => { ${output} })()`, ctx);
 6. 段落密度曲线：高潮 > 主题 > 序奏 > 尾声
 7. 段落顺序：各音色首次出现的 cycle 符合编排
 
-## 2. 无头验证器踩坑与模式（青芽完全版 v5 实战总结）
+## 2. 无头验证器踩坑与模式（某项目完全版 v5 实战总结）
 
 【出处：04 册(Strudel 语法)\references\headless-verification-pitfalls.md（配套 册 05-arrange-orchestration.md 的无头验证环境 verify/）】
 
@@ -87,13 +85,13 @@ const toMidi = (v) => {
 ### 2.3 每份交付配专属验证器
 通用 7 项（加倍/溢出/旋律/八度/和弦同时性/音色/段落顺序）之外，按曲式扩展检查项：
 
-| 手法 | 检查项示例（青芽完全版） |
+| 手法 | 检查项示例（某项目完全版） |
 |---|---|
 | 全音转调 | 终章 `.add(note(2))` 后钢琴首音 MIDI=71（b4）、末音=64（e4 解决） |
 | 属引信 | 转调段末小节和弦音高集合 = [47,51,54]（B 大三） |
 | 崩落段 | 独奏乐器音数精确（5 音长叹息）；密度 < 高潮/2.5 |
 | 加冕段 | 管钟 8 次全在主和弦族音；末和弦音高集合比对 |
-| 尾声 | 末拍彩蛋音的位置 + MIDI 值；isaw 渐弱首 gain > 末 gain |
+| 尾声 | 末拍彩蛋音的位置 + MIDI 值；渐弱（`saw.range(高,低)`）首 gain > 末 gain |
 | 密度曲线 | dawn < expo < climax；build > varia；outro < dawn |
 
 验证器模板：`workspace/strudel-themes/verify/verify_full.mjs`（23 项全绿，exit code 0 才算交付）。
@@ -219,33 +217,33 @@ function build(phrase) {
 
 ### 4.1 arrange 的真实行为
 - `arrange([N, pat])` = 把 pat **循环播放**填满 N 个 cycle。pat 自己的周期决定循环几次
-- pat 周期 = 尖括号槽位数 × slow 系数。**周期必须整除段落长度**，否则事件在段落内重叠
+- pat 周期 = 尖括号槽位数 × slow 系数。**周期必须整除段落长度**，否则**后半被截断**（13 册 A7；旧文「事件在段落内重叠」作废）
 - 例：`note("a b c d").slow(2)` 周期 8，放进 `[8, ...]` 播一遍；放进 `[4, ...]` 只播前半
 
 ### 4.2 声部周期对齐铁律（v2 浑浊的根因 + 2026-08-05 长音叠加事故）
-stack 里**每个声部的周期必须能整除 arrange 段落长度**。6 槽位琶音（周期 12）塞进 8-cycle 段落 → 事件重叠加倍 → 听感浑浊。修法：把琶音改成 8 槽位（周期 8）或用 slow 调整。
+stack 里**每个声部的周期必须能整除 arrange 段落长度**。6 槽位琶音（周期 12）塞进 8-cycle 段落 → **后半截断**（13 册 A7 裁决：不是重叠加倍）。修法：把琶音改成 8 槽位（周期 8）或用 slow 调整。
 **更隐蔽的形态（候选 C outro 事故）**：stack 周期 = 各声部周期的 LCM，任一成员周期 ≠ 段落长就出事。实例：flute 10 槽 `.slow(12)`=周期 120 + 长和弦周期 12 → stack 周期 120，arrange 在 12-cycle 段里循环 10 次，和弦重复 36 个事件。
 **arrange 段内写长音垫层的安全模板（debug_pad3.mjs 验证）**：所有声部槽位数 × slow 系数 = 段落长，长和弦用 `<[ch] ~ ~ ...>`（槽位补满段落长）+ `.legato(段落长)`——legato/clip 是控制值不改变 queryArc 的 whole.end，但 MIDI 管线按 `(end-begin)×clip` 计算真实时长，验证器断言必须用 MIDI 时值口径。
 
-> 【裁决→ 13 册】本小节"周期不整除段长 → 事件重叠加倍"（周期 12 塞进 8-cycle 段）与 §2.2、E1 §14"周期 > 段落长 = 后半被截断"结论相反。两边均照抄。
+> 【裁决→ 13 册 A7（已裁）】**周期 12 > 段 8 → 后半被截断**，不是重叠加倍；本小节旧文「事件重叠加倍」作废。
 
 ### 4.3 其他已验证函数
 - `clip(n)` / `legato(n)`：是**控制值**（value.clip/value.legato），由 sampler/synth 在发声时解释，不改变 queryArc 看到的时值
 - `seqPLoop([start, end, pat], ...)`：段落可重叠（arrange 不行），适合跨段落的长音 pad。⚠️ **三元组签名**：漏了 pat 会 Division by Zero；⚠️ **单段会无限循环溢出**，必须用封闭区间或多段（v6.1 实测 `[0,24,D垫] + [80,104,E垫]` 零溢出零泄漏）；与 arrange 共存：`arrange(...).stack(seqPLoop(...))`
 - `jux(fn)`：复制一份应用 fn，原样放左（pan=0）、变换后放右（pan=1）
 - `sine.slow(4).range(0.1, 0.9)`：LFO 驱动 gain/pan/cutoff，每事件采样一次
-- `iter(n)` / `palindrome()` / `degradeBy(x)` / `sometimesBy(x, fn)` / `inside(n, fn)` 均可用
-  - 【裁决→ 13 册】"inside(n, fn) 可用"vs E1 规则 17"❌ inside(n, rev) 产生幽灵事件"；"degradeBy 可用"vs §13 踩坑"❌ degradeBy 用在和弦素材上会挖出和声空洞"。语境不同（degradeBy 只适合单旋律碎片，禁用于和弦列），两边照抄。
+- `iter(n)` / `palindrome()` / `sometimesBy(x, fn)` 可用；`degradeBy(x)` **只用于单音旋律碎片**（和弦/进行层禁用，13 册 A11）；`inside(n, fn)` 可用，但 **`inside(n, rev)` ❌**（幽灵事件，13 册 A6）
+  - 【裁决→ 13 册 A6/A11（已裁）】`inside(n, rev)` ❌；`degradeBy` 和弦/进行层禁用、单音旋律可用。上句已按裁决限定语境。
 
-## 5. 绯樱方法论：gm_* 采样 + 全曲作曲（让 Strudel 真正好听的完整打法）
+## 5. 某作品方法论：gm_* 采样 + 全曲作曲（让 Strudel 真正好听的完整打法）
 
-【出处：前身册·05 册(arrange 编排) §§〇.6「绯樱方法论」。来源：用户提供的交響詩《緋櫻》KURENAI-ZAKURA 完全版（13段·104小节·3'28"），全部手法已在无头环境逐事件验证（verify/check_sakura_tech.mjs）】
+【出处：前身册·05 册(arrange 编排) §§〇.6「某作品方法论」。来源：用户提供的交響詩《緋櫻》某作品 完全版（13段·104小节·3'28"），全部手法已在无头环境逐事件验证（verify/check_sakura_tech.mjs）】
 
 ### A. 音色层：`s("gm_*")` 真实 SoundFont 采样（最关键）
-- Strudel 内置 `packages/soundfonts/gm.mjs` 映射，`s("gm_piano")` 等加载真实 GM 采样，**不是合成波形**。这是绯樱比合成器版好听一个量级的根本原因。
+- Strudel 内置 `packages/soundfonts/gm.mjs` 映射，`s("gm_piano")` 等加载真实 GM 采样，**不是合成波形**。这是某作品比合成器版好听一个量级的根本原因。
 - ⚠️ 懒加载：首次播放边加载边响，**第二遍才完整**。提示用户"先按 play 静待 3-5 秒"。
 - 权威查名：REPL 右侧 sounds 标签，或 grep `gm.mjs`。**别凭记忆写音色名**。
-- 已验证存在的 gm_* 名（节选，绯樱用到的全在此列或 gm.mjs）：
+- 已验证存在的 gm_* 名（节选，某作品用到的全在此列或 gm.mjs）：
   ```
   gm_piano   钢琴（⚠️ 不是 gm_acoustic_grand_piano——那是 GM 规范程序名，gm.mjs 里不存在，写它=整条钢琴声部静默。2026-08-24 双曲事故实测）
   gm_string_ensemble_1 / _2            弦乐群(1亮2暗)
@@ -286,8 +284,8 @@ stack 里**每个声部的周期必须能整除 arrange 段落长度**。6 槽�
   ```
 - 验证：`note("<d4 e4 f4 g4>*8").gain(saw.range(0.2,0.8))` → 每事件采样 saw 得 0.20→0.73 单调爬升。
 - 不同段落设不同 base gain，拼出 p→mp→mf→f 的动态曲线。
-- `isaw`（反向锯齿）用于尾声渐弱 swell：`gain(isaw.slow(8).range(0.06,0.38))`。
-  - 【裁决→ 13 册】此处"`isaw`（反向锯齿）用于尾声渐弱 swell"与 E1 §2 Key API Surface 实测"isaw.range 方向相反、isaw 用于尾声渐弱的旧笔记是错的"矛盾。两边照抄。
+- `saw`/`isaw` 的 range 方向：`saw.range(低,高)` 渐强、`saw.range(高,低)` 渐弱；**`isaw` 方向相反**——`isaw.range(低,高)` 是渐强。**渐弱用 `saw.range(高,低)`**（04 册 E1 §2 实测；旧笔记「isaw 用于尾声渐弱」作废）。
+  - 【已裁】以 04 册 E1 §2 实测为准：isaw 方向相反，**渐弱用 `saw.range(高,低)`**；本处旧写法作废。
 
 ### E. 结构层：13 段叙事弧 + 三个高级曲式手法
 - `setcpm(30)` → 1 cycle = 1 小节 = 2 秒（♩=120）。每段 `[8, pat]` = 8 小节。
@@ -318,7 +316,7 @@ stack 里**每个声部的周期必须能整除 arrange 段落长度**。6 槽�
 | 软起音 | `.attack(0.8).release(1.2)` | 弦乐薄雾用 ✅ |
 | 低通塑形 | `.lpf(900)` | 序奏压暗 ✅ |
 
-### H. 绯樱全曲骨架（可直接套用的最小模板）
+### H. 某作品全曲骨架（可直接套用的最小模板）
 ```js
 setcpm(30);
 const UP = 2;
@@ -333,7 +331,7 @@ arrange([8,prologue],[8,dawn],[8,expo],[8,varia],[8,build],[8,climax1],
 
 ## 6. MCP 辅助工具（2026-08-12 装好，会话重启后生效）
 
-【出处：前身册·05 册(arrange 编排) §§〇.9「MCP 辅助工具」。两个 MCP 已配置进 Hermes（config.yaml mcp_servers，工具前缀 mcp_audio_analyzer_* / mcp_live_coding_music_*）】
+【出处：前身册·05 册(arrange 编排) §§〇.9「MCP 辅助工具」。两个 MCP 已配置进 前身宿主（config.yaml mcp_servers，工具前缀 mcp_audio_analyzer_* / mcp_live_coding_music_*）】
 
 ### 6.1 audio_analyzer（"让 AI 听见音乐"，JuzzyDee/audio-analyzer-rs v1.0.0）
 - 位置：`workspace\strudel-themes\tools\mcp\`（Windows 预编译 mcp-server.exe + cli.exe，无需 Rust）
@@ -346,13 +344,13 @@ arrange([8,prologue],[8,dawn],[8,expo],[8,varia],[8,build],[8,climax1],
 ### 6.2 live_coding_music（驱动 strudel.cc 浏览器，williamzujkowski v4.0.0）
 - npm 全局装 + `npx playwright install chromium`；26 工具（init/edit_pattern/playback/compose/export_midi/import_midi/query_pattern_events/validate_pattern_local/analyze/audio_capture/session 等）
 - 价值点：**实时试听自动化**（不用手动粘贴 strudel.cc）+ query_pattern_events（浏览器版无头验证）+ audio_capture（录 strudel 输出）
-- ⚠️ 环境坑：Chromium 装在 profile cache（PLAYWRIGHT_BROWSERS_PATH 被 Hermes 设置），Hermes 启动 MCP 子进程会过滤环境变量——config 里必须显式 `env: PLAYWRIGHT_BROWSERS_PATH=...\profiles\music\cache\ms-playwright`，否则找不到浏览器
+- ⚠️ 环境坑：Chromium 装在 profile cache（PLAYWRIGHT_BROWSERS_PATH 被 前身宿主 设置），前身宿主 启动 MCP 子进程会过滤环境变量——config 里必须显式 `env: PLAYWRIGHT_BROWSERS_PATH=...\profiles\music\cache\ms-playwright`，否则找不到浏览器
 - 默认 headless: false（会弹 Chromium 窗口，用户能看见 strudel.cc）；无 config.json 时用内置默认
 - 无需 API key（Gemini 的 ai_assist 是可选项）
 - 依赖：Node 22+（本机 v24 ✅）、网络访问 strudel.cc、扬声器
 
 ### 6.3 配置备忘
-- Hermes CLI：不在本机 PATH（桌面版安装路径属旧机器环境，本机委派调用见 agent-delegation 技能）
+- 前身宿主 CLI：不在本机 PATH（桌面版安装路径属旧机器环境，本机委派调用见 agent-delegation 技能）
 - `hermes mcp add NAME --command ... --args ... --env KEY=VAL`——⚠️ 交互式问"Enable all N tools?"，用 `"Y" | cmd /c '...'` 喂答案；cmd /c 里路径引号要包好
 - `hermes mcp test NAME` 验证连接；MCP 改动需**新会话**才生效（无热加载）
 - agent 的 patch/write_file 改 config.yaml 会被安全保护拒绝——用 hermes.cmd 或手动编辑
@@ -441,11 +439,11 @@ Outro(4-6)    → 渐慢渐弱，独白收束，低音主音长音
 
 | 参数 | 范围 | 作用 |
 |---|---|---|
-| `--humanize` | 0~1 | 微时值抖动 ±12ms + 力度抖动 ±8% |
+| `--humanize` | 0~1 | 微时值抖动 ±12ms + 力度抖动 ±8%（⚠️ 经验带；13 册 F4：**关键在结构不在幅度**，随机抖动有文献反证，默认 <10ms 起试） |
 | `--vcurve` | 0~1 | 力度曲线指数：1.0=线性(=gain*127)，<1 扩展弱音动态 |
 | `--seed` | int | 固定随机种子，渲染可复现 |
 
-钢琴独奏推荐：`--humanize 0.8 --vcurve 0.75 --seed 42`（desk-ember 实测动态范围 28.8dB，鲜活不贴脸）
+**纯钢琴独奏**可试：`--humanize 0.8 --vcurve 0.75 --seed 42`（desk-ember **单曲**实测动态范围 28.8dB，鲜活不贴脸）。⚠️ 管弦/场景曲默认 **0.3**（见 8.5/8.6）；**无普适甜点**。
 
 ### 8.2 实现要点（strudel_to_midi.py 里）
 - 抖动只对 note_on 生效，note_off 跟随 `start + dt + dur`（保持时值不变，别把音长也抖了）
@@ -460,7 +458,7 @@ Outro(4-6)    → 渐慢渐弱，独白收束，低音主音长音
 - desk-ember 实测：A minor 置信 0.865、动态范围 28.8dB、真峰 -1.5dBTP、峰值 -2.59dBFS（全中）
 
 ### 8.4 坑
-- humanize≈1.0 会像弹不稳（抖动太大），0.8 是甜点
+- humanize≈1.0 会像弹不稳（抖动太大）；0.8 只是**单曲实测**的甜点，非普适（13 册 F4）
 - 如果 render_track.py 是旧版没有这三个参数，用 `--humanize` 会报 argparse error → 确认 pipeline/render_track.py 与 strudel_to_midi.py 都已更新
 
 ### 8.5 力度抬升参数（2026-08 全库"简陋感"取证新增）
@@ -544,7 +542,7 @@ strudel.cc 试听修好了，渲染管线不改的话 WAV 里还是硬切——�
 - 核查状态（2026-08）：GeneralUser GS 官网 200 可达；Pianobook 首页 200；LABS/Spitfire 站点此主机 SSL 探测失败（网络问题，非站点死亡，下次重试）。
 
 ### 10.4 合唱 audition 配方（已验证跑通）
-脚本：``<资产根>`\pipeline\make_choir_test.py`（mido 生成，112 事件）：
+脚本：`<资产根>\pipeline\make_choir_test.py`（mido 生成，112 事件）：
 - 双通道：ch0=program 52 (Aahs) 主织体，ch1=program 53 (Oohs) bar3 起高八度加入
 - 和声进行 C→Am→F→G→C，力度 72 渐强到 118，末和弦延长 6 拍
 - **关键写法**：note_on/off 事件按 `(tick, is_on)` 排序，同 tick 先 off 后 on，连奏不打架
@@ -572,11 +570,11 @@ strudel.cc 试听修好了，渲染管线不改的话 WAV 里还是硬切——�
 - 市场全名：`cmillsdev.strudelvs`，v2.1.0，2026-04-12 仍更新，5470 安装，评分 5.0
 - 安装：`code --install-extension cmillsdev.strudelvs`
 - 用法：`.strudel.js` / `.strudel` 文件；`Ctrl+Enter` 播整个文件 / `Ctrl+Shift+Enter` 播选中片段 / `Ctrl+.` 停止；Command Palette 有 "Strudel: ..." 系列命令
-- 内部实现（产物静态核实）：内嵌 `@strudel/webaudio` 音频引擎；首次连接自动预加载 Dirt-Samples / Tidal Drum Machines / Piano / EmuSP12 / VCSL / Mridangam / 全部默认 synth 和 soundfonts（含 gm_*），支持离线
+- 内部实现（拆包核实）：内嵌 `@strudel/webaudio` 音频引擎；首次连接自动预加载 Dirt-Samples / Tidal Drum Machines / Piano / EmuSP12 / VCSL / Mridangam / 全部默认 synth 和 soundfonts（含 gm_*），支持离线
 - 语法兼容：支持 `$:` 前缀 + 现代 Strudel transpiler
 - 配置项：`strudel.consoleLogLevel`、`strudel.liveHighlight.enabled`、`strudel.openPanelOnPlay` 等
-- ⚠️ 待实测：扩展打包的 Strudel 版本（1.2.x 系）与无头验证用的 @strudel/core@1.2.6 行为可能不一致——装上后先用现役曲（如 qingya-village-v8.strudel.js）A/B 对照听感再信任
-- ✅ **后缀铁律（2026-08-12 落地）**：扩展只识别 `.str` `.str.js` `.sdt` `.strudel` `.strudel.js`，**不识别 `.js`**。青芽项目 scores/ 下全部 22 首乐谱已从 `*.js` 改名 `*.strudel.js`，渲染/验证命令一律传新后缀
+- ⚠️ 待实测：扩展打包的 Strudel 版本（1.2.x 系）与无头验证用的 @strudel/core@1.2.6 行为可能不一致——装上后先用现役曲（如 example-project-village-v8.strudel.js）A/B 对照听感再信任
+- ✅ **后缀铁律（2026-08-12 落地）**：扩展只识别 `.str` `.str.js` `.sdt` `.strudel` `.strudel.js`，**不识别 `.js`**。某项目 scores/ 下全部 22 首乐谱已从 `*.js` 改名 `*.strudel.js`，渲染/验证命令一律传新后缀
 
 ### 11.3 市场其他 Strudel 扩展（2026-08 查询）
 - `roipoussiere.tidal-strudel`：v0.2.1，6750 安装，评分 2.3（备选，评分差）
@@ -602,7 +600,7 @@ curl.exe -s "https://marketplace.visualstudio.com/_apis/public/gallery/extension
 ```
 - `filterType:10` = 按名称/描述搜；`flags:914` = 基础信息+统计；`flags:950` = 额外带版本号/更新时间/安装数/评分
 - 评分在 `statistics` 里 `averagerating`，安装数 `install`
-2. **vsix 包结构验证（关键：vspackage 端点是 gzip 包裹的 zip！）**
+2. **vsix 拆包验证（关键：vspackage 端点是 gzip 包裹的 zip！）**
 下载：`https://marketplace.visualstudio.com/_apis/public/gallery/publishers/<publisher>/vsextensions/<ext>/<version>/vspackage`
 ⚠️ 返回的**不是 zip**，是 gzip 流（魔数 `1f8b`），直接 zipfile 打开报 BadZipFile。先解 gzip 再解 zip：
 ```python
@@ -628,7 +626,7 @@ print(z.read('extension/package.json').decode())
 3. 更新 README.md 全部 `.js` 引用（定稿表/候选表/渲染命令示例）+ 记忆里的路径
 4. 跑 `npm run test` 全绿才叫完成——验证器输出里路径应为 `.strudel.js`
 - `archive/` 历史版本**保持 .js 不动**（铁律：处理前需用户确认）
-- 渲染命令示例（新后缀）：`python pipeline/render_track.py scores/qingya-village-v8.strudel.js --cpm 60 --cycles 64 ...`
+- 渲染命令示例（新后缀）：`python pipeline/render_track.py scores/example-project-village-v8.strudel.js --cpm 60 --cycles 64 ...`
 - 验证器 test 入口（verify/package.json）不需要改——它只列 verify_*.mjs 文件名，不涉及 scores 路径
 
 ## 12. 交付前检查清单（汇总）
@@ -650,7 +648,7 @@ print(z.read('extension/package.json').decode())
 
 ### 13.1 Strudel（管线相关）
 - ❌ **gm_bassoon 低+中低音区 = 放屁声/搞笑感**（用户 2026-08-04 听诊小样确认）：d2~d4 区间的短音是"噗噗噗/bububu"，有搞笑感不好听；次中音（a3+）往上勉强可接受。**GM 巴松管低中音区一律拉黑**，低音线一律用 gm_cello（温暖圆润、采样扎实）。v8 验证器 banned 清单已永久加入 gm_bassoon。若将来要用巴松管，仅限 a3 以上音区 + 长音，且先出小样给用户听
-- ❌ **尖括号素材上再叠 slow() 会撑爆周期**：`<a b c d>` 本身周期=4（一步一 cycle），再 `.slow(8)` → 周期 32，塞进 8-cycle 段落只响第一个槽位，和声/低音大面积失踪。尖括号周期=槽位数（`!n` 重复算 n），**不要再乘 slow**；要放慢就增加槽位或用 `<x!2>` 原地拉长
+- ❌ **尖括号素材上再叠 slow() 会撑爆周期**：`<a b c d>` 本身周期=4（一步一 cycle），再 `.slow(8)` → 周期 32，塞进 8-cycle 段落只响第一个槽位，和声/低音大面积失踪。尖括号周期=槽位数（`!n` 重复算 n），**不要再乘 slow**；要放慢就增加槽位，或用单槽 + `.legato(N)`（⚠️ `<x!2>` 是每 cycle 重触发 2 个事件，**不是长音**，13 册 A4）
 - ⚠️ **render_track 尾部静音**：FluidSynth 会把尾音衰减渲染出来，短曲（40 cycle）实测多出 ~11s 尾巴。交付前按"内容时长 + 6s 混响余量"用 `ffmpeg -t` 裁掉，或健康检查发现末段能量为 0 就裁
 - ⚠️ **用户耳机低频回放能力弱（2026-08-04 hp100 实验实证）**：sub-100Hz 强短音（尤其攻击性强的簧管类）会让耳机单元过载，产生"啪啪电击声"。诊断配方：用户报毛刺 → 先跑咔哒探测器（文件内爆音）→ 再 `highpass=f=100` 渲染对比版 → 毛刺消失=低频过载，非文件损坏。**处置决策（用户拍板）**：不往成品加 highpass 滤镜（保留原始音色），靠选音回避——低音线用 gm_cello 等起音圆润的乐器，避免低音区+尖锐攻击的组合
 - ❌ **render_track --cpm 传错 = 内容重复渲染事故（2026-08-04 sunset/memory）**：sunset 实际 setcpm(32)/64 cycles，误传 --cpm 60 --cycles 120 → 曲子被加速且循环 1.875 遍，两遍内容叠加产生用户听到的"破音"。**教训：渲染前必须 grep JS 里的 setcpm() 实际值**，--cycles 也要和 arrange 总长核对（每首的参数表见 strudel-themes/README.md）。破音/怪声报告先查渲染参数再查音色
@@ -669,7 +667,7 @@ print(z.read('extension/package.json').decode())
 - ❌ **`.late(n)` 链序决定语义**（v6 实测）：放在**链尾**（`.s().gain().room().late(0.25)`）= 纯平移；放在**链首**（`.late(0.25).s().gain()`）= 原音+延迟音叠加（事件翻倍！）。做回声必须链尾写法。同理 stut 会重置 gain 且产生负时间事件、superimpose 回声计数错乱——**回声的正确写法是显式 stack 多行 + 链尾 late**（v6.1 崩落段：干声0.4 + late(0.25)回声0.22 + late(0.5)回声0.12，验证 5+5+5=15）
 - ⚠️ **用户报"有音没演奏出来"的排查路径**（v6 实战）：先写段落对比诊断（v5 vs v6 每段事件数，按音色拆），定位少音段落，再 dump 该段每时刻的音符分布——10 分钟定位到 degradeBy 砍和弦时刻。不要猜"是不是懒加载/混响问题"，直接数事件
 - ⚠️ **arrange 的 pattern 是无限循环的**（周期=总长）：导出 MIDI/事件时 queryArc 必须传总 cycles 截断（`queryArc(0, TOTAL)`），否则导出 4 倍长度（memory 变奏曾导出 507s，应 120s）。v7 手写导出器查 0-104 碰巧没错，通用导出器必须显式传总长
-- 🎵 **Leitmotif 变奏系统**（青芽实战）：主题曲 DNA 定稿后，场景音乐 = 同一 DNA 的变奏，验证器核心检查"DNA 保真"（旋律音序逐一比对）。变奏手法：慢速独白（回忆）、借用和弦 iv（失去）、收敛配器（私密时刻撤铜管/打击）、头部动机碎片再现（音乐盒闪回）。通用渲染管线：export_events.mjs（传总长）→ strudel_to_midi.py（--cpm）→ FluidSynth(GM.sf2, -g 2.2, 大厅混响) → ffmpeg loudnorm(-16 LUFS, TP=-1.5) → -ar 44100。
+- 🎵 **Leitmotif 变奏系统**（某项目实战）：主题曲 DNA 定稿后，场景音乐 = 同一 DNA 的变奏，验证器核心检查"DNA 保真"（旋律音序逐一比对）。变奏手法：慢速独白（回忆）、借用和弦 iv（失去）、收敛配器（私密时刻撤铜管/打击）、头部动机碎片再现（音乐盒闪回）。通用渲染管线：export_events.mjs（传总长）→ strudel_to_midi.py（--cpm）→ FluidSynth(GM.sf2, -g 2.2, 大厅混响) → ffmpeg loudnorm(-16 LUFS, TP=-1.5) → -ar 44100。
 封装在 render_track.py
 - ❌ **mini-notation 里禁用 `${}` 模板插值**（2026-08 hahaha 实测）：transpiler 只接受静态字符串字面量，`` note(`<${fn('g1')}>`) `` 直接 parse error（Expected "<","[",a letter... but "\"" found）。动态拼接的颠簸地图必须展开写成完整静态串
 - ❌ **arrange 段内"单发长音 + 控制值链"会被每 cycle 重触发**（2026-08 hahaha 噗声事故，P1-P7 探针隔离确证）：`note("c6").slow(8)` 单独在 arrange 段 = 1 事件 ✅，但加任何控制值 `.clip()/.gain()/.room()` → 段长 N 个事件全叠在段首（P2/P6/P7 全 ×8）。修法：**单发音效一律用组写法** `note("<[c6 ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~] [~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~] ...>")`（第一组放音、其余组 ~，周期=段长，实测 ×1）。
@@ -714,7 +712,7 @@ print(z.read('extension/package.json').decode())
 - 工具链：`workspace\strudel-themes\tools\`（fluidsynth + GM.sf2）
 - 生成脚本：`workspace\strudel-themes\generate_midi_v3.py`（最新完整版）
 - Strudel 原型：`workspace\strudel-themes\01~04-*.js`
-- 输出：`workspace\strudel-themes\qingya-theme-v3.mid` / `.wav`
+- 输出：`workspace\strudel-themes\example-project-theme-v3.mid` / `.wav`
 
 ## 16. 验证步骤
 
@@ -725,7 +723,7 @@ print(z.read('extension/package.json').decode())
 
 ## 17. 冲突登记（E2 侧新增，其余见 E1 §17）
 
-- 【裁决→ 13 册】**周期 > 段落长的后果**：§2.2 / E1 §14 = "后半被截断（不是重叠）"；§4.2 = "事件重叠加倍"。（同一现象两种相反结论，两边均已在就近节抄出）
-- 【裁决→ 13 册】**`isaw` 渐强/渐弱方向**：§5.D（绯樱方法论）= "isaw（反向锯齿）用于尾声渐弱 swell `gain(isaw.slow(8).range(0.06,0.38))`"；E1 §2 Key API Surface 实测 = "isaw.range(0.5,0.26) 实测输出 0.26→0.5 渐强，『isaw 用于尾声渐弱』是错的"。
-- 【裁决→ 13 册】**`x!2` / `<x!2>` 能否原地拉长**：§13.1 = "用 `<x!2>` 原地拉长"；E1 规则 13/21 = "❌ `x!n` = n 个短音重触发，非长音"。
-- 【裁决→ 13 册】**`degradeBy` / `inside(n,fn)` 可用性**：§4.3 = "均可用"；§13.1 = "❌ degradeBy 用在和弦素材上挖和声空洞（禁用于和弦列）"、E1 规则 17 = "❌ inside(n,rev) 产生幽灵事件"（语境限定不同，均照抄）。
+- 【裁决→ 13 册】**周期 > 段落长的后果**：§2.2 / E1 §14 = "后半被截断（不是重叠）"；§4.2 = "事件重叠加倍"。（同一现象两种相反结论，两边均已在就近节抄出）**以 13 册 A7 为准：后半截断，不是重叠加倍。**
+- 【裁决→ 13 册】**`isaw` 渐强/渐弱方向**：§5.D（某作品方法论）= "isaw（反向锯齿）用于尾声渐弱 swell `gain(isaw.slow(8).range(0.06,0.38))`"；E1 §2 Key API Surface 实测 = "isaw.range(0.5,0.26) 实测输出 0.26→0.5 渐强，『isaw 用于尾声渐弱』是错的"。**已裁**：以实测为准，渐弱用 `saw.range(高,低)`；§5.D 旧写法已改。
+- 【裁决→ 13 册】**`x!2` / `<x!2>` 能否原地拉长**：§13.1 = "用 `<x!2>` 原地拉长"；E1 规则 13/21 = "❌ `x!n` = n 个短音重触发，非长音"。**已按 13 册 A4 裁**：`<x!n>` = 每 cycle 重触发 n 事件；§13.1 已改单槽 + `.legato(N)`。
+- 【裁决→ 13 册】**`degradeBy` / `inside(n,fn)` 可用性**：§4.3 = "均可用"；§13.1 = "❌ degradeBy 用在和弦素材上挖和声空洞（禁用于和弦列）"、E1 规则 17 = "❌ inside(n,rev) 产生幽灵事件"。**已按 13 册 A6/A11 裁**：`inside(n,rev)` ❌；`degradeBy` 和弦层禁用、单音旋律可用；§4.3 已限定语境。

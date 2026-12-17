@@ -11,7 +11,7 @@
 | 译文巡检／多语质检／本地化深度审计 | **本技能**（编排层；语言级判断派 `vn-review-*`，本技能不含语言知识） |
 | 翻译域特有判据：书写系统画像、繁中保守口径、占位符保护、Voice Bible、只抓「翻了但不够本地化」 | **本技能** `references/llm-audit-layer.md`（只留域特有那半） |
 | **拿外部模型批量挑毛病的通用做法**：判据三态、快照口径、「发布的数＝产出条目数」 | `fetch-analyze-data/references/validity.md` |
-| 外部模型**通道**怎么调／断供了怎么办／熔断 | `rtoc-channel`（正档 `rtoc-channel/references/facts.md` §13） |
+| 外部模型**通道**怎么调／断供了怎么办／熔断 | `rtoc-channel`（已归档；正档 `~/.agents/skills-retired/rtoc-channel/references/facts.md` §13） |
 | 自检／闸门／判据**怎么验**（挑刺席、变异点、正控、沙箱依赖） | `agent-delegation/references/verifier-engineering.md` |
 | 术语拍板与白名单 | `vn-termdb` |
 | 逐句翻译本身 | `renpy-vn-translation` |

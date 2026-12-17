@@ -1,17 +1,17 @@
 ---
 name: renpy-visual-scan
-description: "对 Ren'Py 多语言画面批量截图，交 vn-review-* 判读缺字、裁切、重叠及字体错配；用于视觉巡检与实机渲染质检。游戏仅在隔离副本运行，主项目只写指定报告目录，修复须逐条拍板另起批；译文文本审计走 vn-localization-audit，精确布局量测走 renpy-renforge。"
+description: "Ren'Py 多语言画面批量截图与视觉巡检：无头跑隔离副本、逐语出帧、派 vn-review-* 判读缺字裁切重叠与字体错配。游戏只在副本运行，主项目只写报告目录；本技能只产报告，修复须用户拍板后另起批。"
 ---
 
 # renpy-visual-scan
 
 静态工程审计走 `renpy-deep-scan`，译文文本巡检走 `vn-localization-audit`。
 
-无头跑游戏本尊 → 逐语批量截图 → 母语子代理判读渲染缺陷的编排层。只管流水线与纪律，不含语言知识（判读一律派 `vn-review-*`）、不含性能指标（走 `renpy-perf`）。
+无头跑游戏本体 → 逐语批量截图 → 母语子代理判读渲染缺陷的编排层。只管流水线与纪律，不含语言知识（判读一律派 `vn-review-*`）、不含性能指标（走 `renpy-perf`）。
 
 ## 判读席接线（第 4 步前必做）
 
-判读席正文在 `<PROFILE_ROOT>/identities/review/vn-review-<语>.md`；按 `<PROFILE_ROOT>/presets/injection-card.md` 注入（根未给时＝`~/.agents/agent-profile/translate`；注册根只有存根，⛔ 当正文）。字形与标点判定以**码点**和项目 `punct_registry.json` 为准，不以截图目视为准。
+判读席正文在 `<PROFILE_ROOT>/identities/review/vn-review-<语>.md`；按 `<PROFILE_ROOT>/presets/injection-card.md` 注入（根未指定时＝`~/.agents/agent-profile/translate`；其他注册根可能只有存根，不当正文）。字形与标点判定以**码点**和项目 `punct_registry.json` 为准，不以截图目视为准。
 
 库房（用到才读，在 `references/` 下）：写 harness 前 → `harness-template.md`；跑真实导航深巡前 → `navigation-mode.md`；建副本与并行发射前 → `deploy-parallel.md`；报任何缺陷前先查是否探针自伤 → `pitfalls.md`；写派工单与汇总报告前 → `dispatch-and-report.md`；定帧清单前 → `frame-tour.md`。
 
@@ -20,7 +20,6 @@ description: "对 Ren'Py 多语言画面批量截图，交 vn-review-* 判读缺
 - 视觉巡检**必须**用项目自己那一版引擎：发行包游戏用包内 `lib/py3-*/python.exe` 加启动器脚本，源码工程用其配套 SDK
 - **禁止**拿更新版 SDK 跑老版游戏做视觉巡检：新版 `_layout` 与游戏自带 screens 冲突会挂死（8.5.3 跑 8.4.1 实测烧掉整条 SDK 路线）
 - 分域口径：`lint` / `compile` / `translate` / `dialogue` 仍优先 SDK；**运行时渲染与发布态视觉**用项目配套引擎
-- 本仓 `AGENTS.md` 关键事实第 7 条与本节互为指针（该条登记：SDK 在 `<SDK>`、离线静态命令的两种入口与“零输出静默假绿”，并回指本技能 `references/harness-template.md`）
 - 开工**必须**先跑版本能力探针再选截图通路：8.5+ 有引擎内置基线回归，老引擎没有，两者落盘语义不同，判据见 `harness-template.md`
 - 写导航态探针前**必须**先读目标引擎的 `renpy/test/testparser.py` 确认支持面，**不得**凭记忆写 DSL
 

@@ -1,11 +1,11 @@
 ---
 name: renpy-script
-description: "编写或改编 Ren'Py 剧情脚本；用于小说转视觉小说、script.rpy、对话树、分支、背景、立绘、音效和转场演出。可生成或修改脚本，变更既有文本或跳转前须确认影响面；素材归位走 renpy-assets，界面走 renpy-ui，只读体检走 renpy-deep-scan。"
+description: "编写或改编 Ren'Py 剧情脚本：小说、大纲、毛坯草稿或表格转视觉小说，label/分支/menu 结构与 scene/show/音频/转场演出。可改 .rpy；动台词或跳转前先列影响面。素材归位走 renpy-assets，界面走 renpy-ui，体检走 renpy-deep-scan。"
 ---
 
 # renpy-script — 小说文本 → Ren'Py 游戏脚本
 
-> 语法基于 Ren'Py 8.5 官方文档考证。目标版本锚定 **Ren'Py 8.x（Python 3）**。资源命名/整理配合 [renpy-assets](../renpy-assets/SKILL.md) 技能使用。
+> 语法依据 Ren'Py 8.x（Python 3）官方文档核实。资源命名与整理配合 [renpy-assets](../renpy-assets/SKILL.md)。
 
 ## 何时使用
 
@@ -101,15 +101,15 @@ python <本技能目录>/scripts/asset_audit.py <game目录> <assets_map.md>
 有 Ren'Py SDK 再跑官方 lint：`<SDK>/renpy.py <项目> lint --error-code --all-problems`（能查出缺失图像/**字体**文件、**语句级**不可达语句（return/jump 之后的死语句）；**不查音频文件**，音频靠上面的 asset_audit 兜底）。报告缺失资产清单交用户补资源或确认用占位符。
 注意：lint 有编译缓存短路风险——跑前先清 `game/cache` 与 `*.rpyc`，空输出不等于通过。
 
-⚠️ **lint 不查 label 级可达性**（官方理由：arbitrary expression can renpy.call or renpy.jump；lint.py:952-955 显式把所有 label 视为可达；能查的只是语句级 Unreachable，见 [SDK:renpy/lint.py:1029]）。“所有结局可达、无死分支”用静态调用图工具补：
+⚠️ **lint 不查 label 级可达性**（官方理由：arbitrary expression can renpy.call or renpy.jump；lint.py:952-955 显式把所有 label 视为可达；能查的只是语句级 Unreachable，见 [SDK:renpy/lint.py:1035]）。“所有结局可达、无死分支”用静态调用图工具补：
 
 ```bash
-python <批次产物>/reachability_graph.py <game目录>
-# 现居 （未公开的内部台账）（待提升进 tools/，路径以收口为准）
-# 退出码：0=全可达；2=有发现（不可达 label/孤儿/死分支）；1=工具错误（含路径不存在，不静默报 0 问题）
+python <<仓库根>>/tools/reachability/reachability_graph.py <game目录>
+# 本机位置：<仓库根>\tools\reachability\（换机器先确认该路径；目录不存在时工具报错退出，不会静默报 0 问题）
+# 退出码：0=全可达；2=有发现（不可达 label/孤儿/死分支）；1=工具错误（含路径不存在）
 ```
 
-局限：`jump expression`、`Jump(变量)` 等动态跳转只警告不解析，有则 unreachable 结论偏保守（JSON 顶层 caveats 会提示）。需要"实际跑得到"的回归时用官方测试框架 testcase 全跑（样板：`sandbox/renpy-lab/game/testcases.rpy`——`testsuite` / `testcase` / `advance until screen "choice"` / `click "选项" raw` 模式，20 用例全绿实测）。静态图与 testcase 互补不可互替。
+局限：`jump expression`、`Jump(变量)` 等动态跳转只警告不解析，有则 unreachable 结论偏保守（JSON 顶层 caveats 会提示）。需要"实际跑得到"的回归时用官方测试框架 testcase 全跑（`testsuite` / `testcase` / `advance until screen "choice"` / `click "选项" raw` 写法，见官方 testcases 文档）。静态图与 testcase 互补不可互替。
 
 **第 6 步：交付形态**（同一份剧本文本可出三形态）——落笔前**必须**过两道闸：选定"包含哪些指令类型"＋先预览；三形态＝标准 `.rpy` 脚本／Markdown／Word（带章节层级与对白排版）。**边界写死**：这是剧本文本导出，不是可运行工程导出，素材／界面／脚本逻辑不随附；导出文本不保留工具专有语法，需人工适配。
 **何时读它**：要把剧本交给不看代码的人验收，或要定 Markdown／Word 的标题层级与说话人·旁白标注规则时，读 [references/delivery-formats.md](references/delivery-formats.md)。

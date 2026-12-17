@@ -1,4 +1,4 @@
-# 演出语法速查（考证自 Ren'Py 8.5.x 官方文档，8.5.3 SDK 实测）
+# 演出语法速查（考证自 Ren'Py 8.6.2 官方文档与 SDK）
 
 ## 0. 资源自动命名（displaying_images.html / audio.html）
 
@@ -10,7 +10,7 @@
 ### 自动命名与占位（附录 B 下沉）
 
 - ⚠️ `config.automatic_images` + `automatic_images_strip` / `automatic_images_minimum_components=2` —— 扫 `game/` 下 .png/.jpg 按 `' '`/`'/'`/`'_'` 拆名自动 `renpy.image()`，零成本「图片命名即定义」。
-**但需知道三件事**：① 它住在 `00obsolete.rpy`，该文件 L22 官方自述 defines variables and functions that are **obsolete**；② 默认值 `None`（关闭）；③ 113 页文档零命中 → 可用但**不是官方推荐的现行做法**。[SDK:renpy/common/00obsolete.rpy:22,66,69,72,77,120,121]
+**但需知道三件事**：① 它住在 `00obsolete.rpy`，该文件 L22 官方自述 defines variables and functions that are **obsolete**；② 默认值 `None`（关闭）；③ 117 页文档零命中 → 可用但**不是官方推荐的现行做法**。[SDK:renpy/common/00obsolete.rpy:22,66,69,72,77,120,121]
 - ⚠️ `Placeholder(base=None, full=False, flip=None, text=None)` + `guess_base`:92（按 image tag 猜性别并缓存到 `persistent._placeholder_gender`:109）—— 素材没到位也能跑完整演出：缺图自动换成带名字的灰模，且**仅 `config.developer` 生效**（:106），不会污染正式版；素材在 `common/_placeholder/boy.png`、`girl.png`。
 [SDK:renpy/common/00placeholder.rpy:24,37,92,106,109]、[DOC:changelog.html]、[DOC:displayables.html]
 
@@ -42,7 +42,7 @@ show layer master at c_layer_dim       # 给整层挂 transform（真实语句�
 show layer master                      # 无 at = 清空该层 transform，可当"层效果复位"用
 ```
 
-- `show layer` 是真实语句（ShowLayer → set_layer_at_list）[SDK:renpy/ast.py:1378-1405]：整层变暗/复位实测生效，C1-d 读数原文如下（逐字抄自 C1 六项实证记录 `c1-verdicts-raw.md` L44-L47）：
+- `show layer` 是真实语句（ShowLayer → set_layer_at_list）[SDK:renpy/ast.py:1415-1442]：整层变暗/复位实测生效，C1-d 读数原文如下（逐字抄自 C1 六项实证记录 `c1-verdicts-raw.md` L44-L47）：
 
   ```text
   - 实测（log:182-183）：
@@ -131,7 +131,7 @@ with slow_dissolve
 | `config.enter_replay_transition` / `config.exit_replay_transition` | 进入/退出回放 |
 | `config.enter_yesno_transition` / `config.exit_yesno_transition` | 确认框出现/消失 |
 
-出处 [DOC:config.html][SDK:renpy/common/00gamemenu.rpy:42,45,48,56][SDK:renpy/common/00start.rpy:37,41,121-122,287][SDK:renpy/common/000window.rpy:27-28,69,106][SDK:renpy/common/00nvl_mode.rpy:549,557-560][SDK:renpy/common/00action_other.rpy:437-438,467-473][SDK:renpy/common/00layout.rpy:461-462,469-470,497-498][SDK:renpy/character.py:1342-1359][SDK:renpy/config.py:398,472][SDK:renpy/main.py:598]。另有旧布局兼容点 `config.main_game_transition`（主菜单→游戏菜单）[SDK:renpy/common/00gamemenu.rpy:52]，⚠️ config.html 未收录，可选不钉。
+出处 [DOC:config.html][SDK:renpy/common/00gamemenu.rpy:42,45,48,56][SDK:renpy/common/00start.rpy:37,41,125-126,291][SDK:renpy/common/000window.rpy:27-28,69,106][SDK:renpy/common/00nvl_mode.rpy:579,587-590][SDK:renpy/common/00action_other.rpy:475-476,505-511][SDK:renpy/common/00layout.rpy:461-462,469-470,499-500][SDK:renpy/character.py:1365-1385][SDK:renpy/config.py:410,486][SDK:renpy/main.py:600]。另有旧布局兼容点 `config.main_game_transition`（主菜单→游戏菜单）[SDK:renpy/common/00gamemenu.rpy:52]，⚠️ config.html 未收录，可选不钉。
 
 **统一转场配方**（全部跳变点钉同一 Dissolve，00shared.rpy 已钉前 5 处，可直接续抄）：
 
@@ -153,7 +153,7 @@ define config.exit_yesno_transition = Dissolve(0.5)
 # adv_nvl / nvl_adv 按是否用 NVL 决定；main_game_transition 旧布局可选
 ```
 
-16 个配置点 8.5.3 沙盒逐一快照均为 Partial（非 None 即处于可跳变状态），可逐一由 config 覆写 [沙盒实测:（内部取证记录，未随库公开）]。
+16 个配置点 8.5.3 沙盒逐一快照均为 Partial（非 None 即处于可跳变状态），可逐一由 config 覆写 [沙盒实测:（未公开的内部台账）]。
 
 ### with / renpy.transition() / with None 三分语义（排队/清队/立即消费）
 
@@ -179,21 +179,21 @@ with Dissolve(0.5)                  # 立即消费：当场执行转场，不排
 
 上面的参数化类只给了最常用的几个；以下是官方转场层的完整能力面（逐条带一手锚点）：
 
-- `MultipleTransition(list, time_warp=None, **properties)` —— 把若干子转场按 False=旧场景 / True=新场景 / 数字=秒 串成一条（奇数列表），可做「切场景时插一帧自家 logo」（官方源码内即有该示例）。[SDK:renpy/display/transition.py:96-190]、[DOC:transitions.html]
-- `Fade(out, hold, in_, old_widget=, new_widget=, widget=, color=, **alpha)` —— Fade 不只是黑场：`old_widget`/`new_widget` 能在转场期间用**界面件**替换新旧场景（做「过场时把 HUD 一起淡掉/淡进」）。[SDK:renpy/display/transition.py:196-248]、[DOC:transitions.html]
-- `Dissolve` 的隐藏参数与三个引擎开关 `config.dissolve_shrinks` / `config.dissolve_force_alpha` / `config.mipmap_dissolves` —— 强制纯 alpha 混合（避免 WebGL/移动端变暗）、允许溶解期间缩小贴图省显存、溶解走 mipmap（远景溶解不糊）。[SDK:renpy/display/transition.py:320-410]、[SDK:renpy/config.py:1146]
-- `ImageDissolve(image, time, ramplen=8, ramptype="normal", reverse=, alpha=, time_warp=, mipmap=)` —— 用灰度/彩色图当遮罩做**任意形状**溶解（iris、雨刷、碎片、渐变擦除）；GL 端把红通道当 alpha。[SDK:renpy/display/transition.py:413-534]、[DOC:transitions.html]
-- `AlphaDissolve(old, new, time, control=, reverse=, mipmap=)` —— `control` 可以是**动起来的 ATL displayable** → 「扫描线走过的溶解」这类活转场。[SDK:renpy/display/transition.py:626-728]、[DOC:transitions.html]
-- `CropMove` 的 14 种内置 mode + `startcrop`/`startpos`/`endcrop`/`endpos`/`topnew` —— wipe/slide/slideaway 四向与 irisin/irisout 全是这一个类；再传自定义 crop 就是任意矩形推拉转场。[SDK:renpy/display/transition.py:730-919]、[DOC:transitions.html]
+- `MultipleTransition(list, time_warp=None, **properties)` —— 把若干子转场按 False=旧场景 / True=新场景 / 数字=秒 串成一条（奇数列表），可做「切场景时插一帧自家 logo」（官方源码内即有该示例）。[SDK:renpy/display/transition.py:102-206]、[DOC:transitions.html]
+- `Fade(out, hold, in_, old_widget=, new_widget=, widget=, color=, **alpha)` —— Fade 不只是黑场：`old_widget`/`new_widget` 能在转场期间用**界面件**替换新旧场景（做「过场时把 HUD 一起淡掉/淡进」）。[SDK:renpy/display/transition.py:212-264]、[DOC:transitions.html]
+- `Dissolve` 的隐藏参数与三个引擎开关 `config.dissolve_shrinks` / `config.dissolve_force_alpha` / `config.mipmap_dissolves` —— 强制纯 alpha 混合（避免 WebGL/移动端变暗）、允许溶解期间缩小贴图省显存、溶解走 mipmap（远景溶解不糊）。[SDK:renpy/display/transition.py:339-432]、[SDK:renpy/config.py:1165]
+- `ImageDissolve(image, time, ramplen=8, ramptype="normal", reverse=, alpha=, time_warp=, mipmap=)` —— 用灰度/彩色图当遮罩做**任意形状**溶解（iris、雨刷、碎片、渐变擦除）；GL 端把红通道当 alpha。[SDK:renpy/display/transition.py:435-556]、[DOC:transitions.html]
+- `AlphaDissolve(old, new, time, control=, reverse=, mipmap=)` —— `control` 可以是**动起来的 ATL displayable** → 「扫描线走过的溶解」这类活转场。[SDK:renpy/display/transition.py:651-757]、[DOC:transitions.html]
+- `CropMove` 的 14 种内置 mode + `startcrop`/`startpos`/`endcrop`/`endpos`/`topnew` —— wipe/slide/slideaway 四向与 irisin/irisout 全是这一个类；再传自定义 crop 就是任意矩形推拉转场。[SDK:renpy/display/transition.py:759-948]、[DOC:transitions.html]
 - `define.move_transitions(prefix, delay, time_warp=, in_time_warp=, out_time_warp=, old=, layers=, **kwargs)` —— 官方生成 9 个方向转场的工厂**对外开放**：`define move_transitions("glide", 0.8, my_warper)` 立刻得到 `glideinright/left/top/bottom/center` + `glideout*` 全套。
-⚠️ 注意第二参是 `delay` 且缓动分 in/out（旧版工厂仅在 `00compat.rpy:286-293` 的 `if version <= (6, 13, 12)` 兼容块内重绑定）。[SDK:renpy/common/00definitions.rpy:112,315,320,321]、[SDK:renpy/common/00compat.rpy:286-293]、[DOC:transitions.html]
+⚠️ 注意第二参是 `delay` 且缓动分 in/out（旧版工厂仅在 `00compat.rpy:286-293` 的 `if version <= (6, 13, 12)` 兼容块内重绑定）。[SDK:renpy/common/00definitions.rpy:112,315,320,321]、[SDK:renpy/common/00compat.rpy:301-308]、[DOC:transitions.html]
 - `transform Swing(delay=1.0, vertical=False, reverse=False, background=, flatten=True, new_widget=, old_widget=)` —— 3D 翻面（「翻牌」）转场，**零 GLSL 零插件**，社区普遍以为要第三方；靠 `perspective True` + `RotateMatrix` + `Transform(child, mesh=flatten)` 实现。⚠️ 低配/移动 GL 上的表现未实测。
 [SDK:renpy/common/00definitions.rpy:370-399]（做 3D 运镜读 §10）
 - `blinds` / `squares` 的真身 = `ImageDissolve(Tile("blindstile.png"), 1.0, 8)` 与 `…(Tile("squarestile.png"), 1.0, 256)` —— 自定义「条纹/格子」遮罩只需换图 + `Tile()`；同时证明 `im.Tile` 在转场里的用法（两张贴图官方自带）。[SDK:renpy/common/00definitions.rpy:367,368]
 - `vpunch` / `hpunch` 其实是 `Move((0,10),(0,-10),.10, bounce=True, repeat=True, delay=.275)` —— 震屏不必是转场：同样的 bounce/repeat/delay 可搬到 ATL 或 `Move` 单对象上（只抖立绘不抖背景）。[SDK:renpy/common/00definitions.rpy:363,364]
 - `zoomin` / `zoomout` / `zoominout` 官方自标 **Legacy**（注释原文 "nowadays best done with ATL"）—— 官方口径：新项目别再写 zoom 转场，改 ATL `zoom`/`size` + warper。[SDK:renpy/common/00definitions.rpy:356]
 - ⚠️ `SubTransition(rect, trans, old_widget=, new_widget=, **properties)` —— 把转场只应用到屏幕的**一个矩形区域**（首参是 `rect`，**不是 layer**）；docstring 原文 "Applies a transition to a subset of the screen. Not documented."，且 `defaultstore.py:219` 确认它是公开名。
-[SDK:renpy/display/transition.py:1131]、[SDK:renpy/defaultstore.py:219]
+[SDK:renpy/display/transition.py:1160]、[SDK:renpy/defaultstore.py:220]
 - `MoveInterpolate` / `RevolveInOut` / `MoveIn` / `MoveOut` / `MoveFactory` / 新式 `MoveTransition(enter=, leave=, time_warp=, enter_time_warp=, leave_time_warp=, layers=)` —— 转场层的**进与出可用不同缓动**；`MoveInterpolate` 让两个位置间插值而非瞬移；`RevolveInOut` 带旋转进出。
 [SDK:renpy/display/movetransition.py:60,78,88,98,123,127,351,457]、[DOC:trans_trans_python.html]
 
@@ -255,7 +255,7 @@ init python:
         config.label_callbacks.append(_branch_probe)
 ```
 
-- `abnormal=True`：jump / call / 新 context 进入；`False`：上一 label 顺序落穿（源码定义 [SDK:renpy/execution.py:287-296]，触发点 [SDK:renpy/ast.py:1151-1152]）。
+- `abnormal=True`：jump / call / 新 context 进入；`False`：上一 label 顺序落穿（源码定义 [SDK:renpy/execution.py:294-303]，触发点 [SDK:renpy/ast.py:1188-1189]）。
 - 8.5.3 沙盒实测：jump 到达、call 到达 → True；顺序落穿 → False，两路径用例 PASS。实测原文如下（逐字抄自 C3 探针记录 `c3-raw.md` L23-L28）：
 
   ```text
@@ -267,8 +267,8 @@ init python:
   [C3] label_callback 到达: label=c_cb_ft_b       abnormal=False (顺序落穿)
   ```
 
-  官方测试框架自身就用它记录到达过的 label [SDK:renpy/test/testexecution.py:130-131]。
-- 限制：menu 选项块首句 abnormal=False（除非选项内首句是 jump）；CDS 触发受 `config.cds_label_callbacks` 开关影响（默认 True）[SDK:renpy/ast.py:2244-2246][SDK:renpy/config.py:1547]。
+  官方测试框架自身就用它记录到达过的 label [SDK:renpy/test/testexecution.py:192-193]。
+- 限制：menu 选项块首句 abnormal=False（除非选项内首句是 jump）；CDS 触发受 `config.cds_label_callbacks` 开关影响（默认 True）[SDK:renpy/ast.py:2305-2307][SDK:renpy/config.py:1583]。
 
 ## 7. ATL 常用 pattern（transforms.html）
 
@@ -302,12 +302,12 @@ show logo base:                        # show 内联 ATL
 
 - warper：`linear / pause / ease / easein / easeout` + Penner 系（`easein_cubic`、`easeout_elastic`…；注意命名与 easings.net 相反：`easein_` = easeOut）。
 - ⚠️ **没有 `easeinout` 这个 warper**（8.5.3 实测：`easeinout 1.0 xalign 0.5` 报 `ATL statement contains two expressions in a row`——写错的 warper 名不被当未知关键字，而是被解析成两个连续表达式）。in-out 平滑用 `ease`（余弦 in-out），或 Penner 系的 `ease_<族>`（`ease_quad`/`ease_cubic`/`ease_back`…）；有效名以 `@renpy.atl_warper` 注册表为准（全 33 个见本节末条）。
-[SDK:renpy/common/000atl.rpy:40-223]、[SDK:renpy/atl.py:2262]
+[SDK:renpy/common/000atl.rpy:40-223]、[SDK:renpy/atl.py:51]、[SDK:renpy/atl.py:2367-2371]
 - 插值目标值可为**负字面量**：`ease 1.0 yoffset -12` 8.5.3 实测合法、不需括号（曾被误传「负值必须加括号」，实测裸负值与 `(-12)` 均通过 lint）；仅当值是含二元运算/属性访问的复杂表达式（如 `-(a+b)`）才建议加括号求稳。
 - `pause 秒`（数字可省略 pause 关键字）、`time 秒`（同块内严格递增）、`repeat [次数]`（须为块内最后一条）、`block:`、`parallel:`（不同块操作不同属性）、`choice [权重]:`、`contains`、`on show/hide/replace/replaced:`、`function(trans, st, at)`（返回下次调用秒数或 None）。
 - transform 用作 displayable：`show x at t`、`add t`、`At(d, t)`；柯里化 `define shorter = slide_in(duration=0.3)`。
-- **repeat 陷阱（8.5.3 实测）**：有时长的 repeat（`breathe`/`shake`）只作用于显示层，不阻塞脚本语句推进，可放心做待机动画；**零时长 repeat 触发引擎内建防护**——`linear 0.0 xalign 0.5` + `repeat` 会在渲染帧抛 `Exception: ATL appears to be in an infinite loop.`（[SDK:renpy/atl.py:993]，崩栈直接定位 ATL 源）
-[沙盒实测:（内部取证记录，未随库公开） C1-c][沙盒实测:（内部取证记录，未随库公开）:49-148]。震动/跳动类循环保证块内每条 clip 有时长，别写 0.0。
+- **repeat 陷阱（8.5.3 实测）**：有时长的 repeat（`breathe`/`shake`）只作用于显示层，不阻塞脚本语句推进，可放心做待机动画；**零时长 repeat 触发引擎内建防护**——`linear 0.0 xalign 0.5` + `repeat` 会在渲染帧抛 `Exception: ATL appears to be in an infinite loop.`（[SDK:renpy/atl.py:1098]，崩栈直接定位 ATL 源）
+[沙盒实测:（未公开的内部台账）][沙盒实测:（未公开的内部台账）]。震动/跳动类循环保证块内每条 clip 有时长，别写 0.0。
 
 ### warper 与运动/动画/合成 displayable（附录 B 下沉 · 14 条）
 
@@ -316,22 +316,23 @@ ATL 之上还有一层官方运动/动画 displayable 与 warper 生成器，写
 - `renpy.atl_warper` 装饰器 + 内置 warper 全量 **33 个**（000atl.rpy 的 31 个 `@renpy.atl_warper def` + atl.py 的 `pause`/`instant`）—— `@renpy.atl_warper def heartbeat(t): …` 之后 ATL/转场里就能写 `heartbeat 0.6 xalign 0.5`；角色呼吸、心悸、醉步这类非标准曲线不必自写 function。
 [SDK:renpy/common/000atl.rpy:40-223]、[SDK:renpy/atl.py:51,54,64,72]
 - ATL `warp <python函数> <时长> …` 子句与 **`warper_expr=`** 传参 —— 把 warper 当变量注入 ATL 块，写「参数化 ATL」（同一套动作模板换不同曲线复用）。[DOC:transforms.html]
-- `SplineMotion(points, time, child=None, anchors=(0.5,0.5), repeat, bounce, anim_timebase, style, time_warp, **properties)` + `_SplineInterpolator`（直线/二次/三次贝塞尔）—— 用**关键点列表**让立绘/道具沿曲线走位（抛物线跳、弧线滑入），支持锚点与 bounce。⚠️ 113 页文档仅有名称索引，并无专页（已入官方 `common/`，社区贡献者 Aenakume）。
+- `SplineMotion(points, time, child=None, anchors=(0.5,0.5), repeat, bounce, anim_timebase, style, time_warp, **properties)` + `_SplineInterpolator`（直线/二次/三次贝塞尔）—— 用**关键点列表**让立绘/道具沿曲线走位（抛物线跳、弧线滑入），支持锚点与 bounce。⚠️ 117 页文档仅有名称索引，并无专页（已入官方 `common/`，社区贡献者 Aenakume）。
 [SDK:renpy/common/00splines.rpy:5-127]、[DOC:reserved.html]
-- `class Interpolate(object)` + `__init__(self, start, end)`（由 `Motion` 包装，另经 `motion.py:729` 别名到 `renpy.display.layout.Interpolate`）—— ATL 之外的轻量补间原语，对任意数值属性做插值。⚠️ **不是 `(begin, end, time, child, round)` 那套签名**（臆造签名会静默出错，见能力地图附录 H 黑名单）。[SDK:renpy/display/motion.py:207,216,276,332,729]
+- `class Interpolate(object)` + `__init__(self, start, end)`（由 `Motion` 包装，另经 `motion.py:729` 别名到 `renpy.display.layout.Interpolate`）—— ATL 之外的轻量补间原语，对任意数值属性做插值。⚠️ **不是 `(begin, end, time, child, round)` 那套签名**（臆造签名会静默出错，见能力地图附录 H 黑名单）。[SDK:renpy/display/motion.py:207,216,276,332,781]
 - `Revolver`（绕锚点旋转动画）与其**公开包装函数 `Revolve(start, end, time, child, around=(0.5,0.5), cor=(0.5,0.5), pos=None, **properties)`** + `Zoom`/`FactorZoom`/`SizeZoom`/`RotoZoom` —— 转盘/旋转门/缩放推镜可直接 `add Revolver(…)`，不必手写 ATL；`SizeZoom` 与 `FactorZoom` 区分按尺寸/按因子。
-⚠️ 原调研曾误判 `Revolve`「已不是公开名」——实测 `motion.py:406` 有函数且 `defaultstore.py:195` 明确绑定为公开名。[SDK:renpy/display/motion.py:344,406,438,550,566,581,600]、[SDK:renpy/defaultstore.py:195]
-- ⚠️ `Filmstrip(image, framesize, gridsize, delay, frames=None, loop=True, **properties)` —— 用**一张大图**当序列帧动画（角色眨眼/火焰/水波，美术只给一张 sprite sheet 即可）。113 页文档零命中。[SDK:renpy/display/anim.py:517]
-- `Blink(on=, set=, off=, rise=)` 四段闪烁 —— 比 `blink` style 属性更可控（不同亮/灭时长、可加淡入段），做霓虹灯/警示/老式终端光标。[SDK:renpy/display/anim.py:408-460]、[DOC:style_properties.html]
-- `Animation(*args)` / `SMAnimation` / `TransitionAnimation` —— displayable 列表 → 时间线动画，后者在帧间插子转场：「若干静态图 + 帧间用 dissolve」一行搞定，是 `animation` 语句的底层。[SDK:renpy/display/anim.py:127,312,323]
+⚠️ 原调研曾误判 `Revolve`「已不是公开名」——实测 `motion.py:406` 有函数且 `defaultstore.py:195` 明确绑定为公开名。[SDK:renpy/display/motion.py:344,406,438,584,600,615,634]、[SDK:renpy/defaultstore.py:196]
+- ⚠️ `Filmstrip(image, framesize, gridsize, delay, frames=None, loop=True, **properties)` —— 用**一张大图**当序列帧动画（角色眨眼/火焰/水波，美术只给一张 sprite sheet 即可）。117 页文档零命中。[SDK:renpy/display/anim.py:595]
+- `Blink(on=, set=, off=, rise=)` 四段闪烁 —— 比 `blink` style 属性更可控（不同亮/灭时长、可加淡入段），做霓虹灯/警示/老式终端光标。[SDK:renpy/display/anim.py:465-518]、[DOC:style_properties.html]
+- `Animation(*args)` / `SMAnimation` / `TransitionAnimation` —— displayable 列表 → 时间线动画，后者在帧间插子转场：「若干静态图 + 帧间用 dissolve」一行搞定，是 `animation` 语句的底层。[SDK:renpy/display/anim.py:128,347,358]
 - 官方成品演出配方 `transform screamer(child, screamee, wait_time=2, flash_time=.1)` —— 官方自己写的「隐藏对象突然放大贴上屏幕 + 白闪」配方，含参数与用法，可直接用。[DOC:transforms.html]
 - 冷门但官方的 transform property 组：`maxsize`（加载即降采样，**省内存头号开关**）、`additive`（叠加/自发光）、`blur`（mipmap LOD 高斯模糊）、`nearest`（关线性过滤，像素风）、`radius`/`angle`/`around`（**极坐标**环绕，不用算三角）、`xpan`（视差平移）、`fps`（逐 displayable 帧率节流）、`show_cancels_hide`、`point_to`。
 [DOC:std-transform-property-index.html]、[DOC:transform_properties.html]（⚠️ `blur` 的实际观感与开销未实测）
 - ⚠️ `Particles(...)` 通用粒子 displayable + 三种分布函数 `linear`:41 / `gaussian`:46 / `arcsine`:54 + `SpriteCache`:69 —— 一行出雨/雪/火星/灰尘（比 `SpriteManager` 更高层，无需自己写 update 回调）。注意两点：官方 docstring 自标 "using the **old API**"；且类继承 `NoRollback`，回滚语义要自己处理。
-[SDK:renpy/display/particle.py:408,41,46,54,69]、[DOC:sprites.html]
-- `Movie` 的三张王牌：`side_mask`/`mask`/`mask_channel` 遮罩合成（人像抠在视频上）、`config.single_movie_channel`:622 / `config.auto_movie_channel`:624 多路同时播、**2x 超采样自动找 `xxx_2x` 文件**（`find_oversampled_filename`:297）；另有 `start_image`/`image`/`play_callback`/`channel="movie"` —— 动态背景的官方正解，高低配自动选源。
-[SDK:renpy/display/video.py:372-375,297,328,517,569,622,624]、[SDK:renpy/common/00mixers.rpy:56]、[DOC:movie.html]（⚠️ 多路视频在 Web 端的限制未实测）
-- `Movie` 的 **`group=`**（与 `renpy.music` 通道组联动，一起暂停/停止）+ `movie_stop`/`movie_start`/`movie_start_fullscreen` + `config.main_menu_stop_channels` —— 回主菜单是否停 MV 音轨可控；全屏 MV 一条 API。[SDK:renpy/display/video.py:48,59,83]、[SDK:renpy/common/00start.rpy:72]
+[SDK:renpy/display/particle.py:420,41,46,54,69]、[DOC:sprites.html]
+- `Movie` 的三张王牌：`side_mask`/`mask`/`mask_channel` 遮罩合成（人像抠在视频上）、`config.single_movie_channel`（config.py:1256） / `config.auto_movie_channel`（config.py:832）多路同时播、
+  **2x 超采样自动找 `xxx_2x` 文件**（`find_oversampled_filename`，video.py:310）；另有 `start_image`/`image`/`play_callback`/`channel="movie"` —— 动态背景的官方正解，高低配自动选源。
+[SDK:renpy/display/video.py:388-391,310,341,572,623,677,679]、[SDK:renpy/common/00mixers.rpy:56]、[DOC:movie.html]（⚠️ 多路视频在 Web 端的限制未实测）
+- `Movie` 的 **`group=`**（与 `renpy.music` 通道组联动，一起暂停/停止）+ `movie_stop`/`movie_start`/`movie_start_fullscreen` + `config.main_menu_stop_channels` —— 回主菜单是否停 MV 音轨可控；全屏 MV 一条 API。[SDK:renpy/display/video.py:50,61,85]、[SDK:renpy/common/00start.rpy:76]
 - `MouseDisplayable` —— 把当前鼠标指针/其周围画面作为一个 displayable，用于检视器、录屏、「把手也画进画面」的 meta 演出；官方还允许 cursor 为 `None`。[SDK:renpy/common/00mousedisplayable.rpy:24]、[DOC:mouse.html]
 
 ## 8. pause / camera / window（other.html / 3dstage.html）
@@ -358,7 +359,7 @@ When(WhenNot("angry"), WhenOr("smile", "blush"))     # 不生气且(笑或脸红
 
 - **属性布尔表达式全家**（正是 L2 layeredimage 空缺的官方答案）：
 `When`:141 / `WhenOr`:160 / `WhenAnd`:178 / `WhenNot`:196 / `WhenAttribute`:213 + `Layer`:233 / `Attribute`:310 / `Condition`:396 / `ConditionGroup`:460 / `Always`:496 / `LayeredImage`:540 / `LayeredImageProxy`:1442 + `image_format` 模板化命名（`format_function`:50）+ 官方 lint 集成（`lint_layeredimage`:1391）。
-⚠️ **`When` 家族四个名字 113 页文档零命中**（只有 `image_format` 在 layeredimage.html 有据）——签名以源码为准，别按文档臆造。[SDK:renpy/common/00layeredimage_ren.py:50,141,160,178,196,213,233,310,396,460,496,540,1391,1442]、[DOC:layeredimage.html]
+⚠️ **`When` 家族四个名字 117 页文档零命中**（只有 `image_format` 在 layeredimage.html 有据）——签名以源码为准，别按文档臆造。[SDK:renpy/common/00layeredimage_ren.py:50,140,159,177,195,212,232,309,395,482,518,562,1482,1534]、[DOC:layeredimage.html]
 - 补演出前先建立绘属性白名单校验（`show` 的属性逐个对照 layeredimage 定义），别等官方 lint 的 `is not an image` 兜底（太晚）——见 SKILL.md「演出密度标尺」。
 
 ## 10. 3D Stage（camera 分层运镜 · TransformMatrix · depth）
@@ -372,7 +373,7 @@ camera:                    # 镜头看向 -Z 轴；z 越大越远（画面变小
 define config.perspective = (100, z, 100000)   # 近/中/远三元组，默认近裁剪面 100 z-units
 ```
 
-- `Camera()` displayable（可作为 `show`/`add` 对象的**独立** 3D 镜头，不只 `camera:` 语句）+ `renpy.set_physical_size()` —— 角色展示台/转盘/相机抖动的官方三件套（`camera:` 语句已常见，`Camera()` 作为对象则少人知）。[SDK:renpy/display/transform.py:35]、[SDK:renpy/exports/displayexports.py:1105]、[DOC:3dstage.html]、[DOC:other.html]
+- `Camera()` displayable（可作为 `show`/`add` 对象的**独立** 3D 镜头，不只 `camera:` 语句）+ `renpy.set_physical_size()` —— 角色展示台/转盘/相机抖动的官方三件套（`camera:` 语句已常见，`Camera()` 作为对象则少人知）。[SDK:renpy/display/transform.py:35]、[SDK:renpy/exports/displayexports.py:1133]、[DOC:3dstage.html]、[DOC:other.html]
 - **`perspective`** 描述近/远裁剪：默认距离由 `config.perspective = (100, z, 100000)` 定，style 属性 `perspective` 可逐 displayable 覆写；比近裁剪面（默认 100 z-units）更近的会被裁掉。`Swing` 翻牌转场（§4）正是靠 `perspective True` + `RotateMatrix` 实现。[DOC:3dstage.html]
 - **`TransformMatrix` 与内置子类**（`OffsetMatrix`/`RotateMatrix`/`ScaleMatrix`）：搭 `matrixtransform` 属性做 ATL 可插值的平滑 3D 姿态变化。矩阵类主条在能力地图附录 D，本节只标它是 3D 运镜的官方工具。[SDK:renpy/common/00matrixtransform.rpy:28,68,73,78]、[DOC:3dstage.html]
 
@@ -385,7 +386,10 @@ image hiyori = Live2D("Resources/Hiyori", base=.6, aliases={"idle": "m01"})   # 
 show hiyori happy m01          # 动作/表情名走属性式（自动转小写）
 ```
 
-- `Live2D(filename, zoom=None, top=0.0, base=1.0, height=1.0, loop=False, aliases={}, fade=None, motions=None, expression=None, nonexclusive=None, seamless=None, sustain=False, attribute_function=None, attribute_filter=None, update_function=None, default_fade=1.0, **properties)` —— 官方 displayable（类 `Live2D`:612、`Live2DExpression`:241）。`aliases` 把动作/表情名映射到别名；`nonexclusive` 列出可叠加的非互斥表情（默认表情互斥、一次一个）；`fade`/`default_fade` 控动作淡入淡出（`_live2d_fade` 全局开关在 defaultstore）。⚠️ **live2d.html 页签名写 `alias={}`、与源码 `aliases={}` 不一致——以源码 [SDK:renpy/gl2/live2d.py:650] 为准**。[SDK:renpy/gl2/live2d.py:612,241]、[SDK:renpy/defaultstore.py:184]、[DOC:live2d.html]
+- `Live2D(filename, zoom=None, top=0.0, base=1.0, height=1.0, loop=False, aliases=None, fade=None, motions=None, expression=None, nonexclusive=None, used_nonexclusive=None, seamless=None, sustain=False, attribute_function=None, attribute_filter=None, update_function=None, default_fade=1.0, old_beziers=None, deduplication_key=None, pose=None, **properties)` —— 官方 displayable（类 `Live2D`:873、`Live2DExpression`:443）。
+  `aliases` 把动作/表情名映射到别名；`nonexclusive` 列出可叠加的非互斥表情（默认表情互斥、一次一个）；`fade`/`default_fade` 控动作淡入淡出（`_live2d_fade` 全局开关在 defaultstore）。
+  ⚠️ **live2d.html 页签名写 `alias={}`、与源码 `aliases=None` 不一致——以源码 [SDK:renpy/gl2/live2d.py:946-969] 为准**。[SDK:renpy/gl2/live2d.py:873,443]、[SDK:renpy/defaultstore.py:185]、[DOC:live2d.html]
+- 8.6.0 Live2D 变化（只列入口）：新增 `used_nonexclusive`、`old_beziers`、`deduplication_key`、`pose` 参数；`pose` 由 `config.live2d_pose`（默认 True）控制、旧 Bezier 走 `config.live2d_old_beziers`（默认 False）、mask clipping 走 `config.live2d_mask_clipping`（默认 True）；Cubism 5.3 blend modes/offscreen 见 [DOC:changelog.html]。
 - 缩放两套互斥参数：`zoom` 直接给倍率（给了就忽略其余）；否则用 `top`/`base`/`height`——把 top..base 这段映射到屏幕高度 fraction（`height`），图太大就降 `height`。[DOC:live2d.html]
 - 动作名/表情名取自 .model3.json，强制小写后可当 `show` 的属性用；`still` 停所有动作、无表情属性回到默认表情；非互斥表情持续到位取反（`show hiyori -smile`）。[DOC:live2d.html]
 
@@ -412,15 +416,15 @@ screen cards:
 （完整可跑样例见仓库 `sandbox/renpy-lab/game/ba_screen_minigame.rpy`，8.5.3 实测 lint 零错误。）
 
 - `Drag(d=None, drag_name=None, draggable=True, droppable=True, drag_raise=True, dragging=, dragged=, dropped=, drag_handle=(0,0,1,1), drag_joined=…, clicked=, hovered=, unhovered=, mouse_drop=False, **properties)` —— 即可拖物、亦可当落点（`droppable=True`）；
-回调 `activated/dragging/dragged/dropped/clicked/alternate` 收拖放事件，返回值非 None 即结束本次交互；`mouse_drop=True` 时落在光标下第一个可接收物。[SDK:renpy/display/dragdrop.py:63]、[SDK:renpy/defaultstore.py:176]、[DOC:drag_drop.html]
-- `DragGroup(*children, **properties)`（`min_overlap` 定最小重叠像素才允许 drop）—— 拖放只在同组内、raise 只在组内；`Drag` 首建即入默认组，一个 `Drag` 只能属一个组（入新组即离旧组）。[SDK:renpy/display/dragdrop.py:996]、[SDK:renpy/sl2/sldisplayables.py:485,508]、[DOC:drag_drop.html]
+回调 `activated/dragging/dragged/dropped/clicked/alternate` 收拖放事件，返回值非 None 即结束本次交互；`mouse_drop=True` 时落在光标下第一个可接收物。[SDK:renpy/display/dragdrop.py:62]、[SDK:renpy/defaultstore.py:177]、[DOC:drag_drop.html]
+- `DragGroup(*children, **properties)`（`min_overlap` 定最小重叠像素才允许 drop）—— 拖放只在同组内、raise 只在组内；`Drag` 首建即入默认组，一个 `Drag` 只能属一个组（入新组即离旧组）。[SDK:renpy/display/dragdrop.py:1005]、[SDK:renpy/sl2/sldisplayables.py:491,514]、[DOC:drag_drop.html]
 - 变换不要直接施加在 `Drag` 上，要施加在其 child；新 `Drag` 位置无法从组确定时用标准布局算一次左上角，之后布局属性被忽略（改位置要重设或用同名 `drag_name` 复用旧位）。[DOC:drag_drop.html]
 
 ## 13. assets_map 契约表与多词图像名声明（自 SKILL.md 第 3 步下沉）
 
 > 触发条件：写第 3 步 `assets_map.md` 契约表；或第 4 步 `show`/`scene` 遇多词图像名（`bg dock night`、`eileen happy`）报 `is not an image` 时。
 > 适用范围：Ren'Py 8.x（Python 3）目标版本；本仓 `assets_map.md` 契约与 `game/assets.rpy` 声明文件约定（由 [renpy-assets](../../renpy-assets/SKILL.md) 技能生成）。
-> 失效条件：官方自动定义规则变更（如启用 `config.automatic_images`、`game/images/` 递归扫描口径改动），或本仓 assets_map 契约改版时。 ｜ 复核到期：绑 SDK 8.5.3 ｜ 180 天。
+> 失效条件：官方自动定义规则变更（如启用 `config.automatic_images`、`game/images/` 递归扫描口径改动），或本仓 assets_map 契约改版时。 ｜ 复核到期：绑 SDK 8.6.2 ｜ 180 天。
 
 ### 13.1 契约表模板（原 SKILL.md 第 3 步 L30-L46 逐字切片）
 

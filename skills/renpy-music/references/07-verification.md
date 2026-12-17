@@ -1,7 +1,5 @@
 # 07 — 交付验证与候选迭代
 
-> 血统：整合自本技能前身（Hermes music profile 同主题技能，2026-08~09 实测积累）；
-
 ---
 
 ---
@@ -23,7 +21,7 @@
   9. 用户说曲子"像儿歌/幼稚/太天真/没长大"，或要求"成年人的明亮/欢快但不幼稚"（参照锚：久石让 Summer）→ 见 §1.16 反风格回潮验证器
   10. 用户报听感问题并给出精确时间点（"第 N 秒开始…"）→ 时间戳→段边界定位 + 换演奏法不拧音量，见 §1.17
   11. 无头验证全绿但渲染报 gm_xxx 音色 KeyError → 音色名凭记忆编造或管线映射缺失，见 §1.6 双门校验
-- 分工：「那个伞管环境搭建、API 细节、绯樱方法论、踩坑大全…本 skill 管**验证器的设计哲学**和**候选迭代的用户偏好**——两个跨会话复用的独立主题。」 `[VER L21]`
+- 分工：「那个伞管环境搭建、API 细节、某作品方法论、踩坑大全…本 skill 管**验证器的设计哲学**和**候选迭代的用户偏好**——两个跨会话复用的独立主题。」 `[VER L21]`
 - 原文转义残留提示：`[VER L34]` 与 `[VER L52]` 含字面 `\"…\"` 反斜杠引号（写入时被转义层污染的痕迹，正是 `[VER L219]` 第⑥条"路径与引号用正斜杠/避免反斜杠"教训的现场样本）。本件转写为正常引号，合并时**不要**把 `\"` 带回新技能。
 
 ## §1 「一、验证必须到"能出声"层面（2026-08 两次静音事故）」 `[VER L23-L38]`
@@ -41,10 +39,10 @@
 
 1. **所有事件 note 合法**：正则 `^([a-gA-G][#b]?-?\d+|\d+)$`，非法集合必须为空（抓木鱼事故）`[VER L33]`
    ⚠️ 该正则在本条内部即被推翻，修正版见下第 1b 项与 §21-C-8。
-   1b. **note 合法性正则要兼容德式升号记法**：「Strudel 官方支持 `cs3/fs4/gs5`（= c#3/f#4/g#5），**绯樱全曲用此记法**。我们库里的 `^([a-gA-G][#b]?-?\d+)$` 会把它们误判非法（**probe_sakura_full 首跑误报 13 个**），正则应为 **`^([a-gA-G][#bs]?-?\d+|\d+(\.\d+)?)$`**；同理 `strudel_to_midi.py` 的 to_midi 已支持 's'。**写新曲两种记法都可，验证器两种都放行**」 `[VER L35]`
+   1b. **note 合法性正则要兼容德式升号记法**：「Strudel 官方支持 `cs3/fs4/gs5`（= c#3/f#4/g#5），**某作品全曲用此记法**。我们库里的 `^([a-gA-G][#b]?-?\d+)$` 会把它们误判非法（**probe_sakura_full 首跑误报 13 个**），正则应为 **`^([a-gA-G][#bs]?-?\d+|\d+(\.\d+)?)$`**；同理 `strudel_to_midi.py` 的 to_midi 已支持 's'。**写新曲两种记法都可，验证器两种都放行**」 `[VER L35]`
 2. **音色名对照 gm.mjs 权威表**：「不凭记忆写 `gm_*`（可靠拉取：`https://raw.githubusercontent.com/felixroos/strudel/main/packages/soundfonts/gm.mjs`——**codeberg 直链曾 404**；或 `npm pack @strudel/soundfonts` 解包、查 REPL sounds 面板。拉下来用正则 `gm_[a-z0-9_]+` 提取全集核对）」 `[VER L34]`
    - ⚠️ 「`checkStructure` 的"全部音色 gm_*"**只做前缀检查，凭记忆编造的音色名会直接漏过**（**2026-08-24 qingtian-v2**：写了 `gm_acoustic_grand_piano`——**这是 General MIDI 规范的程序名，但不是 SoundFont 标识符，gm.mjs 里只有 `gm_piano`**——无头验证全绿，直到 MIDI 渲染才 KeyError）。音色白名单断言必须对照 gm.mjs 全集，不能只查前缀；两道门见本件 §3（原 §1.6）」
-   - 「**用户贴来的外部曲也照验不误**：绯樱原文同样写了不存在的 `gm_acoustic_grand_piano`（GM 规范程序名，gm.mjs 实为 `gm_piano`），浏览器里那条钢琴声部**整段静默**——**外部代码不默认可信，先跑 §1.6 双门再评价/吸收**」
+   - 「**用户贴来的外部曲也照验不误**：某作品原文同样写了不存在的 `gm_acoustic_grand_piano`（GM 规范程序名，gm.mjs 实为 `gm_piano`），浏览器里那条钢琴声部**整段静默**——**外部代码不默认可信，先跑 §1.6 双门再评价/吸收**」
 3. **折叠检测**：「每个音色的 note 集合**唯一值数 ≥ 期望**（抓尖括号事故：**16 音旋律 note 集合应 ≥8 个不同音，只 1 个 = 折叠**）」 `[VER L36]`
 4. **打击乐（木鱼/定音鼓/太鼓）必须用真实音名触发，不能写 `x`/`bd` 之类**（v8 正确姿势 `note("<[d5 ~ d5 ~] ...>").s("gm_woodblock")`） `[VER L37]`
 5. **API 静默失败探针（吸纳任何外部技法前必跑）** `[VER L38]`：「有一类比"非法 note"更隐蔽的失败模式——**API 不报错、不静音，只是静默丢事件**。实测（**2026-08-23，probe_toaster*.mjs**）：`chord().voicing()` 对 **9 种和弦名（Fmaj7/Gsus4/Csus2/G7sus4/Cmaj7/Amaj7/Cmaj9/Cdim/Cdim7）静默输出 0 事件无任何警告**；`chord().arp()` **所有形式 0 事件或崩溃**。**外部文档把这些当招牌技法教**。
@@ -55,7 +53,7 @@
 - **排查路径（实测 10 分钟定位）**：「验证器报 N 个重复 → debug 脚本 **dump 重复 key 的 begin** → 发现重复时刻**跨在整数 cycle 两侧** → 写**最小探针**（单声部 arrange，原串 vs 修后串对比）**实测真实行为** → 再改曲。**不许凭猜直接改**（这次 **11 槽双触发**就是探针先证实再修）」 `[VER L42]`
 - **周期边界双触发**：「"素材周期整除段落长"**还不够**——**每个事件时值还必须整除 1 cycle**。`note("11 槽").slow(4)` 周期=4 正好放进 [4] 段，但槽长 **4/11 不整除 1**，跨 cycle 边界的事件被双触发（探针实测：**11 槽→7 事件含 2 重复；12 槽→5 事件全干净**）」 `[VER L44]`
 - **安全公式：`slow(N)` 配 N 的倍数槽位**（槽长 = N/S = 1/k cycle）：**`slow(4)`→4/8/12/16 槽；`slow(8)`→8/16/32 槽** `[VER L44]`
-- **非整数倍 token = 小数周期 = 段落内重叠**（2026-08 qingya-title 集市事故）：「**17 token + slow(8) → 周期 8.5**，不整除 8-cycle 段落 → 段内边界事件重叠 **21 个重复**。探针实测确认 slow(8) 下 **16tok=周期8、18tok=周期9、17tok=周期8.5**。**写旋律串先数 token，必须是 slow 系数的整数倍。**」 `[VER L46]`
+- **非整数倍 token = 小数周期 = 段落内重叠**（2026-08 example-project-title 集市事故）：「**17 token + slow(8) → 周期 8.5**，不整除 8-cycle 段落 → 段内边界事件重叠 **21 个重复**。探针实测确认 slow(8) 下 **16tok=周期8、18tok=周期9、17tok=周期8.5**。**写旋律串先数 token，必须是 slow 系数的整数倍。**」 `[VER L46]`
 - **`.add(note(n))` 返回 MIDI 数字不是音名**（实测）：「验证器对移调段断言要用数字（如 **a4+2 → 69**），`e.value.note === 'a4'` 会误报。同理**和弦在事件层被拆成单音**（`[d3,a3]` → 两个 string 事件，不是数组），"和弦同时性"断言要**按 note 值分组**。」 `[VER L48]`
 
 ## §3 1.6 渲染管线的音色映射表是隐性依赖（2026-08 havatry 赶集事故）+ 双门校验 `[VER L50-L52]`
@@ -68,10 +66,10 @@
   - (b) 两个都不存在 = 凭记忆编造的像样 GM 程序名（如 `gm_acoustic_grand_piano`，应为 `gm_piano`）→ 无头验证全绿（只查了前缀）、渲染才炸
 - 「"以 `gm_` 开头"的**前缀断言不够**，必须**白名单对照**。」
 
-## §4 1.7 共享 MIDI 通道同时发声检测（2026-08 qingya-title 系列新增） `[VER L54-L56]`
+## §4 1.7 共享 MIDI 通道同时发声检测（2026-08 example-project-title 系列新增） `[VER L54-L56]`
 
 - 「多乐器共享一个 MIDI 通道（如 **flute/ocarina/shakuhachi/recorder 都走 ch1**）时，若两个不同音色在时间上重叠，渲染时音色会错乱（**FluidSynth 的 program change 按事件顺序切换，重叠区音色不可控**）。」
-- **验证器必须加通道碰撞检测**：「按通道分组事件，排序后检查相邻异音色事件的 `end(prev) > begin(cur)` 重叠（实现见 **verify_qingya_title.mjs 的 `checkChannelCollision`**）。」
+- **验证器必须加通道碰撞检测**：「按通道分组事件，排序后检查相邻异音色事件的 `end(prev) > begin(cur)` 重叠（实现见 **verify_example-project_title.mjs 的 `checkChannelCollision`**）。」
 - **写曲阶段就要避免**：「共享通道的乐器**要么时间错开，要么用同器八度重叠**（如集市终场用**两个 recorder** 代替 recorder+flute）。」渲染端解法＝`--autochan`；另查同通道同音重叠（`--safeoff`），见 13 册 B9／B10
 
 ## §5 1.8 用户报"怪声"的取证流程（2026-08-23 低音噗噗事故，贯穿全曲类） `[VER L58-L67]`
@@ -93,7 +91,7 @@
 - 「用户泛泛抱怨"最近曲子完成度低/简陋/不好听"时，**先跑客观审计再动谱**。最高频根因 = **系统性力度塌陷**」 `[VER L75]`
 - **审计脚本 `scripts/strudel__velocity_audit.mjs`** `[VER L77]`：「扫描 `scores/` **全部谱面**，**自动解析 setcpm/arrange 段长（不吃手工参数表）**，算每首**平均力度（mean gain×127）、最响力度、弱音占比（gain<0.25）、音色数、密度**，并给出**分档抬升建议**。
 ⚠️ **运行位置敏感（2026-08-23 实测）**：脚本 `import @strudel/*`，Node 按**脚本文件父目录链**解析模块（**不是 cwd**）——从 skills 原目录或任意无 node_modules 的目录跑都报 **ERR_MODULE_NOT_FOUND**。
-正确姿势：复制到 @strudel 可解析的目录再跑，如青芽工作区 `Copy-Item <skill>\scripts\strudel__velocity_audit.mjs `<资产根>`\verify\` 后 `cd `<资产根>`\verify; node strudel__velocity_audit.mjs ..\scores`（**工作区已留一份可用副本在 verify/strudel__velocity_audit.mjs**）」
+正确姿势：复制到 @strudel 可解析的目录再跑，如某项目工作区 `Copy-Item <skill>\scripts\strudel__velocity_audit.mjs <资产根>\verify\` 后 `cd <资产根>\verify; node strudel__velocity_audit.mjs ..\scores`（**工作区已留一份可用副本在 verify/strudel__velocity_audit.mjs**）」
 - **基线 = 用户已认可的曲子** `[VER L79]`：「本次实测**认可曲目平均力度 36–46，新批次 13–26——整个乐团在用"耳语力度"演奏**。**SoundFont 是分层采样，velocity 13–25 命中"极弱层"（发闷/发虚/无泛音/没有芯）**，交响曲全程极弱层 = **demo 质感**。再叠加 **audio_analyzer 测 tempo stability ≈ 0**（机器精确、缺 humanize）= **双重打击**。**谱子本身可能没问题。**」
 - **⚠️ loudnorm 遮蔽陷阱（验证核心）** `[VER L81]`：「**母带把一切归一到 -16 LUFS**，对比新旧成品 LUFS 会得出"没差别"的**假阴性**。**必须对比母带前原始波形**（**`fluidsynth -F raw.wav`，不走 loudnorm**）：**peak / avg RMS / 最响段与最静段动态比**。实测：**旧版全曲最响的音只有满刻度 27%**（乐器根本没出力），抬升后**平均能量 +183%**，**动态比保留（18x→15x）**。真实差异在 SF2 触发哪一层力度采样，LUFS 看不出来。」
 - **修复（不动谱面任何音符，全在渲染端）** 分档表 `[VER L83-L90]`：
@@ -128,9 +126,9 @@
 ## §9 1.12 全库体检/候选分诊：三层仪器 + 校准先行（2026-08-24） `[VER L116-L133]`
 
 - **任务类型**：「用户问"这么多曲子哪些是真正好听的/没有完成感"。**不凭印象答、不让用户盲听 68 首**——先跑**三层客观审计**，再给**分级榜单 + 试听顺序**。」 `[VER L118]`
-- **三仪器**（便携副本在本技能 `scripts/`；工作区副本：`pipeline/strudel__wav_health.py`、`verify/strudel__audit_scores.mjs`、`verify/strudel__audit_returns.mjs`）`[VER L120-L125]`：
-  1. **WAV 健康层** `python scripts/strudel__wav_health.py <output_dir>` — 「**时长/峰值/近似 dBFS RMS/静音占比/削波占比**，抓坏渲染（**静音文件/削波**）。基线：**无削波；静音 >20% 先查谱面注释**（可能是**设计性留白**，如 **next-weishan 37% 是刻意沉默**），确认后再标异常」
-  2. **谱面旋律层** `node scripts/strudel__audit_scores.mjs`（**在 ``<资产根>`\verify` 下跑，依赖 @strudel**）— 「每份谱无头加载，按音色提取**顶层线**分类：**MELODY（音域 5–30 半音、0.8–6 音/小节、级进率 ≥30%、有长音或气口）/ arp（≥7 音/小节无长音）/ pad（≥3 音堆叠槽占多数）** → **HAS_MELODY / MEL_WEAK / NO_MELODY**。
+- **三仪器**（便携副本在本技能 `scripts/`；工作区副本：`pipeline/wav_health.py`、`verify/strudel__audit_scores.mjs`、`verify/strudel__audit_returns.mjs`）`[VER L120-L125]`：
+  1. **WAV 健康层** `python scripts/strudel__wav_health.py <output_dir>` — 「**时长/峰值/近似 dBFS RMS/静音占比/削波占比**，抓坏渲染（**静音文件/削波**）。基线：**无削波；静音 >20% 先查谱面注释**（可能是**设计性留白**，如 **next-character-b 37% 是刻意沉默**），确认后再标异常」
+  2. **谱面旋律层** `node scripts/strudel__audit_scores.mjs`（**在 `<资产根>\verify` 下跑，依赖 @strudel**）— 「每份谱无头加载，按音色提取**顶层线**分类：**MELODY（音域 5–30 半音、0.8–6 音/小节、级进率 ≥30%、有长音或气口）/ arp（≥7 音/小节无长音）/ pad（≥3 音堆叠槽占多数）** → **HAS_MELODY / MEL_WEAK / NO_MELODY**。
 ⚠️ 分类盲区：**打击乐旋律（木鱼）与低音承载主题（contrabass）**会被检出"旋律"但**非真顶层线**——**看 detail 列，别盲读 verdict**」
   3. **结构回归层** `node scripts/strudel__audit_returns.mjs` — 「按 arrange 段长**切段** → 段内旋律线（**排除打击乐/超低音/和弦墙**）→ **音程序列（移调不变）** → **bigram 相似度聚类** → **回归率 = 最大族段数 / 旋律段总数**。**≥0.6 JOURNEY**（主题跨段旅程）/ **0.4–0.6 PARTIAL** / **<0.4 PARADE**（每段换新材料 = **走马灯** = "没完成感"的**主要结构成因**）」
   4. **情绪/速度偏差普查** `scripts/strudel__probe_mood_bias.mjs`（工作区副本 `verify/strudel__probe_mood_bias.mjs`，**纯文件扫描无 @strudel 依赖**）— 「扫全库谱面**注释调性**（**首个"小调/大调"出现先后定起调**）+ **setcpm**，输出"**≤32cpm 慢速占比**"与**每首 cpm×调性表**。用户抱怨"都慢慢的丧丧的"时用它拿硬数据（**2026-08-24 实测 69 首：61% ≤32cpm、小调起仅 17 首但慢速遍布大调曲——慢是比丧更深的系统性偏差**）。
@@ -158,10 +156,12 @@
   - `04 册(Strudel 语法)` **规则 16** = **arrange 按 cycle 查询把跨界长音重复 N 次**（**arrange 查询语义**）
 - **鼓采样与 gm_* 分流**：「`checkStructure` 的"全部音色 gm_*"断言会把**鼓采样判红**（`bd/hh/cb` 非 gm_* 前缀）。惯例：喂 `checkStructure` 前先拆成**有音高事件（`note !== undefined`）**与**鼓事件（`note === undefined`）**，鼓单独按白名单 **`['bd','sd','hh','oh','cb']`** 核对（见 **verify_credits/verify_hahaha.mjs**）。」
 
-## §11 1.14 叙事乐理断言：把"故事设计"本身写成验证项（2026-08 《归途》交响叙事） `[VER L150-L160]`
+## §11 1.14 叙事乐理断言：把"故事设计"本身写成验证项（2026-08 《某项目》交响叙事） `[VER L150-L160]`
 
-- 前提：「故事驱动的曲子（**小调渴望→大调兑现、崩落静默、加冕密度**）里，**最值钱的验证不是结构，是叙事约束本身**——普通结构检查抓不到"乐理故事被破坏"。《归途》验证器里的可复用断言模式（**31 项全绿**）：」
-  1. **"兑现点"断言**：「目标调性和声**首次出现必须 ≥ 设计小节**（`D 大调 pc-set [2,6,9] 在 cycle 68 前不得出现在和声层`）——把"**等待越久兑现越重**"的设计变成可测的。实现：**按整 cycle 扫和声层音色事件、逐槽查 pc-set**」
+- 前提：「故事驱动的曲子（**小调渴望→大调兑现、崩落静默、加冕密度**）里，**最值钱的验证不是结构，是叙事约束本身**——普通结构检查抓不到"乐理故事被破坏"。《某项目》验证器里的可复用断言模式（**31 项全绿**）：」
+  1. **"兑现点"断言**：「目标调性和声**首次出现必须 ≥ 设计小节**（`D 大调 pc-set [2,6,9] 在 cycle 68 前不得出现在和声层`）——把"**延迟积累张力、兑现时回报感更强**"的设计变成可测的。实
+          ⚠️ **2026-12-08（F3）**：原写「等待越久兑现越重」，该说法已判**非单调**（期待有时间窗，超窗后兑现退化成「意外」）。
+          断言本身测的是「目标调性首次出现的时机」，没问题；**错的是引用的那条设计意图**。现：**按整 cycle 扫和声层音色事件、逐槽查 pc-set**」
   2. **同骨架换调式断言**：「小调段与终章段**和声骨架逐和弦对照功能序**（**i–III–♭VI–V–i–iv–V–i ↔ I–iii–vi–V–I–IV–V–I**），保证"**大脑认得形状、颜色全变**"的泪点机制没被改坏」
   3. **静默段配器上限**：「崩落段**音色集合恰好 = 3 种**（多一个就破坏"最大对比事件"）；密度按 **每 cycle** 比较（**总事件数会被段长误导**：**12.3/轮的属准备段滚奏 > 6.9/轮的加冕段是正常的，滚奏≠情感密度**）」
   4. **阶梯渐强的档位断言**：「合唱 **4 档 gain** 的集合**恰好 = [0.07,0.1,0.13,0.16]**（抓**控制序列相位失配退化成恒定**的坑，见 `04 册(Strudel 语法)` 规则 27）」
@@ -170,7 +170,9 @@
 
 ## §12 1.15 把用户的具体差评翻译成可验证约束：「破三咒」工作流 + 节奏锚定（2026-08-24 qingtian） `[VER L162-L176]`
 
-- 触发：「用户三条具体差评「**都太短 / 都慢慢的丧丧的 / 不抓耳朵**」+ 点名三首"勉强及格"（**taste-B、E3、hongsheng**）→ **不是再开一轮候选**，而是**把每条差评翻译成谱面参数 + 验证器断言**，写一首对着破的曲子（**qingtian，15 断言全绿 + 全链 994 绿**）」
+> ⚠️ **2026-12-10**：本节「节奏锚定」的 cpm 口径（**60 / 26 / 42**）**未回源核对，暂不可信**（见 §21-C-4）；引用这些数字前先回原会话/原谱面核对。
+
+- 触发：「用户三条具体差评「**都太短 / 都慢慢的丧丧的 / 不抓耳朵**」+ 点名三首"勉强及格"（**taste-B、E3、character-a**）→ **不是再开一轮候选**，而是**把每条差评翻译成谱面参数 + 验证器断言**，写一首对着破的曲子（**qingtian，15 断言全绿 + 全链 994 绿**）」
 - 三咒对照表（原样）：
 
 | 差评 | 约束（可断言） | 验证器写法 |
@@ -225,22 +227,22 @@
   - **单点故障**：所有曲子共用一个验证器，它出 bug 全挂
   - **内置假设误伤**：如"**高潮段 > 序奏段**"需要 peak 字段（**回归段作高潮的曲子 index=4**）
 - 「**特殊断言按曲子保留独立文件，通用逻辑修 bug 一次生效**」 `[VER L217]`
-- **⚠️ 并行会话共写 `verify/package.json` 的 test 链会互相覆盖** `[VER L218]`：「（2026-08 **一夜两次** + 《归途》会话**第三次**：本次 patch 把兄弟会话的 `verify_credits.mjs` 条目**直接替换掉**）：改 test 链前**先重读文件确认当前完整内容**，改完后 `grep` **确认所有验证器都在**；若**引用了不存在的 .mjs 整个 `npm test` 会崩**，覆盖后必须核对磁盘文件是否存在再决定保留/删除。
-**恢复信号：patch 工具结果里的 `_warning` 字段出现 "was modified by sibling subagent ... this agent never read it" = 你的 patch 基线已过期**，立即重读文件、找回被吞掉的兄弟条目、重新追加自己的（《归途》会话靠这条提示当场找回 `verify_credits.mjs`；**2026-08-24 qingtian 会话第四次应验**——本次吞掉的是兄弟会话的 **`verify_guitu.mjs`**，靠同一信号当场找回，**恢复后跑全链确认两条目共存**）」
+- **⚠️ 并行会话共写 `verify/package.json` 的 test 链会互相覆盖** `[VER L218]`：「（2026-08 **一夜两次** + 《某项目》会话**第三次**：本次 patch 把兄弟会话的 `verify_credits.mjs` 条目**直接替换掉**）：改 test 链前**先重读文件确认当前完整内容**，改完后 `grep` **确认所有验证器都在**；若**引用了不存在的 .mjs 整个 `npm test` 会崩**，覆盖后必须核对磁盘文件是否存在再决定保留/删除。
+**恢复信号：patch 工具结果里的 `_warning` 字段出现 "was modified by sibling subagent ... this agent never read it" = 你的 patch 基线已过期**，立即重读文件、找回被吞掉的兄弟条目、重新追加自己的（《某项目》会话靠这条提示当场找回 `verify_credits.mjs`；**2026-08-24 qingtian 会话第四次应验**——本次吞掉的是兄弟会话的 **`verify_guitu.mjs`**，靠同一信号当场找回，**恢复后跑全链确认两条目共存**）」
 - **跨会话主张冲突 = 探针裁决，修所有冲突方**（2026-08-23 `.hp()` 事故）`[VER L219]`：「并行会话可能对同一 API 写下**互斥断言且都自称"实测"**（本会话 `04 册(Strudel 语法)` 记"**`.hp()` 不存在会崩**"、兄弟会话在 `本技能合并前身(程序化生成)` 记"**`.hp()` 是已验证别名**"）。发现矛盾**不凭新旧不凭多数**：**跑最小探针拿实证**（本次 `.hp()` 落值 **`hcutoff=500` 真实存在**），然后**同时修正全部冲突文件**并**互相引用裁决出处**，
-最后**跑全链 `npm test` 确认基线**。**排查多会话改动的健康检查清单**：① 近 **48h** 改动文件时间戳排序 ② 全部 SKILL.md **frontmatter 完整性** ③ **嵌套重复目录** ④ **同主题断言互斥扫描** ⑤ **全链验证基线** ⑥ **写入内容里的路径一律用正斜杠**：「patch/write_file 参数含**反斜杠路径**时 `\r`/`\n`/`\t` 序列会被转义层解释成控制字符，**把内容拦腰截断**（2026-08-23 实测：``<资产根>`\reference\...` 中的 `\r` 变成回车，断行需二次修复）
-——写 **``<资产根>`/...`** 形式」
+最后**跑全链 `npm test` 确认基线**。**排查多会话改动的健康检查清单**：① 近 **48h** 改动文件时间戳排序 ② 全部 SKILL.md **frontmatter 完整性** ③ **嵌套重复目录** ④ **同主题断言互斥扫描** ⑤ **全链验证基线** ⑥ **写入内容里的路径一律用正斜杠**：「patch/write_file 参数含**反斜杠路径**时 `\r`/`\n`/`\t` 序列会被转义层解释成控制字符，**把内容拦腰截断**（2026-08-23 实测：`<资产根>\reference\...` 中的 `\r` 变成回车，断行需二次修复）
+——写 **`<资产根>/...`** 形式」
 
-## §17 三、候选迭代的用户偏好（青芽实战 2026-08） `[VER L221-L241]`
+## §17 三、候选迭代的用户偏好（某项目实战 2026-08） `[VER L221-L241]`
 
 - **多口味候选流程** `[VER L223]`：「用户"**尝过百味才能体会一切**"——候选生成阶段**一次给多个方向**（**调性/配器/情绪各异**），让他自己试听定夺，**不替他定审美**。交付时**说明每首"听起来像什么"**。」
 - **候选疲劳与"完成感"（2026-08-24）** `[VER L225]`：
   - 用户原话：「"**啪啪啪做了好多音乐，但都没有最早那种音乐的完成感**"」
-  - 诊断框架：「**完成感 ≠ 数量多、≠ 结构齐全**；完成感 = **一条被耳朵认出的旋律走完一整段旅程**（主题跨段落**回归/变奏/换衣**，如**绯樱 13 段同一条 themeA 贯穿**）。批量候选每首都是"**第一次见面的种子**"，耳朵还没认熟任何一条就换了下一颗 → **全是可能性，没有作品**。」
+  - 诊断框架：「**完成感 ≠ 数量多、≠ 结构齐全**；完成感 = **一条被耳朵认出的旋律走完一整段旅程**（主题跨段落**回归/变奏/换衣**，如**某作品 13 段同一条 themeA 贯穿**）。批量候选每首都是"**第一次见面的种子**"，耳朵还没认熟任何一条就换了下一颗 → **全是可能性，没有作品**。」
   - 应对策略四条：「① **直认候选策略的结构性代价，不辩解** ② **引导选一个**（标准 = "**洗澡时会不自觉哼的那条**"，**不是"最好的"**）③ **像 v1→v7 一样养成，5–7 轮耳朵迭代** ④ 给选中的主题**一趟旅程**（对比段：**崩落/喘息/换衣回归**）」
   - **默认行为变化**：「**不再反射式批量产新候选**；用户**明确说"再写几个"才批量**，**默认动作是养成已有候选**。」
 - **角色驱动候选设计法**（2026-08 **newtheme 批 5 首标题曲**，验证全绿）`[VER L227-L232]`：「用户要"多首 Main Theme/标题曲、自由创作、像老练作曲家"时，**不写"5 种不同情绪"这种泛差异**，而是每首分配**四件套**：
-  1. **说话人+场景**：先回答"这首曲子替谁说话、在哪个场景的余韵里响起"（如**绿皮车=角色甲** / **新芽=果园本身** / **芭茅=角色乙的旧伤** / **大樟树=叙述者的谜** / **摩天轮=两人的沉默**）
+  1. **说话人+场景**：先回答"这首曲子替谁说话、在哪个场景的余韵里响起"（如**绿皮车=协作者A** / **新芽=果园本身** / **芭茅=协作者B的旧伤** / **大樟树=用户的谜** / **摩天轮=两人的沉默**）
   2. **一个刻意反差装置**：调式/节拍/配器互相错开（**Dorian vs Mixolydian vs e→G 转调**；**36 vs 24 cpm**；**排笛 vs 古筝+尺八 vs 钢琴**）
   3. **一个叙事钩子=一句未说完的台词**：**不解决终止**（**停 bVII/停二级/空五度无三音**）、**整曲最轻的沉默段**、**半拍即消失的动机**
   4. **验证器锁调式指纹**：每首的**调式特征音+旋律音序**写进断言（**不只查结构**）」
@@ -256,7 +258,7 @@
 ## §18 四、纯钢琴「完整叙事曲」vs 素描本（2026-08 desk-ember v1→v3） `[VER L243-L254]`
 
 用户要「纯钢琴、完成度高、一种具体情绪弧」（如：**电脑前孤独又热血**）时：
-- ✅ 写 **单曲完整叙事**（`scores/desk-ember.strudel.js`），**不是** `qingya-theme-piano-candidates` 式多候选短段 `[VER L247]`
+- ✅ 写 **单曲完整叙事**（`scores/desk-ember.strudel.js`），**不是** `example-project-theme-piano-candidates` 式多候选短段 `[VER L247]`
 - 织体：**四层** 仅 `gm_piano`——「① **可哼旋律** ② **触感中层**（短 `clip(0.28–0.35)` 中音区不规则抽抽；**用户词「僵尸手在键盘上抽抽」**）③ **内声和弦** ④ **低音**。**v1 只有①③④ 被否；触感层是「好听」关键**」 `[VER L248]`
 - 弧模板：「**抽（先出手）→ 主题 → 硬撑 → 爬坡（史诗预备）→ 热血 → 泄气 → 还坐着 → 尾**」 `[VER L249]`
 - 「**热血 ≠ 欢呼：胸口发烫；泄气必须明显更薄**」 `[VER L250]`
@@ -274,9 +276,9 @@
 §15（迟到通知核对 = 通用 agent 纪律）。
 - **引擎特定（只在 Strudel 语境成立，合并时必须留上下文标签）**：`setcpm`、`arrange([N, seg])`、`slow(N)`、`~`/尖括号/方括号/`!`、`queryArc`、`hasOnset()`、`mini()`、`transpiler`、`gm_*` 音色名、`.clip()`/`.release()`、`--velmode/--velmult/--humanize/--fsgain/--cpm/--cycles`、`fluidsynth -F`、`strudel_to_midi.py`、`export_events.mjs`、
 `verify/lib.mjs`、`npm test` 链。
-- **项目特定称呼（照抄，不得替换）**：曲名/批次 `qingya-village-v8`、`v8`、`v7`、`v1→v7`、`qingya-title`、`qingya-theme-piano-candidates`、`havatry`（夜灯/赶集）、`desk-ember`、`next-teaegg`、`next-sisheng`、`j-new-bud`、`j-green-train`、`j-red-thread`、`newtheme-*`、`havatry-yedeng/yunian`、`qingtian`/`qingtian-v2`、`taste-B`、`E3`、
-`hongsheng`、`next-weishan`、《归途》、`credits`、`hahaha`；人名/角色 `绯樱`（曲子代号）、`用户本人`、`角色甲`、`角色乙`；路径 ``<资产根>`\`（`scores/`、`verify/`、`pipeline/`、`output/`、`reference/midi-theory/`、`music-basics.md`）；`probe_toaster*.mjs`、`probe_sakura_full`、`verify/probe_v7_returns.mjs`。
-- **`RENPY` 侧待确认**：本门全部阈值与脚本以 Strudel/Node/Python 工作区为宿主，合并成 renpy-music 技能时需重新指认宿主路径与可执行入口（``<资产根>`\verify` 为原宿主，属**青芽项目**）。
+- **项目特定称呼（照抄，不得替换）**：曲名/批次 `example-project-village-v8`、`v8`、`v7`、`v1→v7`、`example-project-title`、`example-project-theme-piano-candidates`、`havatry`（夜灯/赶集）、`desk-ember`、`next-teaegg`、`next-sisheng`、`j-new-bud`、`j-green-train`、`j-red-thread`、`newtheme-*`、`havatry-yedeng/yunian`、`qingtian`/`qingtian-v2`、`taste-B`、`E3`、
+`character-a`、`next-character-b`、《某项目》、`credits`、`hahaha`；人名/角色 `某作品`、`用户`、`协作者A`、`协作者B`；路径 `<资产根>\`（`scores/`、`verify/`、`pipeline/`、`output/`、`reference/midi-theory/`、`music-basics.md`）；`probe_toaster*.mjs`、`probe_sakura_full`、`verify/probe_v7_returns.mjs`。
+- **`RENPY` 侧待确认**：本门全部阈值与脚本以 Strudel/Node/Python 工作区为宿主，合并成 renpy-music 技能时需重新指认宿主路径与可执行入口（`<资产根>\verify` 为原宿主，属**某项目**）。
 
 ---
 
@@ -317,29 +319,31 @@
 
 ## §20 验证与审计脚本工具册（5 个脚本，逐个：用途 / CLI / 依赖 / 全部数值常数 / 已知局限）
 
+> **2026-12-10 版本注记**：本节的字节/行数与 `[S-xx Lnn]` 行号锚点来自 2026-09-21 快照；脚本之后加固过，行号会漂。各条标题已更新为现行尺寸，实质性漂移已按现行源码修正（wav_health 必须显式给目录、setcpm/toMidi 正则）。现行 19 件全量清单见 12 册 §10。
+
 > 转录策略：**脚本正文不做逐行转录**（合并时应整文件复制，逐行转录反而引入抄错风险）；此处**逐字转录文件头注释与全部数值常数、正则、阈值、输出列名**，并给出可执行 CLI。
 
-### §20.1 `strudel__velocity_audit.mjs`（S-VA，4566B/79 行）— 全库力度审计
+### §20.1 `strudel__velocity_audit.mjs`（S-VA，5391B/93 行）— 全库力度审计
 - **用途**（头注释原样）：「**全库力度审计 + 分档抬升建议（2026-08-23 修订版）**」`[S-VA L2]`；「输出：每首**平均力度(=mean gain×127)/最响力度/弱音占比/音色数 + 渲染抬升分档建议 + 截尾守卫**」`[L8]`
 - **CLI（⚠️ 位置敏感，头注释自带）** `[S-VA L3-L7]`：
   ```
-  Copy-Item <本文件> `<资产根>`\verify\   →  cd `<资产根>`\verify
+  Copy-Item <本文件> <资产根>\verify\   →  cd <资产根>\verify
   node strudel__velocity_audit.mjs [scores目录，默认 ../scores]
   ```
   「⚠️ **Node 按脚本父目录链解析 @strudel/*，不是按 cwd**」；「（从 skills 原目录直接跑 = **ERR_MODULE_NOT_FOUND**，2026-08-23 实测）」
 - **依赖**：`fs`、`vm`、`@strudel/core`、`@strudel/mini`、`await import('@strudel/transpiler')` `[S-VA L15-L20]` → **需 node_modules 可解析 @strudel**（区别于其余三个纯文本扫描脚本）
 - **基线与分档（代码内常数）** `[S-VA L9-L11, L40-L45, L76]`：「**用户已认可曲目平均力度 36–46 为健康区间；13–26 = "耳语力度"**（SoundFont 极弱采样层：发闷发虚无泛音 = 曲子听着像 demo 的**物理根因**）」；`tier()`：`avgVel<=34 → '--velmode piecewise'`、`<=45 → '--velmult 1.2'`、`<=55 → '--velmult 1.1'`、否则 `跳过（力度已健康）`；汇总行「共 N 首，其中**耳语级(≤34) X 首**。健康区间 36–46」
 - **修订说明（⚠️ 取代旧版手工参数表）** `[S-VA L12-L14]`：「**旧版要求传入手工 table.json——本次事故证明手工参数表会过期（8 首表值错误，其中 cpm 错 = 整首速度错）。本版直接从谱面源码解析 `setcpm()` 与 `arrange()` 段长，并顺手跑截尾守卫（checkTruncation 同款逻辑）**」
-- **解析常数** `[S-VA L33-L38]`：`scoreParams()` 用 `/setcpm\((\d+)\)/`（**仅整数、不容空格**）与 `/arrange\(([\s\S]*)\)\s*$/` + `/\[\s*(\d+)\s*,/g` 求总；标注「**唯一可信来源，不信任何手工表**」→ 与 S-AS/S-AR/S-PMB 的正则不一致，见 §21-C-7
+- **解析常数** `[S-VA L33-L38]`：`scoreParams()` 用 `/setcpm\(([\d.]+)\)/`（**容小数、不容前空格**）与 `/arrange\(([\s\S]*)\)\s*$/` + `/\[\s*(\d+)\s*,/g` 求总；标注「**唯一可信来源，不信任何手工表**」→ 与 S-AS/S-AR/S-PMB 的正则不一致，见 §21-C-7
 - **loadEvents 实现细节（两处 ⚠️ 坑）** `[S-VA L22-L30]`：`const m = (str, _loc) => mini(str); // ⚠️ **忽略第二参数，否则幽灵音**`；`ctx = vm.createContext({...core, m, setcpm: () => {}})`（**setcpm 在 ctx 里是空函数**）；`if (!whole || typeof whole.queryArc !== 'function') throw new Error('${file} 不是 Pattern')`；
 **`return whole.queryArc(0, total)` 未 `.filter(e => e.hasOnset())`** → 与 §10（`VER L139`）矛盾，见 §21-C-6
 - **度量式** `[S-VA L58-L64]`：`avgVel = round(mean(gain)*127)`；`maxVel = round(max(gain)*127)`；`weak = round(100 * count(gain < 0.25)/n)`；`sounds = new Set(e.value.s).size`；`secs = total/cpm*60`；`density = (ev.length/secs).toFixed(1)`；缺 `gain` 时按 **1** 计（`e.value.gain ?? 1`）
 - **输出** `[S-VA L71]`：列头 `曲名 / cpm / 总长 / 平均力度 / 最响 / 弱音占比 / 音色 / 密度(/s) / 抬升建议`；按 `avgVel` **升序排序** `[L70]`；无 setcpm/arrange → `console.error('⚠️ ${name}: 无 setcpm/arrange，跳过')`；抛错 → `❌ ${name}: ${err.message.slice(0,100)}`
 - **收尾提示两行（原样）** `[S-VA L77-L78]`：「耳语级曲目修复：**渲染加对应抬升参数 + `--humanize 0.3` + `--fsgain 1.8`，谱面音符一律不动**。」「⚠️ **用户耳朵已验收的曲目（定稿/指定保留）整批跳过，不参与抬升**。」
 
-### §20.2 `strudel__audit_scores.mjs`（S-AS，5417B/116 行）— 全库谱面音乐性体检（旋律声部量化）
+### §20.2 `strudel__audit_scores.mjs`（S-AS，5813B/123 行）— 全库谱面音乐性体检（旋律声部量化）
 - **用途**：「对每份谱子**无头加载，按音色分声部，量化旋律性指标，输出 TSV 分诊表**」`[S-AS L1-L3]`
-- **CLI**：「**复制到 ``<资产根>`\verify\` 下运行 `node strudel__audit_scores.mjs`**」`[L2]`；`const SCORES = '../scores'` `[L12]`（**路径硬编码为相对 `../scores`，无 argv 覆盖**）
+- **CLI**：「**复制到 `<资产根>\verify\` 下运行 `node strudel__audit_scores.mjs`**」`[L2]`；`const SCORES = '../scores'` `[L12]`（**路径硬编码为相对 `../scores`，无 argv 覆盖**）
 - **依赖**：`fs` + **`import { loadEvents } from './lib.mjs'`** → **依赖 @strudel（经 lib.mjs）**，故必须放在能解析 @strudel 的目录 `[L10]`；无 argv 参数
 - **判据（头注释原样，"探针实测校准，非猜"）** `[S-AS L4-L8]`：「**旋律声部 = 单音顶层线：音域5-30半音、密度0.8-6音/小节、级进率≥30%、有长音或气口**；**琶音墙 = ≥7音/小节 且 几乎无长音**；**和声垫 = 同begin≥3音堆叠占多数**」；「⚠️ **已知盲区：打击乐旋律（木鱼）/低音承载主题（contrabass）会被标"旋律"但非真顶层线，看 detail 列**」
 - **`classify()` 的精确数字（只存在于代码，SKILL §1.12 文字版无这些）** `[S-AS L73-L81]`：
@@ -352,11 +356,11 @@
 - **参数解析**：`parseMeta` 正则 `/setcpm\(\s*([\d.]+)/`（**容空格、容小数**）、`/\[\s*(\d+)\s*,/g`；**`const T = total ?? 16`**（无 arrange 时兜底 16 cycles）`[L14-L21, L90]`
 - **输出** `[S-AS L84, L107-L113]`：TSV 列 `file / cpm / cycles / dur_s / events / melodyVoices / melodyDetail / arpVoices / padVoices / maxGapAll / status`；`status ∈ HAS_MELODY / MEL_WEAK / NO_MELODY`；`dur = round(T/cpm*60)`；`melodyDetail` 形如 `piano(域X,级Y,长Z,气W)`，无 MELODY 时回落为 `<声部>(mel-ish)`；
 加载失败 → `LOAD_ERR:${msg.slice(0,60)}`
-- **`toMidi` 常数**：`SEMI = {c:0,d:2,e:4,f:5,g:7,a:9,b:11}`、`/^([a-gA-G])([b#]*)(-?\d+)$/`、`(octave+1)*12 + pc` `[L23-L31]`（**不识别德式 `s`**，与 `VER L35` 修正正则口径不同，登记于 §21-C-8 附注）
+- **`toMidi` 常数**：`SEMI = {c:0,d:2,e:4,f:5,g:7,a:9,b:11}`、`/^([a-gA-G])([#bs]?)(-?\d+)$/`、`(octave+1)*12 + pc`（**支持单个升降号，含德式 `s`**；双升降 `##`/`bb` 仍不接受，登记于 §21-C-8 附注）
 
-### §20.3 `strudel__audit_returns.mjs`（S-AR，5073B/110 行）— 跨段落主题回归率
+### §20.3 `strudel__audit_returns.mjs`（S-AR，5602B/118 行）— 跨段落主题回归率
 - **用途**：「**跨段落主题回归率（完成感的核心结构指标）**」`[S-AR L1]`；「原理：**有完成感的曲子，主题会跨段落回归（原样/移调/变奏）**」`[L3]`；「方法：**按 arrange 段长切时间轴 → 每段取旋律线（排除打击乐/低音/和弦墙）→ 音程序列（移调不变）→ 段间归一化相似度聚类 → 回归率**」`[L4-L5]`
-- **CLI**：「**复制到 ``<资产根>`\verify\` 下运行 `node strudel__audit_returns.mjs`（依赖 @strudel + lib.mjs）**」`[L2]`；`const SCORES = '../scores'`（硬编码）`[L12]`
+- **CLI**：「**复制到 `<资产根>\verify\` 下运行 `node strudel__audit_returns.mjs`（依赖 @strudel + lib.mjs）**」`[L2]`；`const SCORES = '../scores'`（硬编码）`[L12]`
 - **判定阈值** `[S-AR L103-L104]`：`returnRatio = +(bestFam/melodic).toFixed(2)`；`>= 0.6 → JOURNEY`；`>= 0.4 → PARTIAL`；否则 `PARADE`
 - **聚类常数与细节** `[S-AR L29-L46, L53-L72, L87-L99]`：
   - 旋律线提取 `segLead()`：排除鼓（`DRUM` 正则白名单见下）与 `['bd','sd','hh','oh']`；**`m < 45` 排除超低音**；按 `begin.toFixed(4)` 归槽，**丢弃 `ns.length >= 3` 的槽（和弦墙）**，每槽取 `Math.max(...ns)`
@@ -367,20 +371,20 @@
 - **⚠️ 已知局限（头注释原样）** `[S-AR L6-L8]`：「厚配器曲**假阴性**——"**每槽取最高音**"会被比主题**更高更密的装饰层（竖琴琶音/钟琴）**污染，**v7 这种教科书主题循环曲会被误判 PARADE**。**厚配器曲结果只当参考；薄配器曲判定可信**。**校准用例：v7 应判 JOURNEY**。」
 - **输出**：TSV `file / segs / melodicSegs / bestFamily / returnRatio / verdict` `[L74]`
 
-### §20.4 `strudel__probe_mood_bias.mjs`（S-PMB，1828B/31 行）— 全库情绪偏差普查
+### §20.4 `strudel__probe_mood_bias.mjs`（S-PMB，1846B/30 行）— 全库情绪偏差普查
 - **用途**：「**全库情绪偏差普查：验证"都慢慢的丧丧的"**」；「从**谱面注释提取调式（大调/小调）**，从 **`setcpm` 提取速度**」`[S-PMB L1-L2]`
-- **CLI**：「复制到工作区（如 **``<资产根>`/verify/`**）跑 `node strudel__probe_mood_bias.mjs`」`[L3]`；「⚠️ 依赖相对路径 **`../scores`**」（`readdirSync('../scores')`，硬编码，无 argv）`[L4, L9]`
+- **CLI**：「复制到工作区（如 **`<资产根>/verify/`**）跑 `node strudel__probe_mood_bias.mjs`」`[L3]`；「⚠️ 依赖相对路径 **`../scores`**」（`readdirSync('../scores')`，硬编码，无 argv）`[L4, L9]`
 - **依赖**：**仅 `fs`，无 @strudel、无 lib.mjs** → 与 SKILL §1.12 第 4 项「纯文件扫描无 @strudel 依赖」一致，是三件审计脚本中唯一可随处跑的 `[L8]`
 - **调式判读规则（重要细节）** `[S-PMB L14-L23]`：只取**文件头 1500 字符**（`src.slice(0, 1500)`）；`/小调/` 与 `/大调/` **首次出现位置先后定起调**；注释原文理由：「**注释里常同时出现"转大调"，以首个出现的调性描述为准**」；两者皆无 → `mood='?'`、计入 `unknown`
 - **慢速判据**：`Number(cpm) <= 32` 计慢速 `[L27]`
 - **输出**：`总计 N 首 | 小调起 x | 大调起 y | 未标注 z`；`速度 ≤32cpm（慢速）: slow / total`；表 `file⇥cpm⇥mood` `[L26-L30]`
 - **判读与实测数（头注释原样）** `[S-PMB L6-L7]`：「用户抱怨"慢丧"时**拿硬数据回应**；注意**慢速偏差可能比小调偏差更深**（**2026-08-24 实测 69 首：小调起仅 17 首，但 61% ≤32cpm——大调曲也一样慢**）」→ 69 与 SKILL/`strudel__wav_health.py` 的 68 冲突，见 §21-C-5
 
-### §20.5 `strudel__wav_health.py`（S-WH，2679B/64 行）— 批量 WAV 体检
+### §20.5 `strudel__wav_health.py`（S-WH，3315B/78 行）— 批量 WAV 体检
 - **用途（docstring 原样）**：「**批量 WAV 体检：时长/峰值/响度/静音占比/削波占比**」`[S-WH L2]`
-- **CLI**：`python strudel__wav_health.py <dir>`（「**扫目录下所有 .wav，输出 TSV**」；`<dir>` 省略时为 `.`）`[L3, L58]`
+- **CLI**：`python strudel__wav_health.py <dir>`（「**扫目录下所有 .wav，输出 TSV**」；**必须显式给目录**，省略或目录不存在/无 .wav → 退出码 1；任一行 FAIL/READ_ERROR/UNSUP_WIDTH → 退出码 1）
 - **依赖**：**仅标准库 `wave, struct, sys, os, math`**（**无 numpy、无第三方**），Python 3（f-string）
-- **判读基线（docstring 原样）** `[S-WH L4-L5]`：「**无削波(clip_pct=0)；`silence_pct>20` 先查谱面注释确认是否设计性留白再标异常**」「**工作区副本: ``<资产根>`\pipeline\strudel__wav_health.py`（2026-08-24 全库 68 首实测全绿）**」→ 68 vs 69 冲突，见 §21-C-5
+- **判读基线（docstring 原样）** `[S-WH L4-L5]`：「**无削波(clip_pct=0)；`silence_pct>20` 先查谱面注释确认是否设计性留白再标异常**」「**工作区副本: `<资产根>\pipeline\wav_health.py`（2026-08-24 全库 68 首实测全绿；技能副本 3315 B 为加固后新版）**」→ 68 vs 69 冲突，见 §21-C-5
 - **采样宽度支持** `[L17-L30]`：**24-bit（scale=8388608.0，手写 3 字节小端补码转换 `v >= 0x800000 → v -= 0x1000000`）** 与 **16-bit（`struct` 格式 `<{nframes*nch}h`，scale=32768.0）**；其他宽度 → `UNSUP_WIDTH:{sw}`；打开失败 → `READ_ERROR:{ex}`
 - **全部阈值常数** `[L33-L53]`：
   - `peak = max(abs(s))/scale`
@@ -407,19 +411,19 @@
 
 ### C-6 `strudel__velocity_audit.mjs` 自带的 `loadEvents()` 未过滤 onset 碎片【裁决→ 13 册】原始登记:·中】
 - 规则方 `[VER L139]`：「`queryArc(...)` 结果**一律 `.filter(e => e.hasOnset())`**——已固化进 **`verify/lib.mjs` 的 `loadEvents()`** 与 `verify/export_events.mjs`」
-- 违例方 `[S-VA L22-L30]`：`strudel__velocity_audit.mjs` 内**自带本地 `loadEvents()`**，末行 `return whole.queryArc(0, total)`——**无 hasOnset 过滤，也不 import lib.mjs**
+- 违例方 `[S-VA]`：`strudel__velocity_audit.mjs` 内**自带本地 `loadEvents()`**，末行 `return whole.queryArc(0, total)`——**无 hasOnset 过滤，也不 import lib.mjs**
 - 影响面：`avgVel/maxVel/weak/sounds/density` 全部基于**含碎片的事件集**；跨界长音曲子的**密度与事件数会被放大**（碎片 gain 与原音相同，故对 avgVel 影响小、对 density/弱音占比影响随碎片比例）。修法二选一：给本地 loadEvents 补过滤，或改 `import { loadEvents } from './lib.mjs'`（后者还需把 @strudel 解析依赖一并满足）。合并时须显式决策并写进新技能。
 
 ### C-7 `setcpm` 解析正则三个版本【裁决→ 13 册】原始登记:·中】
-- `[S-VA L34]`：`/setcpm\((\d+)\)/` —— **仅整数**，**不容 `setcpm( 34 )` 与 `setcpm(34.5)`**
+- `[S-VA]`：`/setcpm\(([\d.]+)\)/` —— **容小数**，**不容 `setcpm( 34 )` 的前空格**
 - `[S-AS L15]` / `[S-AR L24]` / `[S-PMB L15]`：`/setcpm\(\s*([\d.]+)/` —— **容前空格与小数**
-- 影响：同一份谱在 velocity_audit 里可能被判「无 setcpm/arrange，跳过」`[S-VA L55]`，却在另外三件里正常出数 → **两表曲数不等**会被误读为"漏渲染"。合并时统一为一个解析器（建议 `[\d.]+` 版），并保留 velocity_audit 的"跳过必报警"行为。
+- 影响：同一份谱在 velocity_audit 里可能被判「无 setcpm/arrange，跳过」`[S-VA]`，却在另外三件里正常出数 → **两表曲数不等**会被误读为"漏渲染"。合并时统一为一个解析器（建议 `[\d.]+` 版），并保留 velocity_audit 的"跳过必报警"行为。
 
 ### C-8 note 合法性正则同文件三种写法【裁决→ 13 册】原始登记:·低（已有权威结论）】
 - `[VER L33]`（清单第 1 条，未随修正更新）：`^([a-gA-G][#b]?-?\d+|\d+)$`
 - `[VER L35]`（自称"我们库里的"旧版）：`^([a-gA-G][#b]?-?\d+)$`
 - `[VER L35]`（**修正版，权威**）：`^([a-gA-G][#bs]?-?\d+|\d+(\.\d+)?)$` —— 理由：德式升号 `cs3/fs4/gs5`，**probe_sakura_full 首跑误报 13 个**
-- 合并指令：以**第三种**为准并把第一种从清单里改掉；附注 `strudel__audit_scores.mjs` 的 `toMidi` 正则 `/^([a-gA-G])([b#]*)(-?\d+)$/` **不含 `s`**，德式记法谱子喂进去会得 `NaN` 被丢弃 `[S-AS L24-L31, L39]` → 静默漏检而非误报，需一并补 `s`。
+- 合并指令：以**第三种**为准并把第一种从清单里改掉；附注 `strudel__audit_scores.mjs` 的 `toMidi` 正则现为 `/^([a-gA-G])([#bs]?)(-?\d+)$/`，**已含 `s`**；但它只收**单个**升降号，`##`/`bb` 之类仍会得 `NaN` 被静默丢弃 → 漏检范围缩窄但未归零。
 
 ### C-3 低音下限：A1 地板 vs 深低音 c1/g0/a0【裁决→ 13 册】
 - 甲方 `[VER L67]`：「**写曲预防：低音线默认不低于 A1（55Hz）**用 cello/pizz；需要更低先查上限表或跑探针」；`[VER L63]` 实测下限「**cello/pizz A1 起干净**、`gm_acoustic_bass` **E1 起**、`gm_contrabass` **D1–E1 可用但有洞**」

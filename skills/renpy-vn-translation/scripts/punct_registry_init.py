@@ -328,7 +328,7 @@ SKILL_ROOT = os.path.realpath(os.path.normpath(os.path.join(HERE, "..", "..")))
 
 
 def _canon(p):
-    r"""规范化到可比较形态：剥 MS-DOS 长路径前缀（问号式）与 unicode 路径前缀、展开 ~、realpath、统一大小写与分隔符。
+    r"""规范化到可比较形态：剥 \\?\ 与 \\unicode\ 前缀、展开 ~、realpath、统一大小写与分隔符。
     已知上限（GA-3 实测登记，不假装防住）：硬链接指向树内真身在纯 stdlib 下不可判；
     8.3 短名（本机 AGENTS~1 确实存在）与 junction 依赖系统调用，realpath 覆盖不到的那部分算残余风险。"""
     s = os.path.expanduser(p)

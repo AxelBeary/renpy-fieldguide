@@ -1,8 +1,8 @@
-# screen 配方速查（沙盒里跑通过的现成写法）
+# 商业包验证配方速查（screen 侧，来源：24 号报告 U 系配方 + B 队沙盒验证）
 
-> 每条配方只写方法与判据、不抄任何现成作品的内容，均在沙盒里跑过（init 断言 + lint 双层，无人值守可判定）。
+> 配方抽象自闭源商业包（只取方法不取内容，来源包逐条标注），经沙盒验证（init 断言 + lint 双层，无人值守可判定）。
 > 状态标注：✅=已实证（注明验证层）；❓=需真机/交互的部分，逐条注明卡点；其余未验证配方（U8/U11 等）在提案档，未落本技能。
-> 详细验证表与来源脚本属内部记录，未随库公开。
+
 
 ## 范式 A · register_shader + ATL uniform（U1，SH 手法）
 
@@ -26,7 +26,7 @@ transform tear_tf:
     u_shift (0.03 if shader_debug else 0.012)   # 调试 uniform 三元式：全局变量一键开
 ```
 
-- 机制链（源码级）：注册进 shader_part 注册表 [SDK:gl2/gl2shadercache.py:89]；非 private uniform 经 [SDK:gl2/gl2shadercache.py:167-168] → [SDK:display/transform.py:1321-1335] `add_uniform→add_property` 登记为 ATL 合法属性。
+- 机制链（源码级）：注册进 shader_part 注册表 [SDK:gl2/gl2shadercache.py:510]；非 private uniform 经 [SDK:gl2/gl2shadercache.py:628-629] → [SDK:display/transform.py:1427-1441] `add_uniform→add_property` 登记为 ATL 合法属性。
 - ❓ 推断项（未实测）：跳过 register_shader 直接在 ATL 写 `u_xxx` 应报 unknown property。
 - 验证：✅ B2 init 断言 4/4（注册/类型/uniform/ATL 登记）+ lint ATL 编译通过。来源：SH graphics/shaders.rpy 与 scripts/_day_1/script.rpy:203-272（调试三元式手法）。
 
@@ -39,7 +39,7 @@ python early:
 ```
 
 - screen 内裸写 `virtual_keyboard` 一行，当原生语句用。
-- **执行体 = 同名 screen**：注册名缺省就是它要 use 的 screen 名（[SDK:sl2/slparser.py:1043-1130]：`screen` 参数缺省=`name`，`parse` 返回 `SLCustomUse(screen=…)`）——注册后必须提供同名 screen 提供内容，这是"注册名 = 同名 screen 的语法糖 use"。
+- **执行体 = 同名 screen**：注册名缺省就是它要 use 的 screen 名（[SDK:sl2/slparser.py:1144-1231]：`screen` 参数缺省=`name`，`parse` 返回 `SLCustomUse(screen=…)`）——注册后必须提供同名 screen 提供内容，这是"注册名 = 同名 screen 的语法糖 use"。
 - 未注册就在 screen 里写该名 → 编译报 unknown statement，lint 即拦。
 - 验证：✅ B2 lint 零错 + 机制一手确认。来源：SH 01virtual_keyboard.rpy。
 
@@ -120,6 +120,7 @@ screen notes():
             text notes_data[current]
 ```
 
+init python 大字典即内容源：键即目录按钮、值即正文，一个 screen 服务全部条目。来源：饲养染的30 DAYS screens.rpy:753-860。
 
 ### U6 · 同模板 HUD 屏群 + show/hide 手动生命周期 ✅代码面（dissolve 转场视觉 ❓）
 
@@ -184,7 +185,7 @@ textbutton "说明" action NullAction() alternate Notify("长按提示内容")
 
 ## 玩法界面（背包 / 拖放 / 搜索 / 任务面板 / 地图导航）→ 一律先查技巧卡，别在技能里重写配方
 
-> 这一簇来自 2026-09-22/23 的 lemmasoft Cookbook 与 itch 功能资源调研批蒸馏，**全部只到"源码级 / 正文级"，没跑过引擎**。卡都在 <仓库根>\techniques\，每条结论带行号与验证状态；技能里不复制配方，只做路由，用前按卡里的"最小对照件"自己验一次。
+> 这一簇来自 2026-09-22/23 的 lemmasoft Cookbook 与 itch 功能资源调研批蒸馏，**全部只到"源码级 / 正文级"，没跑过引擎**。能力卡在 `<仓库根>\techniques\`（该仓存在时可按卡名检索，换机器先确认；不存在时以本文件下文配方为准）；每条结论带验证状态，用前按"最小对照件"自己验一次。
 
 
 - `gui--可堆叠背包与商店把玩法编成-item-的-act-字段.md` —— 背包/商店：物品对象带 `act` 字段分派"自用/交易/算钱"，堆叠走"一条一项改数量"，图标格用 `LiveComposite` 合成数量角标
@@ -202,4 +203,4 @@ textbutton "说明" action NullAction() alternate Notify("长按提示内容")
 - `minigame--实时玩法必须主动续帧-renpy-默认有变化才重绘.md` —— 实时玩法必须主动续帧 + "每帧固定增量"等于速度正比刷新率（时基要用 `st`）
 - `minigame--CDM的self上存Render会在存档与回滚序列化时必炸.md` —— 自定义 displayable 的 `self` 上禁存 `Render`；被禁的是 Render 不是子 displayable（不写 `visit()` 会同时丢图片预测与 `per_interact`）
 
-**为什么放这儿**：这些能力面（可堆叠背包、拖放收口、按译名过滤搜索、任务三层对象、网格几何/寻路/视线）在本技能的 `actions-values.md` / `custom-displayables.md` 里原本零覆盖，而它们的正确做法与引擎默认行为差异很大（例如拖放回调返回非空即结束交互、`snap` 只给视觉终点不管判定、`dict.keys()` 视图在 Py3 不可下标），凭手感写会静默出错。来源与裁决过程见 `（未公开的内部台账）` §十四。
+**为什么放这儿**：这些能力面（可堆叠背包、拖放收口、按译名过滤搜索、任务三层对象、网格几何/寻路/视线）在本技能的 `actions-values.md` / `custom-displayables.md` 里原本零覆盖，而它们的正确做法与引擎默认行为差异很大（例如拖放回调返回非空即结束交互、`snap` 只给视觉终点不管判定、`dict.keys()` 视图在 Py3 不可下标），凭手感写会静默出错。

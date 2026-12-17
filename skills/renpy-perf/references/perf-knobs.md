@@ -1,7 +1,7 @@
 # config 性能旋钮与图像加载诊断
 
 触发条件：要调性能参数、适配低配/Web/移动端，或定位"首次出现立绘卡顿"。
-适用范围：Ren'Py 8.x（8.5.3 SDK 实测），Python 3 侧操作。
+适用范围：Ren'Py 8.x（8.6.2 SDK 复核；部分实测记录沿用 8.5.3），Python 3 侧操作。
 失效条件：引擎大版本改动渲染管线时全部重测 ｜ 复核到期：SDK 版本绑定。
 
 ---
@@ -26,7 +26,7 @@
 | `predict_callbacks` | [] | 预测阶段回调 | 不得有副作用 |
 | `expensive_predict_callbacks` | [] | 昂贵预测回调（只跑一次） | 含大量图预测时 |
 | `predict_screens` | True | 是否预测 screen | 大量 screen 关此省内存 |
-| `conditionswitch_predict_all` | **False**（8.5.3 一手核 `renpy/config.py`） | 开启后才全预测 ConditionSwitch 各分支 | 默认只预测当前项；**要消切换时的首次显示卡顿才开它**，代价是所有分支都被预测一遍 |
+| `conditionswitch_predict_all` | **False**（8.6.2 一手核 `renpy/config.py`） | 开启后才全预测 ConditionSwitch 各分支 | 默认只预测当前项；**要消切换时的首次显示卡顿才开它**，代价是所有分支都被预测一遍 |
 | `debug_prediction` | False | 打开预测调试 | 仅开发期 |
 
 ### Mipmap / 纹理
@@ -69,11 +69,11 @@
 # 运行后生成 image_cache.txt
 ```
 
-`[SDK:renpy/arguments.py:221-235]` ✅一手
+`[SDK:renpy/arguments.py:217-231]` ✅一手
 
 ### 运行期查询
 
-- `renpy.get_image_load_log()` → 返回图像加载历史列表 `[SDK:renpy/exports/displayexports.py:1141]`
+- `renpy.get_image_load_log()` → 返回图像加载历史列表 `[SDK:renpy/exports/displayexports.py:1169]`
 - F4 键（developer 模式）→ 打开 `_image_load_log` 屏 `[SDK:renpy/common/_developer/developer.rpym:524]`
 - 显示谁在什么时候被加载、被谁预测、是否被逐出缓存
 

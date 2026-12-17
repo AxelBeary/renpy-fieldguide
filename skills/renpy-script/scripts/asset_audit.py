@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """资产审计：核对 Ren'Py 脚本引用的图像/音频与 assets_map.md、实际文件是否一致。
 
-解析规则（考证自 Ren'Py 8.5 官方文档）：
+解析规则（考证自 Ren'Py 8.6.2 官方文档）：
 - 图像：显式 `image 名 = "路径"` 声明优先；路径相对 game/ 查找，找不到再查 game/images/。
   game/images/ 自动定义名 = 文件名去扩展名强制小写（子目录名不并入，文件名中的空格保留）。
   ⚠️ 多词引用名（`bg dock night`）不会从下划线文件名（`dock_night.png`）自动解析——必须显式声明，

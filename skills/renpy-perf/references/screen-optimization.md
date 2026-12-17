@@ -82,7 +82,7 @@ class MyAction(Action):
 | `not_const` | `pyanalysis.py:205` | 标记非常量 |
 | `pure` | `pyanalysis.py:223` | 标记纯函数 |
 
-`[SDK:renpy/pyanalysis.py]`、`[SDK:renpy/exports/__init__.py:223-226]` ✅一手
+`[SDK:renpy/pyanalysis.py]`、`[SDK:renpy/exports/__init__.py:226-229]` ✅一手
 
 ---
 
@@ -102,5 +102,5 @@ class MyAction(Action):
 ## 注意事项
 
 - `predict_screens = True` 全局开时，每帧会预测所有注册的 screen → 大量 screen 时考虑关闭
-- `config.conditionswitch_predict_all` **默认 False**（8.5.3 一手核 `renpy/config.py`）→ 默认只预测当前分支；**要消除 ConditionSwitch 切换时的首次显示卡顿才开它**，代价是把所有分支都预测一遍（分支多且每支含大图时开销显著）。⚠️ 本行原记"默认 True、分支多时关闭"，方向反了，2026-09-22 由 lemmasoft 附件蒸馏批交叉核出并修正
+- `config.conditionswitch_predict_all` **默认 False**（8.6.2 一手核 `renpy/config.py`）→ 默认只预测当前分支；**要消除 ConditionSwitch 切换时的首次显示卡顿才开它**，代价是把所有分支都预测一遍（分支多且每支含大图时开销显著）。⚠️ 本行原记"默认 True、分支多时关闭"，方向反了，2026-09-22 由 lemmasoft 附件蒸馏批交叉核出并修正
 - 装饰性 `add`（纯背景图不需交互）应写 `predict False` 减少预测开销

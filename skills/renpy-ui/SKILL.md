@@ -1,11 +1,11 @@
 ---
 name: renpy-ui
-description: "开发 Ren'Py screen、GUI 与样式；用于新建或修改菜单、存档、设置、对话框、按钮、布局和主题，以及界面报错排查。可改界面代码与资源，布局疑点须实机验证；剧本演出走 renpy-script，素材归位走 renpy-assets，只读体检走 renpy-deep-scan。"
+description: "开发 Ren'Py 界面：新建或修改 screen、GUI 变量与样式、菜单/存档/设置/对话框/按钮/布局/主题，排查界面报错。可改界面代码与图片资源；布局结论须实机验证。剧本演出走 renpy-script，素材归位走 renpy-assets，只读体检走 renpy-deep-scan。"
 ---
 
 # renpy-ui — Ren'Py 界面开发
 
-> 语法基于 Ren'Py 8.5 官方文档考证。目标版本锚定 **Ren'Py 8.x（Python 3）**。
+> 语法依据 Ren'Py 8.x（Python 3）官方文档与 8.5 引擎源码核实。
 
 ## 何时使用
 
@@ -31,7 +31,7 @@ description: "开发 Ren'Py screen、GUI 与样式；用于新建或修改菜单
 - 样式不生效/要定义 style → 读 [references/styles-gui.md](references/styles-gui.md)
 - 定制 say/choice/主菜单/存档等特殊界面 → 读 [references/special-screens.md](references/special-screens.md)
 - 自定义 displayable/实时渲染小游戏（CDM、SpriteManager、shader 挂接、续帧） → 读 [references/custom-displayables.md](references/custom-displayables.md)
-- 要现成、已在沙盒里跑通的界面配方（shader 应用/自定义语句/单选互斥/图鉴/tooltip/黑边/译文弹性等） → 读 [references/commercial-recipes.md](references/commercial-recipes.md)
+- 要商业包验证过的现成界面配方（shader 应用/自定义语句/单选互斥/图鉴/tooltip/黑边/译文弹性等） → 读 [references/commercial-recipes.md](references/commercial-recipes.md)
 - 界面改了不刷新／`use` 传参后看不到外层变量／屏变量自省 → 读 [references/screen-mechanics.md](references/screen-mechanics.md)
 - 焦点归谁／方向键导航序／Viewport 滚出可见区点不到／rpytest 点击定位 → 读 [references/focus-navigation-input.md](references/focus-navigation-input.md)
 - 改主题要覆盖到哪一层／官方系统屏积木 `_layout` 四套轨与模板 `screens.rpy` → 读 [references/official-layout-anatomy.md](references/official-layout-anatomy.md)
@@ -46,10 +46,10 @@ description: "开发 Ren'Py screen、GUI 与样式；用于新建或修改菜单
 5. 组件属性名是封闭集合，不确定就去参考文档查，**不要发明属性**。
 6. 生成器在生成器函数里遍历 UI 时行为未定义，screen 作用域内避免用生成器。
 7. `timer 3.0 action Jump("x")` 的秒数是**位置参数**，`key "K_RETURN"` 的按键名是位置参数——别写成 `time=3.0`。
-8. Python 3 语法：`print()` 必须带括号；禁 `xrange`/`iteritems`/`raw_input`。⚠️ 这条只管**写新码**；**读老工程时别拿"有 Py2 写法"判死**——引擎编译期有自动改写回退，真判据是语义病（`dict.keys()` 被下标/切片、`list.sort(比较器)`），见 `techniques/engine--Py2老语法在8.x由编译期回退自动改写-排除老件要看语义病不是语法.md`。
+8. Python 3 语法：`print()` 必须带括号；禁 `xrange`/`iteritems`/`raw_input`。这条只管写新码；读老工程时别拿"有 Py2 写法"判死——引擎编译期有自动改写回退，真判据是语义病（`dict.keys()` 被下标/切片、`list.sort(比较器)`）。
 9. 同名 screen/style 重复定义会静默叠加或覆盖，追加代码前先搜项目里是否已有同名定义。
 10. .rpy **顶层裸 `def`/函数调用是非法语句**（lint 报 `expected statement`）——类定义与工具函数必须包进 `init python:` 块（沙盒实测）。
-11. **screen 无参也要写空括号 `screen name():`**——缺参数列表官方 lint 报 `The screen X has not been given a parameter list.`（受 `config.lint_screens_without_parameters` 控制，默认 True）。[SDK:renpy/lint.py:784]、[SDK:renpy/config.py:994]（8.5.3 实测复现）
+11. **screen 无参也要写空括号 `screen name():`**——缺参数列表官方 lint 报 `The screen X has not been given a parameter list.`（受 `config.lint_screens_without_parameters` 控制，默认 True）。[SDK:renpy/lint.py:791]、[SDK:renpy/config.py:1011]（8.5.3 实测复现）
 
 ### 第 4 步：静态检查 + lint
 
@@ -90,5 +90,5 @@ label show_stats:
 ## 界面文案能不能被译
 
 - **可提取形态只有四种**：`_ "字面量"`／`__`／`___`／`_p`，且括号内必须是**字符串字面量**（[SDK:translation/scanstrings.py:33-41]）。`_(some_dict.get(key))`（实参不是字面量）与裸字典字面量 `"文本"` **一律不进骨架**——表现为"骨架里没有这些串"，真因是没包 `_()`，不是引擎不支持。
-- **正解优先级**：① 写成 `_("字面量")`；② 用 `config.translate_additional_strings_callbacks` 回调把运行期字符串喂进扫描（[SDK:config.py:1531-1532]）；③ 自定义语句实现 `get_translation_strings`（菜单 caption 就是引擎自带这条路，[SDK:ast.py:1880-1886]）；④ 兜底才手写 custom_strings.rpy。字体链与语言级字体见 `references/styles-gui.md`。
+- **正解优先级**：① 写成 `_("字面量")`；② 用 `config.translate_additional_strings_callbacks` 回调把运行期字符串喂进扫描（[SDK:config.py:1567-1568]）；③ 自定义语句实现 `get_translation_strings`（菜单 caption 就是引擎自带这条路，[SDK:ast.py:1941-1947]）；④ 兜底才手写 custom_strings.rpy。字体链与语言级字体见 `references/styles-gui.md`。
 - **布局判定不得用静态估算定案**：估宽表推出的溢出只列"疑点"；实际渲染数值走 `renpy-renforge`（bounds/对比度）或 `renpy-visual-scan`（截图判读），报告里把**静态可证**与**必须实机**分开列。

@@ -8,10 +8,10 @@
 //   * a name only in A  -> MIDI render raises KeyError (e.g. gm_acoustic_piano)
 // Only the INTERSECTION is safe for a score that must both play and render.
 //
-// Measured 2026-10-17 on `<资产根>`: A=125, B=50, intersection=49.
+// Measured 2026-10-17 on <资产根>: A=125, B=50, intersection=49.
 //
 // Usage (any cwd):
-//   node strudel__safe_whitelist.mjs --asset-root `<资产根>`
+//   node strudel__safe_whitelist.mjs --asset-root <资产根>
 //   node strudel__safe_whitelist.mjs --gm <gm.mjs> --to-midi <strudel_to_midi.py> --out-json <p> --out-txt <p>
 //
 // Outputs a JSON ({names, neverUse_silentInRepl, neverUse_renderUnbreakable, sources}) and a text card

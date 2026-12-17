@@ -1,7 +1,7 @@
 # Ren'Py 扩展层：改哪类名字会打断哪类既有数据
 
 > **触发条件**：改名对象是 Ren'Py 工程的 label／image 引用名／screen／style／Character 变量／persistent 键／`tl` 译文块，或涉及 `.rpyc`、存档、译文对齐时，动手前必读。
-> **适用范围**：Ren'Py 8.x，锚定本机 SDK 8.5.3（`<RenPySDK>\renpy`，实测 `version 8.5.3.26051504`）；下述每条都有源码位置，非道听途说。**行号仅对本版本有效**，换版本请按函数名定位（`get_translatable_strings`／`create_translate`／`add_from`／`clean_script_files` 这些名字比行号稳）。
+> **适用范围**：Ren'Py 8.x，锚定本机 SDK 8.6.2（`<RenPySDK>\renpy`，实测 `version 8.6.2.26112614`）；下述每条都有源码位置，非道听途说。**行号仅对本版本有效**，换版本请按函数名定位（`get_translatable_strings`／`create_translate`／`add_from`／`clean_script_files` 这些名字比行号稳）。
 > **失效条件**：翻译块 id 机制、`add_from` 命名规则或 `old-game` 约定任一变更即失效｜**复核到期**：绑 SDK 大版本，升级 Ren'Py 时复测。
 
 ## 一、四类名字的四类代价

@@ -1,7 +1,7 @@
 # 自定义 Displayable（CDM）与实时渲染速查（来源：B 队沙盒实测 + 闭源包方法级拆读）
 
 > 证据标注沿用全仓约定：✅一手实测 / 🔧作者建议 / ❓待验证。`[SDK:…]` 给出 `<RenPySDK>\renpy\` 源码行号。
-> 实测引擎：Ren'Py 8.5.3.26051504（lint 零错 + init 自测断言双层，见 （内部取证记录，未随库公开） / （内部取证记录，未随库公开））。
+> 实测引擎：Ren'Py 8.5.3.26051504（lint 零错 + init 自测断言双层）。
 
 ## 类引用真身：SpriteManager / Sprite / Model（✅ lint 启动即炸抓出）
 
@@ -11,9 +11,9 @@ init python 里写 `class X(renpy.SpriteManager)` 直接炸：
 AttributeError: module 'renpy.exports' has no attribute 'SpriteManager'
 ```
 
-- `SpriteManager`/`Sprite` **不是 `renpy.` 模块属性**，真身在 `renpy.display.particle`（类本体 [SDK:display/particle.py:182] `class SpriteManager(Displayable)`）；store 裸名绑定在 [SDK:renpy/defaultstore.py:179-180]。
+- `SpriteManager`/`Sprite` **不是 `renpy.` 模块属性**，真身在 `renpy.display.particle`（类本体 [SDK:display/particle.py:182] `class SpriteManager(Displayable)`）；store 裸名绑定在 [SDK:renpy/defaultstore.py:180-181]。
 - **正确写法**：init python 阶段用全路径 `renpy.display.particle.SpriteManager`；脚本运行期可用裸名 `SpriteManager`。
-- `Model` 同理是 store 裸名（[SDK:renpy/defaultstore.py:186] `Model = renpy.display.model.Model`），init 阶段写全路径 `renpy.display.model.Model`。
+- `Model` 同理是 store 裸名（[SDK:renpy/defaultstore.py:187] `Model = renpy.display.model.Model`），init 阶段写全路径 `renpy.display.model.Model`。
 - ⚠️ 老资料纠错：`<RenPySDK>\renpy\display\minigame.py` 已退化为 28 行桩（[SDK:display/minigame.py:26-27] `def Minigame(...): raise Exception("Minigame is no longer implemented.")`）——凡说"SpriteManager 在 minigame.py"的说法一律过时。
 
 ## CDM 游戏循环最小骨架（✅ bb/bc 样例 lint + init 自测通过）
@@ -36,11 +36,11 @@ init python:
             return [ ... ]               # 子 displayable 列表，供预测加载
 ```
 
-- `renpy.redraw(self, 0)` 续帧：不调用则引擎只在有变化时重绘，动画定格（[SDK:exports/displayexports.py:1018]）。
-- `renpy.timeout(0)`：让 event 立即被触发一次（Pong 官方模式，[SDK:exports/displayexports.py:890]），"条件满足即结束"的收尾通道——在 event 里处理返回值。
-- 非法输入就地吞掉：`raise renpy.IgnoreEvent()`（[SDK:display/core.py:177] `class IgnoreEvent(Exception)`）。
+- `renpy.redraw(self, 0)` 续帧：不调用则引擎只在有变化时重绘，动画定格（[SDK:exports/displayexports.py:1046]）。
+- `renpy.timeout(0)`：让 event 立即被触发一次（Pong 官方模式，[SDK:exports/displayexports.py:918]），"条件满足即结束"的收尾通道——在 event 里处理返回值。
+- 非法输入就地吞掉：`raise renpy.IgnoreEvent()`（[SDK:display/core.py:274] `class IgnoreEvent(Exception)`）。
 - 不走 `call screen` 的入口要自己接 roll-forward 三段式：`renpy.roll_forward_info()`（[SDK:exports/rollbackexports.py:29]）→ `ui.interact(roll_forward=…)` → `renpy.checkpoint(值)`（[SDK:exports/rollbackexports.py:103]）。
-- 进小游戏前 `renpy.free_memory()` 杀纹理/字体缓存（[SDK:exports/displayexports.py:826-837]）。
+- 进小游戏前 `renpy.free_memory()` 杀纹理/字体缓存（[SDK:exports/displayexports.py:854-865]）。
 
 ## self 卫生禁令清单（✅ 一手炸法，bd 实验 1 四轮 lint 均复现）
 

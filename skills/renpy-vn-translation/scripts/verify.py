@@ -4,9 +4,9 @@
 用法: python verify.py <tl_file.rpy> [--same-script zh_TW] [--progress] [--selftest]
       python verify.py --help
 
-两条通道（2026-10-02 依某在制项目审计回馈 v2 补齐）：
+两条通道（2026-10-02 依《某在制项目》审计回馈 v2 补齐）：
   say 通道     `translate <lang> <id>:` 块（正文台词），**槽位＝语句**（一个块可含多条
-               语句，[SDK:translation/__init__.py:337-389]；旧版按块只判首句，
+               语句，[SDK:translation/__init__.py:337-388]；旧版按块只判首句，
                "首句已译、次句仍预填"的块会被整块判成已译）
   strings 通道 `translate <lang> strings:` 里的 old/new 对（菜单/按钮/设置文案），槽位＝对
   —— 旧版第 28 行 `if e['kind'] != 'block': continue` 把 strings 整条通道丢在射程外：
@@ -15,8 +15,8 @@
 
 完成度判据（旧版只认空串，遇预填骨架恒绿＝假绿）：
   引擎 `translate <lang>` **默认把每个槽位预填成源文副本**（filter=null_filter，
-  [SDK:generation.py:565]；strings 侧 `new` 直接写 filter 后的原文
-  [SDK:generation.py:279-284]），只有加 `--empty` 才产空串骨架。
+  [SDK:renpy/translation/generation.py:565]；strings 侧 `new` 直接写 filter 后的原文
+  [SDK:renpy/translation/generation.py:279-284]），只有加 `--empty` 才产空串骨架。
   所以"译文非空"绝不等于"已译"——旧判据在真实骨架上恒真（实测 45,234 槽全预填、
   空串 0 ⇒ 逐文件 434 次调用全 PASS）。v2 判据：**译文逐字节 == 原文 ⇒ 未译**。
   机械豁免（只计数、必须显式报出，绝不计入"已译"）：

@@ -2,7 +2,7 @@
 
 触发条件：要写/改巡检探针（harness）、要决定走构造态还是导航态、截图不落盘或落错位置、游戏秒退无 traceback、语言没切过去
 适用范围：Ren'Py 7.x–8.5.x｜Windows-only（并行发射与存档隔离部分）｜构造态模式；导航态另见 `navigation-mode.md`
-失效条件：引擎把 `renpy.screenshot` 改为走 savedir、或 `RENPY_LANGUAGE` 通路被移除、或 testcase 框架开放给普通脚本 ｜ 复核到期：SDK 版本绑定（本份锚 8.5.3）
+失效条件：引擎把 `renpy.screenshot` 改为走 savedir、或 `RENPY_LANGUAGE` 通路被移除、或 testcase 框架开放给普通脚本 ｜ 复核到期：SDK 版本绑定（本份锚 8.6.2）
 
 ---
 
@@ -16,7 +16,7 @@
 | testcase DSL 支持面 | 读该引擎的 `renpy/test/testparser.py`，看有哪些 `@test_statement(...)` | 导航态能写什么语句 |
 | 是否有内置 screenshot 语句 | 同上，搜 `@test_statement("screenshot")` | 有 → 导航态可白送基线 diff |
 
-**8.5.3 实测结论**（一手，`[SDK:renpy/test/testparser.py:544]`、`[SDK:renpy/test/testast.py:1471]`、`[SDK:renpy/test/testsettings.py:68]`）：
+**8.6.2 源码复核（实测记录 8.5.3）**（一手，`[SDK:renpy/test/testparser.py:585]`、`[SDK:renpy/test/testast.py:1754]`、`[SDK:renpy/test/testsettings.py:74]`）：
 
 - 内置 `screenshot` 是**测试语句**，只能在 `testcase` 块里用，**不能**在普通 label 里用 ⇒ 想要基线回归就必须走导航态
 - 它自带完整基线机制：参考图比对、自动产出 `.new.png` 与 `.diff.png`、可设像素差异阈值、可 crop 局部、支持按版本修订号命名基线（`名字@修订号.png`）
@@ -56,7 +56,7 @@ init python:
 
 **必须**用环境变量 `RENPY_LANGUAGE`，不要自己写配置文件再调 `renpy.change_language()`。
 
-一手依据 `[SDK:renpy/common/00start.rpy:84]`：
+一手依据 `[SDK:renpy/common/00start.rpy:88]`：
 
 ```python
 language = os.environ.get("RENPY_LANGUAGE") or config.language or _preferences.language
@@ -64,7 +64,7 @@ renpy.change_language(language, force=True)
 ```
 
 - 优先级：环境变量 **>** `config.language` **>** 游戏内语言偏好，且是 `force=True` 强制切换
-- 定义在 `init -1600 python`，**调用点在 `label _start` 进主菜单前**（另在 load / after_warp / replay 后各调一次，`[SDK:renpy/common/00start.rpy:119/153/185/217]`）
+- 定义在 `init -1600 python`，**调用点在 `label _start` 进主菜单前**（另在 load / after_warp / replay 后各调一次，`[SDK:renpy/common/00start.rpy:123/157/189/221]`）
 - 因为用的是 `change_language`，`translate python:` 里的字体覆写会一并生效 ⇒ 不需要点任何翻译后的按钮
 
 ⚠️ 生效时机是"进主菜单前"而非 init 期。**后果**：init 期读语言来决定字体/配置的分支不会自动跟着环境变量走，那类覆写**必须**写在 `translate <lang> python:` 块里才可靠。
@@ -85,7 +85,7 @@ label _vsnap:
     $ renpy.screenshot(os.path.join(_SHOT_DIR, "scan_" + _LANG + "_A01_main_menu.png"))
 ```
 
-**禁止**动 `config.savedir` 来改落盘点：在 init 里赋值会导致游戏启动后一秒内退出、无 traceback（`config.savedir` 被引擎内部流程多次引用/覆盖）。存档隔离**必须**用 `--savedir` CLI 参数，一手依据 `[SDK:renpy/main.py:432]`：`if renpy.game.args.savedir: renpy.config.savedir = args.savedir`。
+**禁止**动 `config.savedir` 来改落盘点：在 init 里赋值会导致游戏启动后一秒内退出、无 traceback（`config.savedir` 被引擎内部流程多次引用/覆盖）。存档隔离**必须**用 `--savedir` CLI 参数，一手依据 `[SDK:renpy/main.py:431]`：`if renpy.game.args.savedir: renpy.config.savedir = args.savedir`。
 
 ### 4) 收尾：先写哨兵，再强制退出
 
