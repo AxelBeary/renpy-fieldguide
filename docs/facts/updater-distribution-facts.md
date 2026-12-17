@@ -8,16 +8,17 @@
 > **标注口径**：并行期禁启引擎（契约 §三.1）⇒ 源码静态读数记 ✅，"运行时会/不会"级断言一律 ⚠️/❓。
 > **分工**：`techniques/save--内容补丁装没装用文件是否参与编译表达-init三档建位覆盖对账-build-archive-classify出独立封包.md` 管"封包与本地存在性表达"；
 > 本卡管"更新器眼里的安装态 + 传输与落盘机制"。两卡不重叠，交叉引用在 §六。
+> **2026-12 复核**：本卡锚点/行号已按本机 SDK **8.6.2** 全量重标（`00updater.rpy` 现 1410 行；zsync 通道与 `RPU_UPDATE` 已移除）；保留的 8.5.3 措辞均为历史读数。
 
 ## 〇、八条一页结论
 
-1. **判新旧不看哈希，看版本号等值**：`data["version"] == self.updates[name]["version"]` 相同即跳过 [SDK:renpy/common/00updater.rpy:1030]。
-   **没有 semver 排序** ⇒ 服务端把 version 写成更小的数同样"有更新"（可降级）。强推通道：`force` 入参或 `RENPY_FORCE_UPDATE` 环境变量 [SDK:renpy/common/00updater.rpy:185]。
+1. **判新旧不看哈希，看版本号等值**：`data["version"] == self.updates[name]["version"]` 相同即跳过 [SDK:renpy/common/00updater.rpy:919]。
+   **没有 semver 排序** ⇒ 服务端把 version 写成更小的数同样"有更新"（可降级）。强推通道：`force` 入参或 `RENPY_FORCE_UPDATE` 环境变量 [SDK:renpy/common/00updater.rpy:162]。
 2. **哈希只出现在传输侧**：file list 每段一个 sha256 [SDK:renpy/update/common.py:32]；本地 `update/current.json` **不含哈希也不含尺寸**，只有三类名字数组 [SDK:renpy/update/common.py:277]。
-3. **信任链三条**：ECDSA（`updates.ecdsa`）、旧式 RSA（`.sig` + `renpy_public.pem`）、`rpu_digest`（对 file list 原始字节再算一次 sha256）[SDK:renpy/common/00updater.rpy:464]。
+3. **信任链三条**：ECDSA（`updates.ecdsa`）、旧式 RSA（`.sig` + `renpy_public.pem`）、`rpu_digest`（对 file list 原始字节再算一次 sha256）[SDK:renpy/common/00updater.rpy:423]。
 4. **半成品不删反用**：残留 `*.new.rpu` 被改名为 `*.old.rpu` 当作增量的**数据源** [SDK:renpy/update/update.py:257]。
-5. **删不掉的进 deferred**：`update/deferred.txt`（`R`/`D` 两命令）+ `update/deleted/`；下次启动先 `time.sleep(3)` 再消化 [SDK:renpy/update/deferred.py:124]、[SDK:renpy/update/deferred.py:142]。
-6. **"补丁装没装"还有第二判定**（状态侧，非文件侧）：`update/version.json` 里各模块的 `renpy_version` 前三段与当前引擎不等 ⇒ base 切回原目录，下载目录整体失效 [SDK:renpy/bootstrap.py:189]。
+5. **删不掉的进 deferred**：`update/deferred.txt`（`R`/`D` 两命令）+ `update/deleted/`；下次启动先 `time.sleep(3)` 再消化 [SDK:renpy/update/deferred.py:122]、[SDK:renpy/update/deferred.py:139]。
+6. **"补丁装没装"还有第二判定**（状态侧，非文件侧）：`update/version.json` 里各模块的 `renpy_version` 前三段与当前引擎不等 ⇒ base 切回原目录，下载目录整体失效 [SDK:renpy/bootstrap.py:167]。
 7. **web 分阶下载只在 `variant=='web' and format=='zip'` 生效**；规则三字段、type 只允许三个值、首匹配生效、扩展名另有硬白名单、**视频恒远程且不受该文件控制** [SDK:launcher/game/web.rpy:55]–[SDK:launcher/game/web.rpy:81]。
 8. **派工前提需订正**：`RENPY_UPDATE_*` 家族里只有 `RENPY_UPDATE_SIMULATE` 属更新器；`RENPY_UPDATE_STRINGS`/`RENPY_UPDATE_TRANSLATIONS` 是翻译字符串表回写，与分发无关。更新器侧真名见 §七。
 
@@ -26,12 +27,12 @@
 | 文件 | 内容 | 写入者 | 读取者 | 缺失后果 |
 |---|---|---|---|---|
 | `update/current.json` | `{模块: {directories:[…], files:[…], xbit:[…]}}`，**只有名字** [SDK:renpy/update/common.py:277] | `save_state` [SDK:renpy/common/00updater.rpy:929] | `load_state` [SDK:renpy/common/00updater.rpy:750]、`check_versions` 的左侧 | 空 ⇒ `allow_empty` 为假时报错；等价于"本机什么都没装" |
-| `update/version.json` | 每模块 `version`/`pretty_version`/**`renpy_version`** | `rpu_update` 末段 [SDK:renpy/common/00updater.rpy:503] | `get_alternate_base` [SDK:renpy/bootstrap.py:124]、`UpdateVersion` 的缓存判定 | 无此文件 ⇒ 引擎认为"没用过下载基目录"，直接用 `basedir` |
+| `update/version.json` | 每模块 `version`/`pretty_version`/**`renpy_version`** | `rpu_update` 末段 [SDK:renpy/common/00updater.rpy:462] | `get_alternate_base` [SDK:renpy/bootstrap.py:102]、`UpdateVersion` 的缓存判定 | 无此文件 ⇒ 引擎认为"没用过下载基目录"，直接用 `basedir` |
 
 `rpu_update()` 的**顺序本身是防御设计**（读态 → 取 file list → 构造 Update → `init()` → 确认 → **先删 `version.json`** → `update()` → 写新态 → 再写回 `version.json`）：
 中途崩掉时 `version.json` 处于"不存在"状态，`get_alternate_base` 就不会把人切进半成品目录。⚠️（顺序读自源码，未做崩溃实测）
 
-写权限探测用真实写文件而非 `os.access`：`test_write()` 往 `update/test.txt` 写 [SDK:renpy/common/00updater.rpy:868]，
+写权限探测用真实写文件而非 `os.access`：`test_write()` 往 `update/test.txt` 写 [SDK:renpy/common/00updater.rpy:767]，
 失败文案分两条（"不能写更新目录" / "不能写更新日志"）——**与 `engine--运行期可写目录只有存档目录那一族` 卡同一口径：可写性要用写-读-删三步探，不要信 `access`**。
 
 ## 二、file list 的校验口径：分段 sha256，不是整文件校验和
@@ -80,11 +81,11 @@
    → `set_xbit()`（`0o755`，失败抛 `UpdateError` [SDK:renpy/update/update.py:623]–[SDK:renpy/update/update.py:633]）。
    ⇒ **"更新成功但 Linux 启动不了"的机制位就在最后这一步**：xbit 是名字数组（`current.json`）驱动的，不靠 zip 权限位；
    而官方同时警告 zip 在 Windows 解包再打包会破坏权限 [DOC:build.html] —— 两条口径要一起看。
-6. **删不掉的交给 deferred**：`defer_rename()` [SDK:renpy/update/deferred.py:196] / `defer_delete()` [SDK:renpy/update/deferred.py:205] 写 `update/deferred.txt`
-   （两命令 `R` 重命名、`D` 删除，见 `process_deferred_line()` [SDK:renpy/update/deferred.py:92]）；
-   删除动作实际是把文件移进 `update/deleted/`（`process_deleted()` [SDK:renpy/update/deferred.py:179]）；
-   `process_deferred()` 开头 **`time.sleep(3)`** 给上一个进程松手时间 [SDK:renpy/update/deferred.py:142]，失败重试带延迟 `time.sleep(delay)` [SDK:renpy/update/deferred.py:89]，
-   日志写 `update/log.txt`，收尾把 `deferred.txt` 改名 `.old`；`init()` 返回"是否发生变更" [SDK:renpy/update/deferred.py:214]。
+6. **删不掉的交给 deferred**：`defer_rename()` [SDK:renpy/update/deferred.py:192] / `defer_delete()` [SDK:renpy/update/deferred.py:201] 写 `update/deferred.txt`
+   （两命令 `R` 重命名、`D` 删除，见 `process_deferred_line()` [SDK:renpy/update/deferred.py:90]）；
+   删除动作实际是把文件移进 `update/deleted/`（`process_deleted()` [SDK:renpy/update/deferred.py:176]）；
+   `process_deferred()` 开头 **`time.sleep(3)`** 给上一个进程松手时间 [SDK:renpy/update/deferred.py:139]，失败重试带延迟 `time.sleep(delay)` [SDK:renpy/update/deferred.py:87]，
+   日志写 `update/log.txt`，收尾把 `deferred.txt` 改名 `.old`；`init()` 返回"是否发生变更" [SDK:renpy/update/deferred.py:210]。
    ⇒ 可复用判据：**任何"运行期替换自己"的工具都需要这一层（改名入队 + 下启动先消化 + 留日志）**；
    Windows 允许删除打开中的 exe 的错觉来自这里，别指望当场删。
 7. **CLI 直跑是半成品**：`update.py` 的 `main()` 扫本地、取 `<url>/game.files.rpu`、构造 `Update(...)` 后**就结束了**，没调 `init()`/`update()` [SDK:renpy/update/update.py:636]–[SDK:renpy/update/update.py:649]
@@ -100,24 +101,24 @@
 |---|---|---|---|
 | 传输/落盘算法 | `renpy/update/update.py` | 段表比对 → 计划 → 下载 → 影子写 → 收尾 | `Update(url, newlists, targetdir, oldlists, …)` [SDK:renpy/update/update.py:77]，`init()` [:155]、`update()` [:182] |
 | 段表/哈希/编解码 | `renpy/update/common.py` | `FileList`/`File`/`Segment`、RPA 扫描、zlib(json) 编解码 | `FileList` [SDK:renpy/update/common.py:252] |
-| 断点队列 | `renpy/update/deferred.py` | 跨启动改名/删除 | `init()` [SDK:renpy/update/deferred.py:214] |
+| 断点队列 | `renpy/update/deferred.py` | 跨启动改名/删除 | `init()` [SDK:renpy/update/deferred.py:210] |
 | Range 下载 | `renpy/update/download.py` | byteranges 合成与回退 | `download(url, ranges, filename, progress)` |
 | 服务端产物生成 | `renpy/update/generate.py` | 块文件/段表生成 | `BlockGenerator` [SDK:renpy/update/generate.py:34] |
 | **策略/验签/UI** | `renpy/common/00updater.rpy` | 状态文件、签名校验、模块选择、屏幕、重启 | 见下 |
 | SDK 自更新与组件安装 | `launcher/game/updater.rpy` | 渠道、DLC、模拟开关 | `check_dlc`/`add_dlc` [SDK:launcher/game/updater.rpy:34]–[SDK:launcher/game/updater.rpy:58] |
-| 打包期产出 updates | `launcher/game/distribute.rpy` | 生成 `updates.json` 并签 | `finish_updates` 段 [SDK:launcher/game/distribute.rpy:1665]–[SDK:launcher/game/distribute.rpy:1729] |
+| 打包期产出 updates | `launcher/game/distribute.rpy` | 生成 `updates.json` 并签 | `finish_updates` 段 [SDK:launcher/game/distribute.rpy:1685]–[SDK:launcher/game/distribute.rpy:1749] |
 
 rpy 层要点（全部一手回读）：
-- 入参面 `Update.__init__(url, base=None, force=False, public_key=None, simulate=None, add=[], restart=True, check_only=False, confirm=True, patch=True, prefer_rpu=True, size_only=False, allow_empty=False, done_pause=True, allow_cancel=True)` [SDK:renpy/common/00updater.rpy:169]
-  ⚠️ 两处可疑：`add=[]` 可变默认参；**`allow_cancel=True` 入参被体内 `self.allow_cancel = False` 无条件覆盖** [SDK:renpy/common/00updater.rpy:238] ⇒ 传参无效。
-- 状态机四态常量 `PREPARING/DOWNLOADING/UNPACKING/FINISHING` 在 Python 层定义 [SDK:renpy/update/update.py:37]，rpy 层用 `rpu_progress()` 转成 UI 文案 [SDK:renpy/common/00updater.rpy:488]。
-- `check_updates()` [SDK:renpy/common/00updater.rpy:882]：取 `updates.json` → 验签 → **`monkeypatch` 字段被 `exec`**（真点位 [:975]；另有测试钩子 `RENPY_TEST_MONKEYPATCH` 也 `exec` [:971]–[:973]）；
-  `RENPY_TEST_MONKEYPATCH` 指向的本地文件内容同样被 `exec` [SDK:renpy/common/00updater.rpy:971]–[SDK:renpy/common/00updater.rpy:975]
+- 入参面 `Update.__init__(url, base=None, force=False, public_key=None, simulate=None, add=[], restart=True, check_only=False, confirm=True, patch=True, prefer_rpu=True, size_only=False, allow_empty=False, done_pause=True, allow_cancel=True)` [SDK:renpy/common/00updater.rpy:146]
+  ⚠️ 两处可疑：`add=[]` 可变默认参；**`allow_cancel=True` 入参被体内 `self.allow_cancel = False` 无条件覆盖** [SDK:renpy/common/00updater.rpy:212] ⇒ 传参无效。
+- 状态机四态常量 `PREPARING/DOWNLOADING/UNPACKING/FINISHING` 在 Python 层定义 [SDK:renpy/update/update.py:37]，rpy 层用 `rpu_progress()` 转成 UI 文案 [SDK:renpy/common/00updater.rpy:447]。
+- `check_updates()` [SDK:renpy/common/00updater.rpy:781]：取 `updates.json` → 验签 → **`monkeypatch` 字段被 `exec`**（真点位 [:874]；另有测试钩子 `RENPY_TEST_MONKEYPATCH` 也 `exec` [:870]–[:872]）；
+  `RENPY_TEST_MONKEYPATCH` 指向的本地文件内容同样被 `exec` [SDK:renpy/common/00updater.rpy:870]–[SDK:renpy/common/00updater.rpy:874]
   ⇒ 安全判据：更新服务端等于**远程代码执行入口**，签名不是可选项；`monkeypatch` 是引擎自己留的后门通道，审计发行物时必查此字段。
-- `fetch_files_rpu()` [SDK:renpy/common/00updater.rpy:449]：取 file list 后 `hashlib.sha256(resp.content).hexdigest() != updates[module]["rpu_digest"]` ⇒ `File list digest does not match.` [SDK:renpy/common/00updater.rpy:464]
+- `fetch_files_rpu()` [SDK:renpy/common/00updater.rpy:408]：取 file list 后 `hashlib.sha256(resp.content).hexdigest() != updates[module]["rpu_digest"]` ⇒ `File list digest does not match.` [SDK:renpy/common/00updater.rpy:423]
   ⇒ **段表本身另有一层摘要**（防止签名过的 json 与实际 file list 不配对）。
-- `check_versions()` [SDK:renpy/common/00updater.rpy:1001]：先处理 `add`（DLC），再对 current_state ∩ updates 做版本等值判定。
-- 通道选择：`add_dlc_state()` 里 `has_rpu = "rpu_url" in …`、`has_zsync = "zsync_url" in …`，`prefer_rpu or "RPU_UPDATE" in os.environ` 决定砍掉另一条 [SDK:renpy/common/00updater.rpy:977]–[SDK:renpy/common/00updater.rpy:988]。
+- `check_versions()` [SDK:renpy/common/00updater.rpy:890]：先处理 `add`（DLC），再对 current_state ∩ updates 做版本等值判定。
+- 通道选择（8.6.2）：`add_dlc_state()` 只认 RPU——`has_rpu = "rpu_url" in self.updates[name]`，非 rpu 直接 `raise UpdateError("The update source does not support RPU updates.")`；旧 8.5.3 的 zsync 通道与 `RPU_UPDATE` 环境变量已随 zsync 整体移除，`prefer_rpu` 入参仍保留但文档自标 "No longer used, but kept for backwards compatibility" [SDK:renpy/common/00updater.rpy:876]–[SDK:renpy/common/00updater.rpy:888]、[SDK:renpy/common/00updater.rpy:1081-1082]。
 - 可行性闸门：`can_update()` ⇒ `not renpy.mobile` 之外还要求 rsa 可用且能取到已装包 [SDK:renpy/common/00updater.rpy:1007]；文档口径"更新目录被删了就完全不可能" [DOC:updater.html]。
 - 频率闸：`UpdateVersion(url, check_interval=3600*6, simulate=None, **kwargs)`——**每 URL 每会话最多联系一次**，且不短于 6 小时；未联系时返回上次缓存值 [SDK:renpy/common/00updater.rpy:1149]，与 [DOC:updater.html] 一致。
 - 游戏内命令入口 `update_command()` [SDK:renpy/common/00updater.rpy:1191]；下载型 API `start_game_download(url, **kwargs)` [SDK:renpy/common/00updater.rpy:1240] / `continue_game_download(screen="downloader")` [SDK:renpy/common/00updater.rpy:1270]。
@@ -129,8 +130,8 @@ rpy 层要点（全部一手回读）：
 |---|---|---|
 | 玩家本地有没有这包内容（**文件视角**） | 有没有"只有补丁里才有的文件"参与编译；`renpy.loadable(探针文件)`；init 三档建位；`build.archive`+`build.classify` 出独立封包 | `techniques/save--内容补丁装没装用文件是否参与编译表达-init三档建位覆盖对账-build-archive-classify出独立封包.md` |
 | 更新器**认不认**这套装过（**状态视角**） | `update/current.json` 有无该模块条目（`load_state` [:750]）、`get_installed_packages()` 返回的 DLC 包名列表 [SDK:renpy/common/00updater.rpy:987]、`updater.get_installed_state()` [SDK:renpy/common/00updater.rpy:957] | 本卡 |
-| 装了之后**引擎会不会真用它** | `get_alternate_base(basedir, always=False)`：`update/version.json` 不存在 ⇒ 回 `basedir`；存在则逐模块比 `renpy_version` 前三段与 `renpy.version_only`，**不等就回 `basedir`** [SDK:renpy/bootstrap.py:124]–[SDK:renpy/bootstrap.py:190]（android→`$ANDROID_PRIVATE/base`，iOS→Application Support，桌面→`<basedir>/base`） | 本卡 |
-| 首发安装怎么触发传输 | `add_dlc_state()` 把新模块的 `version` **写成 0** [SDK:renpy/common/00updater.rpy:998] ⇒ 下一轮等值判定必然不等 ⇒ 进入 modules 被真正下载 | 本卡 |
+| 装了之后**引擎会不会真用它** | `get_alternate_base(basedir, always=False)`：`update/version.json` 不存在 ⇒ 回 `basedir`；存在则逐模块比 `renpy_version` 前三段与 `renpy.version_only`，**不等就回 `basedir`** [SDK:renpy/bootstrap.py:102]–[SDK:renpy/bootstrap.py:168]（android→`$ANDROID_PRIVATE/base`，iOS→Application Support，桌面→`<basedir>/base`） | 本卡 |
+| 首发安装怎么触发传输 | `add_dlc_state()` 把新模块的 `version` **写成 0** [SDK:renpy/common/00updater.rpy:887] ⇒ 下一轮等值判定必然不等 ⇒ 进入 modules 被真正下载 | 本卡 |
 
 ⇒ **给本仓的选型判据（那张卡 §升级条件 邀请的"分发侧选型"就是本节）**：
 - 只用 `renpy.loadable()` 判存在会被**空 `.rpa`/占位归档**骗过；状态侧口径（`current.json` / `get_installed_packages()`）才是更新器自己的账本。
@@ -141,13 +142,13 @@ rpy 层要点（全部一手回读）：
 
 | 真名 | 出处 | 作用 |
 |---|---|---|
-| `RENPY_FORCE_UPDATE` | [SDK:renpy/common/00updater.rpy:185] | 构造期把 `force` 顶成 True ⇒ 版本相同也重打一遍（修复型更新） |
-| `RPU_UPDATE` | [SDK:renpy/common/00updater.rpy:982] | 强制优先 rpu 通道（砍掉 zsync 字段） |
-| `RENPY_TEST_MONKEYPATCH` | [SDK:renpy/common/00updater.rpy:971] | 指向本地文件，内容被 `exec`（**测试用 RCE 口**） |
+| `RENPY_FORCE_UPDATE` | [SDK:renpy/common/00updater.rpy:162] | 构造期把 `force` 顶成 True ⇒ 版本相同也重打一遍（修复型更新） |
+| ~~`RPU_UPDATE`~~ | —（8.6.2 已移除） | 仅 8.5.3 的 `add_dlc_state` 用它强制优先 rpu；8.6.2 已无 zsync 通道，现行 `renpy/` 源码 0 命中 |
+| `RENPY_TEST_MONKEYPATCH` | [SDK:renpy/common/00updater.rpy:870] | 指向本地文件，内容被 `exec`（**测试用 RCE 口**） |
 | `RENPY_UPDATE_SIMULATE` | [SDK:launcher/game/updater.rpy:26] | launcher 自更新 UI 试装：`None`/`"available"`/`"not-available"`/`"error"`；源码注释原文要求 **release 必须为 None** |
 | `RENPY_CHANNELS_URL` | [SDK:launcher/game/updater.rpy:30] | 覆盖 SDK 渠道清单（默认官方 channels.json） |
-| `RENPY_SIMULATE_DOWNLOAD` | [SDK:renpy/webloader.py:110]、[SDK:renpy/loader.py:427]、[SDK:renpy/loader.py:650]、[SDK:renpy/loader.py:699] | **桌面复现 web 分阶下载的钥匙**（见 §八） |
-| `RENPY_SEARCHPATH` | [SDK:renpy.py:264]、[SDK:renpy.py:265]（`split("::")`） | 装载通道，非更新器变量；详见 `mod-loading-and-multilang-layout.md` |
+| `RENPY_SIMULATE_DOWNLOAD` | [SDK:renpy/webloader.py:110]、[SDK:renpy/loader.py:423]、[SDK:renpy/loader.py:618]、[SDK:renpy/loader.py:734] | **桌面复现 web 分阶下载的钥匙**（见 §八） |
+| `RENPY_SEARCHPATH` | [SDK:renpy.py:266]、[SDK:renpy.py:267]（`split("::")`） | 装载通道，非更新器变量；详见 `mod-loading-and-multilang-layout.md` |
 | ~~`RENPY_UPDATE_STRINGS` / `RENPY_UPDATE_TRANSLATIONS`~~ | 翻译家族（字符串表回写） | **不属更新器**；派工单把它们当"RENPY_UPDATE_* 更新家族"的前提不成立 |
 
 `simulate` 的官方语义（更新 GUI 而不真装）见 [DOC:updater.html]：`updater.update(..., simulate=…)`，与 `UpdateVersion(..., simulate=…)` 关键字透传一致。
@@ -158,7 +159,7 @@ rpy 层要点（全部一手回读）：
 
 - 生效门：`if variant != 'web' or format != 'zip': return True` [SDK:launcher/game/web.rpy:55]
   ⇒ 只在 web zip 分类阶段起作用；**桌面包完全不受此文件影响**。源码作者在同一行留了 `# useless?` 自注 ⚠️。
-- 文件缺失会**被自动创建**（写默认规则到项目根）[SDK:launcher/game/web.rpy:185]–[SDK:launcher/game/web.rpy:197]
+- 文件缺失会**被自动创建**（写默认规则到项目根）[SDK:launcher/game/web.rpy:184]–[SDK:launcher/game/web.rpy:197]
   ⇒ **CI 判据**：`web_build` 会改工作树。要么把它纳入版本控制，要么在流水线里容忍脏文件；不要以为它是只读构建。
 - 行语法：`line.rstrip("\r\n").split(' ', 3-1)` ⇒ 恰好三字段 `+/- type pattern` [SDK:launcher/game/web.rpy:208]
   - `split(' ', 2)` 意味着**第三个空格之后的内容全部并入 pattern**：多写一列不报错，只是永远匹配不上（静默错配 ⚠️）。
@@ -167,22 +168,22 @@ rpy 层要点（全部一手回读）：
   ⇒ 结论：**字段名是"sign / type / pattern"三列，没有第四个字段，也没有优先级字段**——优先级就是行序，**首个匹配生效**（`filters_match` 顺序遍历、命中即 return）[SDK:launcher/game/web.rpy:222]–[SDK:launcher/game/web.rpy:229]。
 - pattern 匹配复用 `distribute.match` ⇒ 与 `build.classify` 同一 glob 引擎（`**` 跨目录语义）[SDK:launcher/game/web.rpy:227]。
   官方直接指路 build 的归类文档 [DOC:web.html]、[DOC:build.html]。
-- **扩展名是硬白名单，先于规则**（注释原文"Assumes prior filtering based on hard-coded list of file extensions" [SDK:launcher/game/web.rpy:182]）：
+- **扩展名是硬白名单，先于规则**（注释原文"Assumes prior filtering based on hard-coded list of file extensions" [SDK:launcher/game/web.rpy:181]）：
   - image：`.jpg .jpeg .png .webp .avif .svg` [SDK:launcher/game/web.rpy:62]
   - music：`.wav .mp2 .mp3 .ogg .opus` [SDK:launcher/game/web.rpy:69]（注释明确 **SFX 不做占位**——短非循环音效走不到这条路）
   - voice：同上五音频扩展 [SDK:launcher/game/web.rpy:75]
   - video：`.ogv .webm .mp4 .mkv .avi` ⇒ **无条件远程**，与本文件无关 [SDK:launcher/game/web.rpy:81]
   ⇒ 判据：想瘦身的素材若不在白名单扩展名里（例如 `.webm` 当图片、`.m4a` 当音乐），规则写得再对也留在包内；**先看扩展名再看规则**。
 - 产物两份：
-  1. `game/renpyweb_remote_files.txt`——**两行一组**（第 1 行是去掉 `game/` 前缀的路径，第 2 行是 `type 尺寸` 或 `type -`）[SDK:launcher/game/web.rpy:108]–[SDK:launcher/game/web.rpy:120]
+  1. `game/renpyweb_remote_files.txt`——**两行一组**（第 1 行是去掉 `game/` 前缀的路径，第 2 行是 `type 尺寸` 或 `type -`）[SDK:launcher/game/web.rpy:107]–[SDK:launcher/game/web.rpy:120]
      图片条目在这里回填真实宽高 `image w,h`，音乐/语音写 `music -` / `voice -`，视频写 `video -`。
-  2. `_placeholders/<去 game/ 前缀路径>` 打进 zip [SDK:launcher/game/web.rpy:110]，内容由 1/32 缩略图生成：先 `pixellate(surface, …, 32, 32, 32, 32)` 再 `transform_scale(w/32, h/32)`，**宽高不都大于 32 时不缩**（防 0 宽）[SDK:launcher/game/web.rpy:156]–[SDK:launcher/game/web.rpy:175]。
+  2. `_placeholders/<去 game/ 前缀路径>` 打进 zip [SDK:launcher/game/web.rpy:108-110]，内容由 1/32 缩略图生成：先 `pixellate(surface, …, 32, 32, 32, 32)` 再 `transform_scale(w/32, h/32)`，**宽高不都大于 32 时不缩**（防 0 宽）[SDK:launcher/game/web.rpy:155]–[SDK:launcher/game/web.rpy:174]。
      ⇒ 机制结论：占位图**不是模糊，是马赛克**（作者注释"for better graphic results"），且尺寸固定 1/32，播放期再放大。
 
 **运行期**（`renpy/loader.py` + `renpy/webloader.py`）：
 
 - 远程清单与取文件回调**只在 `renpy.emscripten or os.environ.get("RENPY_SIMULATE_DOWNLOAD", False)` 时注册**
-  [SDK:renpy/loader.py:427]（在 `scandirfiles_from_remote_file` [SDK:renpy/loader.py:401] 内）、[SDK:renpy/loader.py:650]（在 `load_from_remote_file` [SDK:renpy/loader.py:639] 内）、反向判点 [SDK:renpy/loader.py:699]
+  [SDK:renpy/loader.py:423]（在 `scandirfiles_from_remote_file` [SDK:renpy/loader.py:397] 内）、[SDK:renpy/loader.py:618]（在 `load_from_remote_file` [SDK:renpy/loader.py:607] 内）、反向判点 [SDK:renpy/loader.py:734]
   ⇒ **桌面验证配方**（源码注释里官方自己写的）：解包 web 的 `game.zip` 到临时目录，再以 `RENPY_SIMULATE_DOWNLOAD=1` 启动本地 HTTP 服务下的这份包 [SDK:renpy/webloader.py:110]–[SDK:renpy/webloader.py:112]。⚠️ 本并行期未跑（引擎禁令），仅配方收录。
 - 缺件即抛 `DownloadNeeded(relpath, rtype, size)` [SDK:renpy/webloader.py:156]，由 `enqueue()` 入队 [SDK:renpy/webloader.py:178]：
   去重后再限制 **voice 并发上限＝`renpy.config.predict_statements`** [SDK:renpy/webloader.py:197]
@@ -195,7 +196,7 @@ rpy 层要点（全部一手回读）：
 **首包瘦身的另一条腿（移动端，非 web）** [DOC:downloader.html]：
 
 - 主游戏只出"游戏内容更新"：`define build.game_only_update = True` ⇒ launcher 出现 "Game-Only Update for Mobile" 选项；
-  引擎侧对应内置包 `package("gameonly", "null", "all", "Game-Only Update for Mobile", hidden=True)` [SDK:renpy/common/00build.rpy:421]
+  引擎侧对应内置包 `package("gameonly", "null", "all", "Game-Only Update for Mobile", hidden=True)` [SDK:renpy/common/00build.rpy:422]
   —— **`null` 格式＝只产更新、不产主包**（`build.package` 的 format 文档还写明"空字符串不建任何格式，这是 dlc 得以实现的方式" [DOC:build.html]）。
 - 下载器游戏是**另一个 Ren'Py 工程**：<100MB、`define config.save = False`（否则它的存档会污染主游戏）、`splashscreen` 里
   `updater.start_game_download(URL)` → 交互提示 → `updater.continue_game_download()`，`downloader.download_total` 可换算 MB 给用户看 [DOC:downloader.html]、[SDK:renpy/common/00updater.rpy:1240]。
@@ -204,10 +205,10 @@ rpy 层要点（全部一手回读）：
 
 ## 九、`renpy.fetch` 的机制边界（它不是分阶下载的替代）
 
-- 签名：`fetch(url, method=None, data=None, json=None, content_type=None, timeout=5, result="bytes", params=None, headers={})` [SDK:renpy/exports/fetchexports.py:191]
+- 签名：`fetch(url, method=None, data=None, json=None, content_type=None, timeout=5, result="bytes", params=None, headers={})` [SDK:renpy/exports/fetchexports.py:330]
   ⚠️ `headers={}` 是可变默认参（源码原样）；`timeout=5` 默认值偏短，取证/拉大文件时要显式改。
-- 两条实现分叉：非 emscripten 走 `fetch_requests()` → 起线程 `threading.Thread(target=make_request)` [SDK:renpy/exports/fetchexports.py:114]、主线程 `while resp[0] is None` 轮询并 `fetch_pause()` [SDK:renpy/exports/fetchexports.py:118]；
-  emscripten 走 `fetch_emscripten()`：把请求写成临时文件 `/req-<time>.data` 再取回并 `os.unlink` [SDK:renpy/exports/fetchexports.py:136]、[SDK:renpy/exports/fetchexports.py:188]。
+- 两条实现分叉：非 emscripten 走 `fetch_requests()` → 起线程 `threading.Thread(target=make_request)` [SDK:renpy/exports/fetchexports.py:240]、主线程 `while resp[0] is None` 轮询并 `fetch_pause()` [SDK:renpy/exports/fetchexports.py:245]；
+  emscripten 走 `fetch_emscripten()`：把请求写成临时文件 `/req-<time>.data` 再取回并 `os.unlink` [SDK:renpy/exports/fetchexports.py:265]、[SDK:renpy/exports/fetchexports.py:317]。
 - `fetch_pause()` 决定"会不会卡界面"：init 期直接返回；交互中 pump 事件+音频；否则 `renpy.exports.pause(0)` [SDK:renpy/exports/fetchexports.py:66]
   ⇒ 与官方 docstring 一致：交互外会靠 pause 保持不锁死，**交互内（如在 Action 里）会阻塞显示但音频继续** [DOC:web.html]（fetch 语义在同族文档；行号口径见源码 237-245）。
 - 错误对象 `FetchError` 的 `status_code` 用 `re.search` 从异常文本里**抓第一个三位数** [SDK:renpy/exports/fetchexports.py:61]（类定义 [:47]）
@@ -217,7 +218,7 @@ rpy 层要点（全部一手回读）：
 
 ## 十、发行侧：内置包表、签名密钥与 xbit
 
-内置包定义（`renpy/common/00build.rpy`，一手回读 [SDK:renpy/common/00build.rpy:421]–[SDK:renpy/common/00build.rpy:432]）：
+内置包定义（`renpy/common/00build.rpy`，一手回读 [SDK:renpy/common/00build.rpy:422]–[SDK:renpy/common/00build.rpy:433]）：
 
 | 包名 | format | file_lists | 标志 |
 |---|---|---|---|
@@ -233,19 +234,19 @@ rpy 层要点（全部一手回读）：
 
 ⇒ 三条直接判据：
 1. **`dlc=True` 才是官方"内容补丁包"通道**（zip/tar.bz2 会以"standalone DLC 模式"产出、不带 update 目录 [DOC:build.html]）；
-2. 三个隐藏包 `android/ios/web` 全都是 `update=False` ⇒ **引擎自己就是靠"关掉更新、当 DLC 装"来发组件的**（SDK 侧对应 `add_dlc("web")` [SDK:launcher/game/web.rpy:566]）；
+2. 三个隐藏包 `android/ios/web` 全都是 `update=False` ⇒ **引擎自己就是靠"关掉更新、当 DLC 装"来发组件的**（SDK 侧对应 `add_dlc("web")` [SDK:launcher/game/web.rpy:601]）；
 3. `pc/market/win/mac/linux` 都有 zip/tar.bz2 对应物 ⇒ 任何 itch 通道映射表都能一比一落回包名（`build.itch_channels` 默认映射见 [DOC:build.html]）。
 
 其它：
 - 更新格式开关 `build.update_formats = ["rpu"]`，要兼容旧 zsync 才加 `"zsync"` [DOC:build.html]；`updater.html` 直接称 zsync 为 obsolete [DOC:updater.html]。
 - `updates.json` 每 variant 字段：`version` / `pretty_version` / `renpy_version` +（`rpu_url`+`rpu_digest`）或（`zsync_url`/`sums_url`/`sums_size`/`json_url`）；
-  ECDSA 签名对**规范化后的 update_data** 产出 `updates.ecdsa` [SDK:launcher/game/distribute.rpy:1665]–[SDK:launcher/game/distribute.rpy:1729]。
-- 密钥搜索序（签名侧）：`find_update_pem()` 一条 `if` 分两路——renpy 自身构建取 `<config.renpy_base>/update.pem`，普通项目取 `<project>/update.pem` [SDK:launcher/game/distribute.rpy:1731]–[SDK:launcher/game/distribute.rpy:1735]；
-  公钥随发行物走 `shutil.copy(temp_filename("key.pem"), <destination>/public_key.pem)` [SDK:launcher/game/distribute.rpy:1607]。
-  验签侧按三级回退取公钥：`<updatedir>/key.pem` [SDK:renpy/common/00updater.rpy:901] → 不存在则 `<basedir>/public_key.pem` [:905]（**下载器游戏的就是走这一级**，与 §八 [DOC:downloader.html] 的"把 public_key.pem 放进 base"互证）→ 仍不存在则 `<basedir>/update/key.pem` [:910]（守卫 [:909]）；命中任一即把 `require_verified` 置真 [SDK:renpy/common/00updater.rpy:913]。
-  `update.pem` 由打包期缺失时**自动生成**并弹提示要求备份 [SDK:launcher/game/distribute_gui.rpy:273]–[SDK:launcher/game/distribute_gui.rpy:278]，且被列进构建排除表 `(update.pem, None)` [SDK:renpy/common/00build.rpy:161]。
+  ECDSA 签名对**规范化后的 update_data** 产出 `updates.ecdsa` [SDK:launcher/game/distribute.rpy:1685]–[SDK:launcher/game/distribute.rpy:1749]。
+- 密钥搜索序（签名侧）：`find_update_pem()` 一条 `if` 分两路——renpy 自身构建取 `<config.renpy_base>/update.pem`，普通项目取 `<project>/update.pem` [SDK:launcher/game/distribute.rpy:1751]–[SDK:launcher/game/distribute.rpy:1755]；
+  公钥随发行物走 `shutil.copy(temp_filename("key.pem"), <destination>/public_key.pem)` [SDK:launcher/game/distribute.rpy:1627]。
+  验签侧按三级回退取公钥：`<updatedir>/key.pem` [SDK:renpy/common/00updater.rpy:800] → 不存在则 `<basedir>/public_key.pem` [:804]（**下载器游戏的就是走这一级**，与 §八 [DOC:downloader.html] 的"把 public_key.pem 放进 base"互证）→ 仍不存在则 `<basedir>/update/key.pem` [:809]（守卫 [:808]）；命中任一即把 `require_verified` 置真 [SDK:renpy/common/00updater.rpy:812]。
+  `update.pem` 由打包期缺失时**自动生成**并弹提示要求备份 [SDK:launcher/game/distribute_gui.rpy:273]–[SDK:launcher/game/distribute_gui.rpy:278]，且被列进构建排除表 `(update.pem, None)` [SDK:renpy/common/00build.rpy:162]。
   ⚠️ `update.pem` 属私钥：任何仓与台账都不得出现其内容或具体路径值，本卡只写变量名与搜索序。
-- xbit 口径：`xbit_patterns` 只列 `**.sh`、`lib/py*-linux-*/*`、`lib/py*-mac-*/*` [SDK:renpy/common/00build.rpy:311]（+`build.add_xbit` 追加 [:328]）⇒ 与 `current.json` 的 xbit 名字数组、`set_xbit()` 三处同一口径。
+- xbit 口径：`xbit_patterns` 只列 `**.sh`、`lib/py*-linux-*/*`、`lib/py*-mac-*/*` [SDK:renpy/common/00build.rpy:312]（+`build.add_xbit` 追加 [:329]）⇒ 与 `current.json` 的 xbit 名字数组、`set_xbit()` 三处同一口径。
 - Mac app 包**更新器不可用**、zip/tar.bz2 的权限位不得在 Windows 上解包重打包 [DOC:build.html]。
 
 ## 十一、相关度裁决：放弃项与判据（不为凑答案硬写）
@@ -264,9 +265,9 @@ rpy 层要点（全部一手回读）：
 
 | 被判"无"的名字 | 扫过的通道 | 结果 |
 |---|---|---|
-| `config.always_recompile` | ① `<RenPySDK>\renpy/**/*.py` ② `renpy/common` + `launcher` + `gui` 的 `*.rpy` ③ `<RenPySDK>\doc` 全 113 页 ④ `-i` 大小写不敏感并改扫 `always_recompile` 片段，各复核一次 | **四通道零命中** ⇒ 引擎无此配置项。近义真实现：`--compile` 全局旗标（强制重编 [SDK:renpy/arguments.py:131]）、`compile_commands={"compile","add_from","merge_strings"}` 自动置 compile [SDK:renpy/arguments.py:54] |
-| `--mod` | 通读 `renpy/arguments.py` 全部 `add_argument`（[SDK:renpy/arguments.py:82]–[SDK:renpy/arguments.py:188]）+ 内置命令表 `pre_init()` [SDK:renpy/arguments.py:329] | **无此旗标**；内置命令只有 `run/lint/compile/rmpersistent/quit`。`distribute/web_build/update_old_game` 等是 **launcher 侧 `register_command` 注册的** [SDK:renpy/arguments.py:285] |
-| 阳性对照（证明通道有灵敏度） | `RENPY_SEARCHPATH`、`--warp`、`--savedir`、`renpy.importer`、`add_python_directory`、`.rpe` | 六名在同一轮扫描中**全部命中**（`[SDK:renpy.py:265]`、`[SDK:renpy/arguments.py:163]`、`[SDK:renpy/arguments.py:109]`、`[SDK:renpy/importer.py:340]`）⇒ 上述零命中不是通道失效 |
+| `config.always_recompile` | ① `<RenPySDK>\renpy/**/*.py` ② `renpy/common` + `launcher` + `gui` 的 `*.rpy` ③ `<RenPySDK>\doc` 全 117 页（8.6.2 复核，同批阳性对照 `emoji_font` 5 页命中）④ `-i` 大小写不敏感并改扫 `always_recompile` 片段，各复核一次 | **四通道零命中** ⇒ 引擎无此配置项。近义真实现：`--compile` 全局旗标（强制重编 [SDK:renpy/arguments.py:127]）、`compile_commands={"compile","add_from","merge_strings"}` 自动置 compile [SDK:renpy/arguments.py:50] |
+| `--mod` | 通读 `renpy/arguments.py` 全部 `add_argument`（[SDK:renpy/arguments.py:78]–[SDK:renpy/arguments.py:184]）+ 内置命令表 `pre_init()` [SDK:renpy/arguments.py:327] | **无此旗标**；内置命令只有 `run/lint/compile/rmpersistent/quit`。`distribute/web_build/update_old_game` 等是 **launcher 侧 `register_command` 注册的** [SDK:renpy/arguments.py:281] |
+| 阳性对照（证明通道有灵敏度） | `RENPY_SEARCHPATH`、`--warp`、`--savedir`、`renpy.importer`、`add_python_directory`、`.rpe` | 六名在同一轮扫描中**全部命中**（`[SDK:renpy.py:267]`、`[SDK:renpy/arguments.py:159]`、`[SDK:renpy/arguments.py:105]`、`[SDK:renpy/importer.py:341]`）⇒ 上述零命中不是通道失效 |
 
 - `.rpyc`/`.so`/`.dll` 二进制通道未用于证否（契约 §四.3）。
 - 本卡所有"运行期行为"均为源码静态读数：并行期禁启引擎（契约 §三.1），**未做正向实测**。
@@ -274,7 +275,7 @@ rpy 层要点（全部一手回读）：
 ## 十三、诚实边界（本卡没做到什么）
 
 1. `deferred.txt` 的重试上限具体次数、`to_unlink` 各型 TTL 的**精确行号**本轮未复核（读数沿用上轮，标 ⚠️）。
-2. RenPyWeb 本体（SDK `web/` 目录与 emscripten 侧 JS）**不可读**：本机未装 web 支持时 `WEB_PATH` 为 None [SDK:launcher/game/web.rpy:126]–[SDK:launcher/game/web.rpy:139]
+2. RenPyWeb 本体（SDK `web/` 目录与 emscripten 侧 JS）**不可读**：本机未装 web 支持时 `WEB_PATH` 为 None [SDK:launcher/game/web.rpy:125]–[SDK:launcher/game/web.rpy:138]
    ⇒ `renpyweb_remote_files.txt` 与 `_placeholders/` 的 **JS 消费侧**未证，本卡只交付打包侧与 Python 运行期侧。
 3. ksre 的 `fastlane/` 与 `flatpak/` 是**未初始化子模块**（工作树里是两个空目录，上游为其外部 forge 上的独立仓，地址见该仓 `.gitmodules`，本卡不转录）
    ⇒ 三平台发布链里 **flatpak / fastlane 两路不可考**，只有 AppImage + Woodpecker + macOS notarize 路径可静态取证（读落在 `mod-loading-and-multilang-layout.md` 与 workflow 卡）。

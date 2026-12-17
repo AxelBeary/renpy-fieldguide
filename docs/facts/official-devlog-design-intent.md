@@ -34,7 +34,7 @@
 **与本仓对照**：
 
 - 🔁 印证 L-SLMECH 路在 `screen-mechanics.md` 与 ledger 的实测结论"screen 重建代价主体在 `update()`（每交互整树重走 AST），非 `render()`（每帧复用）"——作者给的是"为什么 render 与 size 要分离"的上位设计动机，本仓给的是分离后的相位代价分布，两路咬合。
-- 🔁 SDK 侧 `config.gl2 = True`（`[SDK:renpy/config.py:1050]` ✅一手源码）＝本机 8.5.3 默认已是新渲染器；对照 `[WEB:https://patreon.renpy.org/dev-2020-05.html]` 里当年还要 "Opt in to GL2"，**印证这代渲染重构从可选→默认完成的终局**（换代时间线，非本机实测）。
+- 🔁 SDK 侧 `config.gl2 = True`（`[SDK:renpy/config.py:1067]` ✅一手源码）＝本机 8.6.2 默认已是新渲染器（8.5.3 复核时同值）；对照 `[WEB:https://patreon.renpy.org/dev-2020-05.html]` 里当年还要 "Opt in to GL2"，**印证这代渲染重构从可选→默认完成的终局**（换代时间线，非本机实测）。
 
 ---
 
@@ -57,7 +57,7 @@
 
 **本机 SDK 核实**（先证再写，契约 §九.2）：
 
-- 开关真名 `config.defer_tl_scripts`，**默认 False** `[SDK:renpy/config.py:1459]` ✅一手源码；注释原文 "Should loading of tl scripts be deferred?"。**派工单点名的 `defer_translations` 这个名字本机零命中**（`[SDK:renpy/config.py]` 内无此名）——按 §九.2 记为"查无此名，真名是 `defer_tl_scripts`"，不硬编。
+- 开关真名 `config.defer_tl_scripts`，**默认 False** `[SDK:renpy/config.py:1495]` ✅一手源码；注释原文 "Should loading of tl scripts be deferred?"。**派工单点名的 `defer_translations` 这个名字本机零命中**（`[SDK:renpy/config.py]` 内无此名）——按 §九.2 记为"查无此名，真名是 `defer_tl_scripts`"，不硬编。
 - 官方 doc 有专节 `translation.html#deferred-translation-loading`（本机 `<RenPySDK>\doc`）✅一手。
 
 **与本仓对照**：
@@ -130,9 +130,9 @@
 | # | 设计意图（作者一手页） | 本仓/SDK 独立实证 | 关系 | 标注 |
 |---|---|---|---|---|
 | 一 | 60/4.5Hz 两模式；最慢=未预测图像磁盘加载（framerate-stability） | minigame 续帧卡（降帧省电）；perf 价目表（每帧重算贵） | 🔁 印证省电；⚖️ 与价目表"每帧重算"并列两维度 | ✅一手 / ❓（维度合并需真机） |
-| 二 | size 与 draw 分两趟（dev-2025-03） | `config.gl2=True`[SDK:config.py:1050]；L-SLMECH update/render 分离 | 🔁 上位动机 vs 相位代价 | ✅一手 |
+| 二 | size 与 draw 分两趟（dev-2025-03） | `config.gl2=True`[SDK:config.py:1067]；L-SLMECH update/render 分离 | 🔁 上位动机 vs 相位代价 | ✅一手 |
 | 三 | 纹理字典≥4 才建；简单表达式常量折叠（dev-2025-04） | 无本机实测 | 记机制，效果待测 | ⚠️ |
-| 四 | 翻译延迟加载（dev-2023-12） | `config.defer_tl_scripts=False`[SDK:config.py:1459]；`调研报告/32` 已用 | 🔁 且已进共享台账 | ✅一手 |
+| 四 | 翻译延迟加载（dev-2023-12） | `config.defer_tl_scripts=False`[SDK:config.py:1495]；`调研报告/32` 已用 | 🔁 且已进共享台账 | ✅一手 |
 | 五 | font_features（dev-2025-05） | [SDK:renpy/common/00style.rpy:313][SDK:renpy/sl2/slproperties.py:85]；SDK 默认关 liga/clig | 真名证实；效果未测 | ✅一手/⚠️ |
 | 六 | interaction=execution↔interaction 两相（interaction.html） | gui 改 screen 变量卡"刷新由新交互驱动" | 🔁 一手上位定义 | ✅一手 |
 | 七 | rollback 先 unwind 再 rollback（dev-2025-12） | 属 L-PERSIST 领地，本卡不写 save 卡 | 仅登记意图 | ✅一手/⚠️跨版本 |

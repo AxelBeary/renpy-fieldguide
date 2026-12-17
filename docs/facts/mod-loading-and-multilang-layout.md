@@ -22,46 +22,46 @@
    `game/python-packages/` + `renpy.add_python_directory`、`renpy.importer` 元路径钩子；"半条"是官方 DLC/更新器通道（【卡1】§五）。
    ✅ 逐条给到行号（§一）。派工单点名的 `config.always_recompile` 与 `--mod` **查无**（四通道负证据 + 阳性对照见【卡1】§十二，本卡不双写）。
 2. **装载时序是硬闸门**：`renpy/main.py` 在 early init 里按
-   `searchpath 组装 → 扫 .rpe → renpy.loader.index_files() → auto_init()` 顺序跑完就再也回不去 [SDK:renpy/main.py:350]–[SDK:renpy/main.py:370]。
+   `searchpath 组装 → 扫 .rpe → renpy.loader.index_files() → auto_init()` 顺序跑完就再也回不去 [SDK:renpy/main.py:345]–[SDK:renpy/main.py:365]。
    ⇒ **素材**（图/音/视频）事后重扫索引可生效；**脚本**（`.rpy/.rpyc`）事后追加必然无效，只能重启。ksre 的两轨设计正是照着这条缝切的（§三）。
-3. **`.rpe` 不是 mod 生态**：构建期就被排除（`**.rpe`、`**.rpe.py` 分类为 None）[SDK:renpy/common/00build.rpy:83]–[SDK:renpy/common/00build.rpy:84]、
-   [SDK:renpy/common/00build.rpy:159] ⇒ 发行包里天然没有 `.rpe`，**别把它当玩家可装的 mod 通道**。
+3. **`.rpe` 不是 mod 生态**：构建期就被排除（`**.rpe`、`**.rpe.py` 分类为 None）[SDK:renpy/common/00build.rpy:80]–[SDK:renpy/common/00build.rpy:81]、
+   [SDK:renpy/common/00build.rpy:160] ⇒ 发行包里天然没有 `.rpe`，**别把它当玩家可装的 mod 通道**。
 4. **发布物切分靠"一张 classify 表 + 一个环境变量"**：同一份 `build.archive`/`build.classify` 描述，
    靠 `KSRE_STORE` 决定 `nsfw` 归档进 `all` 还是进独立包 `nsfw_patch`（`update=False, dlc=True, hidden=True`，`ksre/game/options.rpy:107`、`:110`）。
    ⇒ 可复用：**模式表只写一遍**，离线补丁脚本用正则把同一张表读回去（§四）。
 5. **多语不是只有 `game/tl/`**：ksre 是 `tl` 9 语 + `languages` 表 10 键（含 `None`）+ **TTS 音色按平台**（Windows 故意不管）+
    **过场视频字幕烧进像素**（独立管线，`tl` 完全覆盖不到）。⇒ 数语言数不能只 `ls game/tl`（§五）。
-6. **CI 侧最值钱的三条**：官方 `lint` 的旗标集是 7 个且 `--no-orphan-tl` **真实存在**（不是臆造名）[SDK:renpy/lint.py:1076]–[SDK:renpy/lint.py:1095]；
-   `web_build` 在没装 web 支持时**直接 SystemExit** [SDK:launcher/game/web.rpy:605]–[SDK:launcher/game/web.rpy:606]；
-   发行物文件名由 `base_name + "-" + variant` 拼出 [SDK:launcher/game/distribute.rpy:1501]，`directory_name` 只禁空格/冒号/分号不禁连字符 [SDK:launcher/game/distribute.rpy:631]
+6. **CI 侧最值钱的三条**：官方 `lint` 的旗标集是 7 个且 `--no-orphan-tl` **真实存在**（不是臆造名）[SDK:renpy/lint.py:1077]–[SDK:renpy/lint.py:1096]；
+   `web_build` 在没装 web 支持时**直接 SystemExit** [SDK:launcher/game/web.rpy:640]–[SDK:launcher/game/web.rpy:641]；
+   发行物文件名由 `base_name + "-" + variant` 拼出 [SDK:launcher/game/distribute.rpy:1519]，`directory_name` 只禁空格/冒号/分号不禁连字符 [SDK:launcher/game/distribute.rpy:649]
    ⇒ 一切"按文件名后段路由"的 CI 脚本都吊在这两个字符集差异上（§六-6）。
 
 ## 一、引擎自带的装载通道：逐个先证再写
 
 | 通道 | 真名与点位 | 语义 | 生效面 | 限制（判据） |
 |---|---|---|---|---|
-| A 目录搜索 | `config.searchpath = []` [SDK:renpy/config.py:129]；启动期注入 [SDK:renpy/main.py:350]；环境变量入口 `RENPY_SEARCHPATH`，**`::` 分隔** [SDK:renpy.py:264]–[SDK:renpy.py:265]；消费点 `scandirfiles_from_filesystem` [SDK:renpy/loader.py:438]、`listfiles` 侧 [SDK:renpy/loader.py:775] | 追加的目录被当 game 目录扫（`.rpy/.rpa/图片/音频` 全类型） | **桌面**（移动走 `ANDROID_PUBLIC`/`ANDROID_PACK_FF1..4` 分支 [SDK:renpy.py:240]–[SDK:renpy.py:259]） | ①`::` 不是 `:`（Windows 路径自带冒号）②与 `build.classify` 无关，**不会进包** ③新增条目在 `index_files()` 之后不生效（§二） |
-| B 扩展包 | `.rpe` = **zip，内含成员 `autorun.py`**，读出后 `exec`；`.rpe.py` = 裸脚本直接 `exec` [SDK:renpy/main.py:140]–[SDK:renpy/main.py:154]；扫描域＝`(renpy_base, *config.searchpath, gamedir/libs)` [SDK:renpy/main.py:353] | 可执行任意初始化（自己往 store/命名空间塞东西） | 桌面 SDK 与自制发行 | ⚠️ **发行期被剔除**（结论 3）；成员文件名硬编码 `autorun.py`；本版本 SDK 内**无** `renpy/display/autorun.py` 这个模块（旧读数作废） |
-| C Python 包目录 | `init_importer()` 默认注册两个前缀：`python-packages/` 与 `""` [SDK:renpy/importer.py:354]–[SDK:renpy/importer.py:360]；公开 API `add_python_directory(path)`（docstring 明写"相对 game 目录"、"**必须在 import 之前调用**"）[SDK:renpy/importer.py:340]–[SDK:renpy/importer.py:351] | 让 `import 包名` 落到 `game/python-packages/包名/` | 全平台 | 只管 **Python 模块**，不管 `.rpy`/素材；时机错不过去就是 ImportError |
-| D 元路径钩子 | `class RenpyImporter(MetaPathFinder, InspectLoader)` [SDK:renpy/importer.py:142]，`sys.meta_path` 头插 [SDK:renpy/importer.py:357]，`quit_importer()` 还原备份 [SDK:renpy/importer.py:363] | 接管 `import` 查找/取源码（含从归档里取 `.py`） | 全平台 | 是 C 的底座；**不是** mod 装载 API，改它=改引擎 |
-| E 半条：DLC/更新器 | `build.package(..., dlc=True)` [SDK:renpy/common/00build.rpy:334] + `add_dlc_state()` | 引擎自己的"可选内容包"账本 | 需服务器 | 详见【卡1】§五、§六；离线手工投放用不了 |
+| A 目录搜索 | `config.searchpath = []` [SDK:renpy/config.py:138]；启动期注入 [SDK:renpy/main.py:345]；环境变量入口 `RENPY_SEARCHPATH`，**`::` 分隔** [SDK:renpy.py:266]–[SDK:renpy.py:267]；消费点 `scandirfiles_from_filesystem` [SDK:renpy/loader.py:434]、`listfiles` 侧 [SDK:renpy/loader.py:833] | 追加的目录被当 game 目录扫（`.rpy/.rpa/图片/音频` 全类型） | **桌面**（移动走 `ANDROID_PUBLIC`/`ANDROID_PACK_FF1..4` 分支 [SDK:renpy.py:240]–[SDK:renpy.py:261]） | ①`::` 不是 `:`（Windows 路径自带冒号）②与 `build.classify` 无关，**不会进包** ③新增条目在 `index_files()` 之后不生效（§二） |
+| B 扩展包 | `.rpe` = **zip，内含成员 `autorun.py`**，读出后 `exec`；`.rpe.py` = 裸脚本直接 `exec` [SDK:renpy/main.py:135]–[SDK:renpy/main.py:149]；扫描域＝`(renpy_base, *config.searchpath, gamedir/libs)` [SDK:renpy/main.py:348] | 可执行任意初始化（自己往 store/命名空间塞东西） | 桌面 SDK 与自制发行 | ⚠️ **发行期被剔除**（结论 3）；成员文件名硬编码 `autorun.py`；本版本 SDK 内**无** `renpy/display/autorun.py` 这个模块（旧读数作废） |
+| C Python 包目录 | `init_importer()` 默认注册两个前缀：`python-packages/` 与 `""` [SDK:renpy/importer.py:355]–[SDK:renpy/importer.py:361]；公开 API `add_python_directory(path)`（docstring 明写"相对 game 目录"、"**必须在 import 之前调用**"）[SDK:renpy/importer.py:341]–[SDK:renpy/importer.py:352] | 让 `import 包名` 落到 `game/python-packages/包名/` | 全平台 | 只管 **Python 模块**，不管 `.rpy`/素材；时机错不过去就是 ImportError |
+| D 元路径钩子 | `class RenpyImporter(MetaPathFinder, InspectLoader)` [SDK:renpy/importer.py:142]，`sys.meta_path` 头插 [SDK:renpy/importer.py:358]，`quit_importer()` 还原备份 [SDK:renpy/importer.py:364] | 接管 `import` 查找/取源码（含从归档里取 `.py`） | 全平台 | 是 C 的底座；**不是** mod 装载 API，改它=改引擎 |
+| E 半条：DLC/更新器 | `build.package(..., dlc=True)` [SDK:renpy/common/00build.rpy:335] + `add_dlc_state()` | 引擎自己的"可选内容包"账本 | 需服务器 | 详见【卡1】§五、§六；离线手工投放用不了 |
 
-- **归档不需要专门通道**：`scandirfiles_from_archives` 在 A 的每个目录里自动吃 `.rpa` [SDK:renpy/loader.py:460] ⇒ 素材 mod 的标准形态是"**丢一个 .rpa 进 searchpath 目录**"，不需要注册。
+- **归档不需要专门通道**：`scandirfiles_from_archives` 在 A 的每个目录里自动吃 `.rpa` [SDK:renpy/loader.py:456] ⇒ 素材 mod 的标准形态是"**丢一个 .rpa 进 searchpath 目录**"，不需要注册。
 - **查无（不在本卡重复证明过程）**：`config.always_recompile`、`--mod` 旗标、内置命令表里的 mod 子命令——四通道负证据 + 阳性对照记在【卡1】§十二。
 
 ## 二、装载时序：为什么脚本轨必须重启，素材轨不用
 
 `renpy/main.py` 的 early init 顺序（一手回读）：
 
-1. `game.basepath = config.gamedir`、`config.commondir`、`config.searchpath = predefined_searchpath(...)` [SDK:renpy/main.py:348]–[SDK:renpy/main.py:350]
-2. 扫 `.rpe`/`.rpe.py` 并 exec [SDK:renpy/main.py:353]–[SDK:renpy/main.py:364]
-3. `renpy.loader.index_files()` [SDK:renpy/main.py:367] ⇒ 建三类文件索引与归档表
-4. `renpy.loader.auto_init()` [SDK:renpy/main.py:370] ⇒ 自动标签扫描
-5. 之后才 `load_build_info()` / `log_clock("Early init")` / `RollbackLog()` [SDK:renpy/main.py:372]–[SDK:renpy/main.py:377]
+1. `game.basepath = config.gamedir`、`config.commondir`、`config.searchpath = predefined_searchpath(...)` [SDK:renpy/main.py:343]–[SDK:renpy/main.py:345]
+2. 扫 `.rpe`/`.rpe.py` 并 exec [SDK:renpy/main.py:348]–[SDK:renpy/main.py:359]
+3. `renpy.loader.index_files()` [SDK:renpy/main.py:362] ⇒ 建三类文件索引与归档表
+4. `renpy.loader.auto_init()` [SDK:renpy/main.py:365] ⇒ 自动标签扫描
+5. 之后才 `load_build_info()` / `log_clock("Early init")` / `RollbackLog()` [SDK:renpy/main.py:367]–[SDK:renpy/main.py:374]
 
 ⇒ 三条机制结论（均 ⚠️ 静态读数，未实机验证）：
 - **脚本命名空间在 init 期一次成型**：`.rpy` 的编译与 `init` 块执行发生在 3–4 之后、主循环之前的一次性阶段；把新目录塞进 `config.searchpath` 不会让里面的 `.rpy` 被编译。**唯一可行做法是把路径写进 `RENPY_SEARCHPATH` 再重启进程**（引擎在下次 `predefined_searchpath` 才会读到）。
-- **素材索引可以重建**：三个容器都在模块级可访问——`archives = []` [SDK:renpy/loader.py:109]、`loadable_cache = {}` [SDK:renpy/loader.py:315]、`index_files()` [SDK:renpy/loader.py:239]；清空 + 重跑即可让新 `.rpa` 里的图片被 `renpy.loadable()` 认到。⚠️ 这三个名字在 113 页文档里**不是公开 API**（本卡按"引擎内部函数"对待，不写成推荐用法）。
+- **素材索引可以重建**：三个容器都在模块级可访问——`archives = []` [SDK:renpy/loader.py:104]、`loadable_cache = {}` [SDK:renpy/loader.py:311]、`index_files()` [SDK:renpy/loader.py:235]；清空 + 重跑即可让新 `.rpa` 里的图片被 `renpy.loadable()` 认到。⚠️ 这三个名字在 8.6.2 文档 117 页里**不是公开 API**（`index_files`/`loadable_cache` 0 命中，`archives` 仅见通用词）（本卡按"引擎内部函数"对待，不写成推荐用法）。
 - **正在引用的图像对象不会自动换**：重扫只改"能不能加载"，已渲染的 Displayable 仍持旧 surface——需要 `renpy.restart_interaction()` 或重进场景（与既有 `engine--运行期残留分诊` 一族卡同一口径，不双写）。
 
 ## 三、ksre 的双轨挂载 + 第三种"mod"（只读思路，不复述代码）
@@ -92,7 +92,7 @@
 - 注册面：store 里两个 dict——`mods = {}`、`mods_with_menus = {}`（`ksre/game/definitions.rpy:16`–`:17`），各 mod 自己的 `definitions.rpy` 里 `$ mods["pxt"] = "pXt"` 之类登记（`ksre/game/mods/pxt/definitions.rpy:28`–`:29`）。
 - 展示面：`screen mods()`（`ksre/game/screens.rpy:1217`，`style_prefix "mods"` `:1219`、`size_group` `:1238`、`grid 1 len(mods)` `:1251`），条目 Action 是 `If(lbl in mods_with_menus, true=ShowMenu(lbl), false=Start(lbl))`（`:1254`）⇒ **有菜单的 mod 进菜单，没有的直接进剧情 label**。
 - 机制定性：这类 mod **与主游戏同仓、同编译、同打包**，装载＝命名空间注册（image/label 前缀自带 `mods/pxt/…` 路径），不是文件挂载 ⇒ 与 3.1 是两件事，取证与写文档时别混。
-- ⚠️ **订正上一轮读数**：`ksre/game/screens.rpy:1252` 用 `mods.iteritems()`，我一度判为 Py2 残留缺陷——**错了**。store 代码里的 `{}` 字面量在编译期被 AST 重写器换成 `__renpy__dict__` [SDK:renpy/python.py:709]–[SDK:renpy/python.py:714]，该名字在 minstore 里就是 `RevertableDict` [SDK:renpy/minstore.py:39]–[SDK:renpy/minstore.py:54]，而 `RevertableDict` 挂了 `iteritems = dict.items` 等 Py2 别名 [SDK:renpy/revertable.py:267]–[SDK:renpy/revertable.py:269] ⇒ **能跑**。
+- ⚠️ **订正上一轮读数**：`ksre/game/screens.rpy:1252` 用 `mods.iteritems()`，我一度判为 Py2 残留缺陷——**错了**。store 代码里的 `{}` 字面量在编译期被 AST 重写器换成 `__renpy__dict__` [SDK:renpy/python.py:697]–[SDK:renpy/python.py:702]，该名字在 minstore 里就是 `RevertableDict` [SDK:renpy/minstore.py:39]–[SDK:renpy/minstore.py:54]，而 `RevertableDict` 挂了 `iteritems = dict.items` 等 Py2 别名 [SDK:renpy/revertable.py:268]–[SDK:renpy/revertable.py:270] ⇒ **能跑**。
   这是对既有卡 `techniques/engine--Py2老语法…` 的**机制补强**（判据升级版："store 里的 dict 不是真 dict，Py2 迭代方法在 store 命名空间里可用；`init python`/`python` 块内才可能踩真 dict"），本卡不重复那张卡的扫描步骤。
 
 ## 四、发布物切分：一张 classify 表出两种发行物
@@ -120,15 +120,15 @@
 ### 5.2 TTS 音色：Windows 被项目侧故意放弃（引擎其实有这条路）
 
 - 表里每个语言成对写 `linux_voice`/`mac_voice`，`update_tts_voice()` 只在 `renpy.linux` / `renpy.macintosh` 分支赋值，注释原文说明 **Windows 的语音由系统全局设定，程序侧不可靠 ⇒ 不管**（`ksre/game/i18n.rpy:27`–`:36`）。
-- 引擎侧互证（**逐分支读 `renpy/display/tts.py`，本条与旧结论不同，已订正**）：默认 `config.tts_voice = None` [SDK:renpy/config.py:793]、通道表 `tts_voice_channels = ["voice"]` [SDK:renpy/config.py:570]；分支优先级是
-  `RENPY_TTS_COMMAND` 环境变量（自定义命令，直接接管）[SDK:renpy/display/tts.py:158]–[SDK:renpy/display/tts.py:159] → linux `espeak -a … -v <voice>` [:161]–[:169] → mac `say [-v voice]` [:171]–[:177] → **windows 也吃 `config.tts_voice`**，但实现是 `wscript say.vbs <文本> <voice名> <音量>`，且音色为 `None` 时填一个"几乎不可能匹配"的占位串 `"default voice"` [:179]–[:193] → emscripten 走 `webaudio call("tts", …)` [:195]–[:198] → `platform_tts` 兜底 [:200]–[:201]。
-  ⇒ 判据（修正版，三条）：①**"只有 linux/mac 能挑音色"不成立**——引擎四端都有分支，但 **Windows 侧靠本机已装语音的显示名匹配**（跨机器不可移植，`say.vbs` 在 SDK 的 `lib` 同级目录），ksre 因此选择不设；写事实卡时报"不可靠"而不是"无此能力"。②要在无桌面/异机环境固定 TTS 行为，**正解是 `RENPY_TTS_COMMAND`**（优先级最高，且不需平台分支）。③音色名与语言代码不同族（linux 用 `cmn`/`ja` 短码、mac 用 `Tingting`/`Sinji` 显示名）⇒ **一张表两列分开存是对的**，不要拿一个字段喂两端。
+- 引擎侧互证（**8.6.2 复核：TTS 已改为平台后端 + 新偏好；旧版逐分支读数作历史保留**）：`config.tts_voice = None` 仍定义在 [SDK:renpy/config.py:810]，但 8.6.2 起不再被读取（[DOC:changelog.html] 原文 "The config.tts_voice variable is no longer used."）；音色改由 `preferences.tts_voice` 配合 `renpy.get_tts_voices()` 选择 [DOC:preferences.html]；通道表 `tts_voice_channels = ["voice"]` 仍在 [SDK:renpy/config.py:587]。分支优先级是
+  `RENPY_TTS_COMMAND` 环境变量（自定义命令，直接接管）[SDK:renpy/display/tts.py:1166]–[SDK:renpy/display/tts.py:1168] → `platform_tts` 后端由 `init()` 选择：PrismTTS 可用则用 Prism（[SDK:renpy/display/tts.py:1221]–[SDK:renpy/display/tts.py:1227]），否则按平台落 AndroidTTS/AppleTTS/LinuxTTS/WindowsTTS/WebTTS（分派见 [SDK:renpy/display/tts.py:1229]–[SDK:renpy/display/tts.py:1244]；Linux espeak [SDK:renpy/display/tts.py:367]，Android [SDK:renpy/display/tts.py:459]，Apple [SDK:renpy/display/tts.py:520]，**Windows 走 PowerShell + System.Speech(SAPI)** [SDK:renpy/display/tts.py:597]，Web [SDK:renpy/display/tts.py:714]）。
+  ⇒ 判据（8.6.2 修正版，三条）：①**"只有 linux/mac 能挑音色"不成立**——引擎各平台都有后端，Windows 由 WindowsTTS 用 PowerShell 调 System.Speech 播放（[SDK:renpy/display/tts.py:597]–[SDK:renpy/display/tts.py:711]），音色列表来自 `renpy.get_tts_voices()` [DOC:self_voicing.html]；ksre 旧代码仍不设 Windows 音色是项目侧选择，不是引擎无能力；写事实卡时报"项目侧不设"而不是"引擎不支持"。②要在无桌面/异机环境固定 TTS 行为，**正解仍是 `RENPY_TTS_COMMAND`**（优先级最高，且不需平台分支）。③音色名按后端格式（如 Windows 的 `Culture.Name: VoiceInfo.Name`），与语言代码不同族 ⇒ **一张表两列分开存是对的**，不要拿一个字段喂两端。
 
 ### 5.3 译文文件排序（`sort_translates`）——在引擎里跑的项目侧工具
 
 `ksre/game/i18n.rpy:39`–`:169`，头部注释**明确标注派生自第三方 TranslationTools 项目**（`Based off: https://github.com/Gouvernathor/renpy-TranslationTools`，`:38`）⇒ 出处留痕的做法值得抄。机制（点位）：
 
-1. 语言合法性用引擎 API 校验：`set_all = set(renpy.known_languages())`（`:53`），越界直接 `ValueError` 列出未知语言（`:63`–`:65`）。API 定义在 [SDK:renpy/translation/__init__.py:950]。
+1. 语言合法性用引擎 API 校验：`set_all = set(renpy.known_languages())`（`:53`），越界直接 `ValueError` 列出未知语言（`:63`–`:65`）。API 定义在 [SDK:renpy/translation/__init__.py:951]。
 2. 遍历 `renpy.game.script.all_stmts`，按 AST 类分拣：`renpy.ast.Translate` / `TranslateSay` 的 `language is None` 者视为**原文台词**并记 `(filename, linenumber)` 作排序基准；非 None 且属于目标语言的收进 `trans[lang][filename]`；`TranslateString` 藏在 `Init` 块里，需要 `all(isinstance(n, TranslateString))` 才认（`:67`–`:79`）。
 3. **孤儿判定**：译块的 `identifier` 不在原文 identifier 集合里 ⇒ 打 `has_orphans` 标记，整文件重写时插入一条 `# TODO: The following nodes are orphans…` 注释段并把孤儿块**沉到文件末尾**；排序键分五组（文件头 → 有效译块（按台词出现序）→ translate strings → 警告 → 孤儿）（`:84`–`:149`）。
 4. **无孤儿就跳过整文件**（`:111`–`:113` 打印 `Skipping … no orphans`）⇒ 幂等、且不会把没有问题的文件重排一遍制造假 diff。
@@ -151,20 +151,20 @@
 
 （`renpy-template` 走 GitHub Actions + itch butler + gh-pages/wavedash；`ksre` 走 Woodpecker + 自建 SSH 存储 + AppImage/notarize/fastlane 子模块；`cute-demon-crashers` 走 Makefile + npm 文档链。）
 
-1. **SDK 要用别人写好的入口，不要在 CI 里拼 `renpy.sh` 路径**：`renpy-launcher distribute . --dest ../dists`、`renpy-launcher web_build . --destination web`（`renpy-template/.github/workflows/build.yml:37`、`:40`），底层就是 `register_command` 的两个 launcher 子命令 [SDK:renpy/arguments.py:285] + [SDK:launcher/game/distribute.rpy:1833]；`ksre` 用容器镜像里的 `renutil launch -v 8.5.3 -d . -- lint --error-code --no-orphan-tl`（`.woodpecker/lint.yaml:20`）。
+1. **SDK 要用别人写好的入口，不要在 CI 里拼 `renpy.sh` 路径**：`renpy-launcher distribute . --dest ../dists`、`renpy-launcher web_build . --destination web`（`renpy-template/.github/workflows/build.yml:37`、`:40`），底层就是 `register_command` 的两个 launcher 子命令 [SDK:renpy/arguments.py:281] + [SDK:launcher/game/distribute.rpy:1853]；`ksre` 用容器镜像里的 `renutil launch -v 8.5.3 -d . -- lint --error-code --no-orphan-tl`（`.woodpecker/lint.yaml:20`）。
    ⇒ 判据：CI 命令行里出现"SDK 内置解释器绝对路径"的，多半是 Windows 专属坑（已有卡 `engine--renpy-exe-不吃-lint-参数必须用内置-python-跑-renpy-py` 覆盖，本卡不重复）。
-2. **两条 `distribute`/`web_build` 的位置参数不同但目标旗标同源**：`distribute` 是 `project` 位置参 + `--destination/--dest`（同义别名）+ `--packagedest/--no-update/--package/--no-archive/--macapp/--format` [SDK:launcher/game/distribute.rpy:1808]–[SDK:launcher/game/distribute.rpy:1818]；`web_build` 是 `web_project` + `--launch` + `--destination/--dest` [SDK:launcher/game/web.rpy:597]–[SDK:launcher/game/web.rpy:601]。
+2. **两条 `distribute`/`web_build` 的位置参数不同但目标旗标同源**：`distribute` 是 `project` 位置参 + `--destination/--dest`（同义别名）+ `--packagedest/--no-update/--package/--no-archive/--macapp/--format` [SDK:launcher/game/distribute.rpy:1828]–[SDK:launcher/game/distribute.rpy:1838]；`web_build` 是 `web_project` + `--launch` + `--destination/--dest` [SDK:launcher/game/web.rpy:632]–[SDK:launcher/game/web.rpy:636]。
    ⇒ 判据：**`--dest` 与 `--destination` 不是两个不同的旗标**（本卡曾疑其不一致，回读 `add_argument("--destination", "--dest", …)` 后**订正**）；真正的不一致在位置参名字，跨命令复用 shell 函数时要分开传。
-3. **无头环境显式设 SDL dummy**：引擎在不要求 display 的命令上会 `setdefault` 两个 dummy [SDK:renpy/arguments.py:351]–[SDK:renpy/arguments.py:353]，但 `ksre` 仍在 step 的 `environment` 里显式写 `SDL_AUDIODRIVER/SDL_VIDEODRIVER: dummy`（`.woodpecker/lint.yaml:15`–`:16`）。
+3. **无头环境显式设 SDL dummy**：引擎在不要求 display 的命令上会 `setdefault` 两个 dummy [SDK:renpy/arguments.py:349]–[SDK:renpy/arguments.py:351]，但 `ksre` 仍在 step 的 `environment` 里显式写 `SDL_AUDIODRIVER/SDL_VIDEODRIVER: dummy`（`.woodpecker/lint.yaml:15`–`:16`）。
    ⇒ 判据：`setdefault` 意味着**你设的值优先**，显式设不是冗余而是抗上游行为变更；容器里没 ALSA 设备时这条会救你。
-4. **lint 门禁：旗标全集与"只报不拦"**：官方 `lint` 子命令的参数就是 7 个——`filename`（可选输出文件）、`--error-code`、`--no-orphan-tl`、`--reserved-parameters`、`--by-character`、`--check-unclosed-tags`、`--all-problems` [SDK:renpy/lint.py:1074]–[SDK:renpy/lint.py:1101]。
-   `--error-code` 语义原文＝"无错 0、有错 1"；给了 `filename` 时 `sys.stdout` 被重定向到该文件 [SDK:renpy/lint.py:1106]–[SDK:renpy/lint.py:1108]，而报告首行**带 U+FEFF BOM** [SDK:renpy/lint.py:1112]。
+4. **lint 门禁：旗标全集与"只报不拦"**：官方 `lint` 子命令的参数就是 7 个——`filename`（可选输出文件）、`--error-code`、`--no-orphan-tl`、`--reserved-parameters`、`--by-character`、`--check-unclosed-tags`、`--all-problems` [SDK:renpy/lint.py:1075]–[SDK:renpy/lint.py:1102]。
+   `--error-code` 语义原文＝"无错 0、有错 1"；给了 `filename` 时 `sys.stdout` 被重定向到该文件 [SDK:renpy/lint.py:1107]–[SDK:renpy/lint.py:1109]，而报告首行**带 U+FEFF BOM** [SDK:renpy/lint.py:1113]。
    `--no-orphan-tl` 不是臆造名：`dest="orphan_tl"` 的 `store_false`，且启动器里还有旧名 `--orphan-tl` 的兼容清理 [SDK:launcher/game/front_page.rpy:280]。
    而 `ksre/.woodpecker/lint.yaml:20` 末尾 `failure: ignore` ⇒ **lint 红了不拦发布**。
-   ⇒ 判据（三条）：① 用 `--no-orphan-tl` 时"孤儿译块"根本不进报告，别把"报告干净"当"没有孤儿"；② ⚠️ 解析报告时要容忍 BOM 与 `\r`（`TextReporter.progress` 用 `"\r{} - {} of {}"` 刷新 [SDK:launcher/game/distribute.rpy:1796]–[SDK:launcher/game/distribute.rpy:1802]）；③ 看到 `failure: ignore` 就必须在事实里写"此项非门禁"，否则是在替人做假绿背书。
-5. **web 构建有两个硬前提**：`WEB_PATH` 为空直接 `SystemExit("Web support is not available…")` [SDK:launcher/game/web.rpy:605]–[SDK:launcher/game/web.rpy:606]；`renpy-template` 的 setup 步骤里那个 `with: web: true`（`build.yml:21`、`release-please.yml:35`）就是为它服务的。
+   ⇒ 判据（三条）：① 用 `--no-orphan-tl` 时"孤儿译块"根本不进报告，别把"报告干净"当"没有孤儿"；② ⚠️ 解析报告时要容忍 BOM 与 `\r`（`TextReporter.progress` 用 `"\r{} - {} of {}"` 刷新 [SDK:launcher/game/distribute.rpy:1816]–[SDK:launcher/game/distribute.rpy:1822]）；③ 看到 `failure: ignore` 就必须在事实里写"此项非门禁"，否则是在替人做假绿背书。
+5. **web 构建有两个硬前提**：`WEB_PATH` 为空直接 `SystemExit("Web support is not available…")` [SDK:launcher/game/web.rpy:640]–[SDK:launcher/game/web.rpy:641]；`renpy-template` 的 setup 步骤里那个 `with: web: true`（`build.yml:21`、`release-please.yml:35`）就是为它服务的。
    ⇒ 判据：**web 支持是可下载组件，不随 SDK 全量装**；CI 里 `web_build` 失败先查组件，别查脚本。另一条冒烟值得抄：`page-test-action` 用 `python -m http.server --directory web` 起静态服务再断言 URL 可达（`build.yml:42`–`:47`）⇒ "包能被静态服务器打开"才是 web 发行的最小验收。
-6. **产物文件名规整是 butler 路由的前提**：`distribute` 输出名 = `base_name + "-" + variant` [+ 扩展名] [SDK:launcher/game/distribute.rpy:1501]，`base_name` 取 `build.directory_name`（默认空串 [SDK:renpy/common/00build.rpy:440]，由 launcher 按 `build.name`/`config.version` 派生）[SDK:launcher/game/distribute.rpy:627]，入口只校验**不含空格/冒号/分号**、不校验连字符 [SDK:launcher/game/distribute.rpy:631]。
+6. **产物文件名规整是 butler 路由的前提**：`distribute` 输出名 = `base_name + "-" + variant` [+ 扩展名] [SDK:launcher/game/distribute.rpy:1519]，`base_name` 取 `build.directory_name`（默认空串 [SDK:renpy/common/00build.rpy:441]，由 launcher 按 `build.name`/`config.version` 派生）[SDK:launcher/game/distribute.rpy:645]，入口只校验**不含空格/冒号/分号**、不校验连字符 [SDK:launcher/game/distribute.rpy:649]。
    `renpy-template/release-please.yml:51`–`:56` 于是用 `${filename##*-}` 剥掉"最后一个连字符之前全部内容"，把 `xxx-1.2.3-linux.tar.bz2` 变成 `linux.tar.bz2`，再喂给 butler 循环。
    ⇒ 判据：**这套写法依赖"variant 段不含连字符"**；一旦自定义 `build.rename`/`directory_name` 末端带 `-`（如 `-beta2`、`-gog`），剥出来的就是错名，butler 找不到文件（`push` 非零退，属响失败不属静默）。要稳就拿 `basename` 的后缀做显式 `case` 匹配。
 7. **itch 六通道映射表可与引擎默认表互证**：`for i in "web web" "linux.tar.bz2 linux" "mac.zip osx" "market.zip win-osx-linux" "pc.zip win-linux" "win.zip win"; do butler push ../dists/$1 <repo>:$2 --userversion-file version.txt`（`release-please.yml:65`–`:71`，`BUTLER_API_KEY` 走 secret），与 [DOC:build.html] 的 `build.itch_channels` 默认映射一一对得上，包名回落【卡1】§十内置包表。
@@ -179,7 +179,7 @@
     ⚠️ 同段里的 `StrictHostKeyChecking no`（`:14`）是发布链上的已知弱点，本仓只记现象不推荐抄。
 11. **上传即归档、按版本建目录**：`prepare-storage` 先 `ssh … mkdir -p <prefix>/$${CI_PRETTY_VERSION}`，`upload-assets` 再 `scp ./dists/*` 进该目录（`build.yaml:47`、`:86`–`:87`），GitHub 侧同时 `gh release upload ../dists/*.zip ../dists/*.tar.bz2`（`renpy-template/release-please.yml:75`–`:82`）。
     ⇒ 判据：**每个发行版本一个不可变目录**（便于回滚与取证定位），比覆盖式 `latest` 更适合做审计。
-12. **公证与签名在引擎外完成，引擎只接收成品**：`ksre/.woodpecker/notarize.yaml`（92 行）负责 macOS 公证，发行侧对应旗标是 `distribute --macapp <path>`，其 help 原文＝"path to a **signed and notarized** mac app" [SDK:launcher/game/distribute.rpy:1815]。
+12. **公证与签名在引擎外完成，引擎只接收成品**：`ksre/.woodpecker/notarize.yaml`（92 行）负责 macOS 公证，发行侧对应旗标是 `distribute --macapp <path>`，其 help 原文＝"path to a **signed and notarized** mac app" [SDK:launcher/game/distribute.rpy:1835]。
     ⇒ 判据：**没有"引擎内置公证"这条路**；任何写"Ren'Py 自动 notarize"的说法失实。另 `build.html` 明确 mac 包（app-zip/app-dmg）**更新器不可用**（[DOC:build.html]、【卡1】§十）。
 13. **文档与脚本同源（literate programming 一条）**：`cute-demon-crashers/Makefile` 用模式规则把 `game/%.rpy` 经 `dollphie --input python --output sphinx` 生成 `docs/%.rst`，配 `package.json` 的 devDependency（dollphie）与 `node_modules: package.json` 安装守卫、`.PHONY`。
     ⇒ 判据：这是"注释/说明跟着脚本走、文档可重构建"的正解，本仓做"剧本+设计说明同处"时可直接类比；但 **`bin = $(shell npm bin)` 不可抄**——`npm bin` 子命令在新版 npm 已被移除，该 Makefile 在新工具链上取不到路径（标 ⚠️，判定依据是 npm 自身变更，非本轮实测）。
@@ -194,14 +194,14 @@
 | `renconstruct`（ksre 实际构建驱动，`build.yaml` 里 `renconstruct build -c renconstruct/release.toml`） | **放弃** | 工具本体不在本机盘（仓内只有 `release.toml` 的 sed 注入点，且被 `options.rpy:28` 从发行物剔除）⇒ 无一手出处，任何进一步描述都会变成猜 |
 | `fastlane/`、`flatpak/` 内容 | **不可考（非放弃）** | 未初始化子模块，工作树里是空目录（§六-14）；本卡只交付"分仓"这一条方法与判据，**不转录上游仓地址以外的信息** |
 | ksre `scripts/tl_script/env.py`（249 行）与 `remap.py`（361 行）逐行读 | **放弃主体** | 与本队命题相关的是"需要 identifier 迁移工具"这一结论（§5.4），实现细节属 i18n 域（已有 `docs/facts/translation-family-map.md` 一族）⇒ 避免双写 |
-| Android OBB/Play 打包链 | **放弃** | 归 `android-packaging.html`（已判定为存根，【卡1】§十一）与 `00build` 内置包表；本卡只在 `--keep-orphan-rpyc` 的 compile 预热 [SDK:launcher/game/distribute.rpy:1839] 处顺带取一条读数 |
+| Android OBB/Play 打包链 | **放弃** | 归 `android-packaging.html`（已判定为存根，【卡1】§十一）与 `00build` 内置包表；本卡只在 `--keep-orphan-rpyc` 的 compile 预热 [SDK:launcher/game/distribute.rpy:1859] 处顺带取一条读数 |
 | itch 之外的商店 CLI（`steamcmd` 等） | **不写** | 三份仓里**没有任何此类脚本**，无出处不落字 |
 
 ## 八、诚实边界与未证实清单
 
 1. 三方仓全部读数为**静态阅读**，未运行其中任何脚本、未启动引擎（契约 §三.1）⇒ 本卡所有"会/不会"级结论标 ⚠️。
-2. `index_files()` / `archives` / `loadable_cache` 是引擎内部对象，非公开 API：文档 113 页里未见于推荐用法。"运行期重扫安全"这一条**未证实**，本卡只报"ksre 这么用且有 try/except 兜底"（`game/nsfw.rpy:192`–`:200`）。
+2. `index_files()` / `archives` / `loadable_cache` 是引擎内部对象，非公开 API：8.6.2 文档 117 页里未见于推荐用法。"运行期重扫安全"这一条**未证实**，本卡只报"ksre 这么用且有 try/except 兜底"（`game/nsfw.rpy:192`–`:200`）。
 3. `prepare_env.sh` 的 `[ … ]` 缺空格问题按 POSIX/bash 语义推演，**未实机复现**（§六-8）。
 4. `${filename##*-}` 与 `directory_name` 字符集风险为**静态推论**：未跑 `distribute` 产出真实文件名验证（§六-6）。
-5. ksre 的实际 mod 装载在 iOS/Android 上的可写性差异，未取到一手平台证据（`ANDROID_PUBLIC` 分支只从源码读，`renpy.py:228`、`:240`–`:245`）。
+5. ksre 的实际 mod 装载在 iOS/Android 上的可写性差异，未取到一手平台证据（`ANDROID_PUBLIC` 分支只从源码读，`renpy.py:227`、`:240`–`:245`）。
 6. 全程未 `git`、未删改任何文件、未改他人原始素材；ksre（MPL-2.0）部分**只写点位与判据、零代码转录**；MIT 两份只吸纳方法。
