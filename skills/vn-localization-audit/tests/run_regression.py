@@ -2,7 +2,8 @@
 """跑批：对 cases.py 里每个坏样本调用对应闸门，断言"陷阱仍被逮住"。
 
 用法：python run_regression.py [--case F1] [--verbose]
-先跑 make_fixtures.py 生成样本；本脚本只读样本与闸门，不修改任何东西。
+先跑 make_fixtures.py 生成样本；本脚本只读样本与闸门，唯一写盘动作是
+补齐缺失的合成字体 .ttf（.ttf 不入库，干净克隆后由 ensure_fonts 现造）。
 
 判定口径：
 - 普通用例：闸门退出码 + 输出必须含 expect['contains']、必须不含 expect['absent']。
@@ -11,7 +12,8 @@
   一旦有闸门开始报它 → 本用例 FAIL，提示把 gate 从 GAP 改成那个脚本名并补 expect。
   这样闸门能力的演进会被自动追踪到，不会悄悄失效。
 
-退出码：有 FAIL 则 1（可直接挂到 CI 或施工收尾流程）。
+退出码：0=全部符合预期；1=有 FAIL（闸门可能退化）；2=未跑成（缺 fontTools，
+无法补齐缺失的合成字体；与闸门 FAIL 区分）。
 """
 import argparse
 import glob
@@ -26,6 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 from cases import CASES, LANG                                    # noqa: E402
+from make_fixtures import FontToolsMissing, ensure_fonts         # noqa: E402
 
 SKILLS = os.path.abspath(os.path.join(HERE, "..", ".."))
 FIXTURES = os.path.join(HERE, "fixtures")
@@ -274,6 +277,13 @@ def main():
     print("闸门回归跑批 ｜ 样本 %d 个 ｜ 语言代码 %s" % (len(cases), LANG))
     print("闸门来源：%s" % SKILLS)
     print("=" * 78)
+
+    try:
+        ensure_fonts(cases)
+    except FontToolsMissing as exc:
+        print("\n未跑成：%s" % exc)
+        print("本批回归未执行（退出码 2，与闸门退化 FAIL 的退出码 1 区分）。")
+        sys.exit(2)
 
     tally = {}
     for case in cases:

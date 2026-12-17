@@ -1,11 +1,13 @@
 # -*- coding: utf-8 -*-
 """按 cases.py 生成回归测试坏样本（fixtures/）。
 
-用法：python make_fixtures.py [--clean]
+用法：python make_fixtures.py [--clean] [--fonts-only]
 可重复执行：每次全量重建 fixtures/，产物完全由 cases.py 决定，不手工编辑 fixtures 内文件。
 
-样本自带合成字体（fontTools 现造，约 600 B/个），因此不依赖任何项目的真实字体，
+样本自带合成字体（fontTools 现造，数 KB/个），因此不依赖任何项目的真实字体，
 整套 tests/ 目录可原样拷到别的机器/项目复用。
+.ttf 是二进制，不入 git；克隆后缺字体时由 run_regression.py 自动补齐
+（也可单跑 make_fixtures.py --fonts-only）。fontTools 缺失时退出码 2（未跑成）。
 """
 import argparse
 import io
@@ -13,13 +15,25 @@ import os
 import shutil
 import sys
 
-sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 from cases import CASES, LANG                                    # noqa: E402
 
 FIXTURES = os.path.join(HERE, "fixtures")
+
+
+class FontToolsMissing(RuntimeError):
+    """未安装 fontTools，无法现造合成字体。"""
+
+
+def _require_fonttools(n):
+    try:
+        import fontTools  # noqa: F401
+    except ImportError as exc:
+        raise FontToolsMissing(
+            "缺少 fontTools，无法生成 %d 个合成字体。"
+            "请先安装：pip install fonttools（本批未执行，退出码 2）" % n) from exc
 
 
 def build_font(cps, path):
@@ -42,6 +56,40 @@ def build_font(cps, path):
     fb.setupPost()
     fb.save(path)
     return len(cps)
+
+
+def missing_fonts(cases=None):
+    """只列已生成样本目录中缺失的字体，返回 [(case, 文件名, 目标路径, 码点列表)]。"""
+    cases = CASES if cases is None else cases
+    out = []
+    for case in cases:
+        if not case.fonts:
+            continue
+        game = os.path.join(FIXTURES, case.cid, "game")
+        if not os.path.isdir(game):
+            continue
+        for fname, cps in case.fonts.items():
+            path = os.path.join(game, "fonts", fname)
+            if not os.path.isfile(path):
+                out.append((case, fname, path, cps))
+    return out
+
+
+def ensure_fonts(cases=None, verbose=True):
+    """补齐缺失的合成字体（.ttf 不入库，干净克隆后现造），返回新建的 [(样本ID, 文件名)]。"""
+    todo = missing_fonts(cases)
+    if not todo:
+        return []
+    _require_fonttools(len(todo))
+    created = []
+    for case, fname, path, cps in todo:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        build_font(cps, path)
+        created.append((case.cid, fname))
+    if verbose:
+        print("自动补齐合成字体 %d 个：%s" % (
+            len(created), "、".join("%s/%s" % (cid, fn) for cid, fn in created)))
+    return created
 
 
 def make_case(case):
@@ -78,7 +126,27 @@ def make_case(case):
 def main():
     ap = argparse.ArgumentParser(description="生成回归测试坏样本")
     ap.add_argument("--clean", action="store_true", help="先整体删除 fixtures/ 再生成")
+    ap.add_argument("--fonts-only", action="store_true",
+                    help="只补齐缺失的合成字体，不重建其他样本文件")
     args = ap.parse_args()
+
+    if args.fonts_only:
+        try:
+            created = ensure_fonts()
+        except FontToolsMissing as exc:
+            sys.stderr.write("未跑成：%s\n" % exc)
+            sys.exit(2)
+        if not created:
+            print("无需生成：样本目录不存在，或合成字体已齐全。")
+        print("下一步：python run_regression.py")
+        return
+
+    if any(case.fonts for case in CASES):
+        try:
+            _require_fonttools(sum(len(c.fonts) for c in CASES if c.fonts))
+        except FontToolsMissing as exc:
+            sys.stderr.write("未跑成：%s\n" % exc)
+            sys.exit(2)
 
     if args.clean and os.path.isdir(FIXTURES):
         shutil.rmtree(FIXTURES)
@@ -98,4 +166,5 @@ def main():
 
 
 if __name__ == "__main__":
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
     main()

@@ -13,22 +13,31 @@
 
 ```
 python make_fixtures.py --clean     # 生成/重建样本（产物完全由 cases.py 决定）
-python run_regression.py            # 跑批断言，退出码 0=全符合预期，1=有闸门退化
+python make_fixtures.py --fonts-only # 只补齐缺失的合成字体（不重建其他样本文件）
+python run_regression.py            # 跑批断言，退出码 0=全符合预期，1=有闸门退化，2=未跑成
 python run_regression.py --case F3  # 只跑某一组
 python run_regression.py --verbose  # FAIL 时打印完整闸门输出
 ```
 
 `make_fixtures.py` 可重复执行，`fixtures/` 内文件一律**不要手工编辑**（下次重建就没了）；要改样本改 `cases.py`。
 
+### 干净克隆后缺字体怎么办（自动补齐，不把二进制入库）
+
+合成字体 `.ttf` 是二进制，`.gitignore` 已排除，**不入 git**。从干净克隆直接跑 `python run_regression.py` 时，跑批器会先检查所选样本缺哪些 `.ttf`，用 `make_fixtures.build_font`（fontTools）现造补齐，再照常跑闸门；样本目录本身没生成时仍然只报 SKIP，不会凭空造样本。
+
+- 只需要补齐字体：`python make_fixtures.py --fonts-only`。
+- 本机没装 fontTools：`run_regression.py` 与 `make_fixtures.py` 会明确报「缺少 fontTools，无法生成 N 个合成字体」并以**退出码 2** 结束（未跑成，区别于闸门退化 FAIL 的退出码 1）；先 `pip install fonttools` 再跑。
+- 生成的字体只含 `cases.py` 指定的码点（空轮廓最小 TTF，约 2–3 KB/个），不引入真实字体或私有名称。
+
 ## 三个文件的职责
 
 | 文件 | 职责 |
 |---|---|
 | `cases.py` | **单一事实源**：样本内容 + 目标闸门 + 期望结果 + 陷阱来源。生成器和跑批器都只读它，杜绝"样本与期望漂移" |
-| `make_fixtures.py` | 按 cases.py 生成 `fixtures/`，含用 fontTools 现造的最小合成字体（约 600 B/个） |
-| `run_regression.py` | 按 cases.py 调闸门并断言，跨技能定位脚本（`../../renpy-vn-translation/scripts/` 与 `../scripts/`） |
+| `make_fixtures.py` | 按 cases.py 生成 `fixtures/`，含用 fontTools 现造的最小合成字体（数 KB/个）；`--fonts-only` 只补缺失字体 |
+| `run_regression.py` | 先补齐缺失的合成字体，再按 cases.py 调闸门并断言；跨技能定位脚本（`../../renpy-vn-translation/scripts/` 与 `../scripts/`） |
 
-样本自带合成字体，不依赖任何项目的真实字体，整套目录可原样拷到别的机器/项目复用。
+样本自带合成字体（`.ttf` 不入库，缺了自动现造），不依赖任何项目的真实字体，整套目录可原样拷到别的机器/项目复用。
 
 ## 样本清单
 
@@ -132,7 +141,7 @@ GAP 样本断言的是**「当前所有静态闸门都抓不到这个陷阱」**
 
 ## 档二为什么不做（引擎级闸门的回归）
 
-`verify_gate.py` 的清缓存真重编译、孤儿 rpyc 探测、lint 空输出判失败，必须**真启动引擎**才验得了。要自动化就得养一个能编译通过的迷你 Ren'Py 工程：每轮回归几十秒到几分钟；孤儿 rpyc 样本会真生成 `.rpyc`，隔离不干净就污染真工程；而且与 SDK 版本绑定（本机 SDK 8.5.3、发行包引擎 8.4.1），版本一升整套可能失效，长期维护成本高、收益低。
+`verify_gate.py` 的清缓存真重编译、孤儿 rpyc 探测、lint 空输出判失败，必须**真启动引擎**才验得了。要自动化就得养一个能编译通过的迷你 Ren'Py 工程：每轮回归几十秒到几分钟；孤儿 rpyc 样本会真生成 `.rpyc`，隔离不干净就污染真工程；而且与 SDK 版本绑定（本机 SDK 8.6.2（2026-09 拍板时为 8.5.3）、发行包引擎 8.4.1），版本一升整套可能失效，长期维护成本高、收益低。
 
 **替代方案（几乎零成本）**：纪律代替自动化——**改动 `verify_gate.py` 之后，必须在真工程上手工跑一次全闸门再交工**。覆盖率比迷你工程更真实。
 

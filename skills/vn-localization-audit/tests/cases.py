@@ -9,7 +9,7 @@ make_fixtures.py 按本文件生成坏样本，run_regression.py 按本文件跑
 2. 每个闸门都要有**干净样本**（防过度报警）——只测"能抓到坏的"不测"不误伤好的"是半个回归。
 3. 已知闸门抓不到的陷阱也要建样本，标 gate='GAP'：它记录的是"当前无人看守的口子"，
    将来补了闸门就把 gate 改成对应脚本名，样本立刻变成回归用例。
-4. 样本自带合成字体（fontTools 生成，约 600 B），不依赖任何项目的真实字体，可跨项目复用。
+4. 样本自带合成字体（fontTools 生成，数 KB），不依赖任何项目的真实字体，可跨项目复用。
 5. **组合文字硬纪律（2026-09-03 用户拍板 T3 时登记）**：谚文/泰文等组合文字的样本
    一律码点构造 + `unicodedata.normalize` 生成 + `unicodedata.name()` 官方名反查断言，
    脚本内不写谚文/泰文字面量，期望值不得取自记忆（2026-09-03 曾把 `뭘` 算成
@@ -651,7 +651,7 @@ CASES = [
        "**T1 拍板①：未登记拒绝落盘**。不传 --registry → 期望 WARN + 拒绝落盘 + 退出码非 0。"
        "实战教训：punct_native.py 的 PROFILES 是跨项目通用默认值，不感知任何项目的标点拍板台账，"
        "且 normalize_line 是无条件双向改写。项目若已拍板锁定另一种合法形，一跑就全篇毁定稿句、"
-       "工具不报错。实证：《海风友别》项目 es/pt/th/ko 四语档案与该项目拍板形直接冲突，"
+       "工具不报错。实证：某项目 es/pt/th/ko 四语档案与该项目拍板形直接冲突，"
        "--dry 实测直接跑 --lang all 会改写 420 行定稿句（es 148／pt 150／th 105／ko 17）。",
        dict(exit=1, contains=["WARN", "拒绝落盘"]),
        {"tl/%s/scripts/day01.rpy" % LANG: block(
@@ -659,7 +659,7 @@ CASES = [
 
     _f("P2_registry_overrides_profile", "punct_native.py",
        "**T1 拍板①：登记形覆盖内置档案**。传登记表（登记形 ≠ 内置档案）→ 期望按登记形改，"
-       "且打印“档案已被项目登记覆盖”。实战场景：《海风友别》项目 es_ES 内置档案是 ASCII `...`，"
+       "且打印“档案已被项目登记覆盖”。实战场景：某项目 es_ES 内置档案是 ASCII `...`，"
        "但项目拍板锁定 U+2026 单字符（glossary 拍板 32），登记表覆盖内置档案。"
        "本样本用 es_ES（在内置 PROFILES 里），登记 U+2026 ≠ 内置 ASCII，测试覆盖分支。",
        dict(exit=0, contains=["档案已被项目登记覆盖"]),
@@ -706,7 +706,7 @@ CASES = [
                   "候选实测=0（2026-09-08 复证仍 0），纯计数无法区分合法嵌套引号与配平但语义错位、"
                   "落地静态闸门只会造常驻误报源，故明确不建。本样本在静态回归矩阵语义内永久保持 GAP，"
                   "由官方 lint 与 verify_gate 第四步在运行时兜底（GAP 仅指静态矩阵无闸门看守，非无人看守的漏洞）。"
-                  "⛔ 勿再提议补偶数引号闸门。指针 _ledger_H.md M31／_ledger_P.md。"),
+                  "⛔ 勿再提议补偶数引号闸门。指针 内部台账H M31／内部台账P。"),
        {"scripts/day01.rpy": SRC_ONE_NARRATION, "scripts/day02.rpy": SRC_EMPTY, "scripts/day03.rpy": SRC_EMPTY,
         "tl/%s/scripts/day01.rpy" % LANG: block(
             "day01_a_11111111", '"\u4e2d\u6587\u65c1\u767d\u4e00\u53e5\u3002"',
@@ -720,7 +720,7 @@ CASES = [
        "本样本顶格译文行被真抓到 → 由 GAP 转正为 mech_lang.py 常规回归用例。",
        dict(exit=0, contains=["结构档：", "顶格译文行"],
             notes="G2 已收口（2026-09-08）：扫描口径＝合成 fixtures 的 xx_XX 样本结构档，非全语料；"
-                  "活动六语实测 flush_left=0（关掉零误报）。指针 _ledger_P.md／_GAP收口可行性.md 第一节。"),
+                  "活动六语实测 flush_left=0（关掉零误报）。指针 内部台账P／内部台账GAP 第一节。"),
        {"scripts/day01.rpy": SRC_ONE_HERO, "scripts/day02.rpy": SRC_EMPTY, "scripts/day03.rpy": SRC_EMPTY,
         "tl/%s/scripts/day01.rpy" % LANG: (
             "# game/scripts/day01.rpy:1\ntranslate %s day01_a_11111111:\n\n"
@@ -743,7 +743,7 @@ CASES = [
                   "NFD 初/中/终声 jamo=0、兼容 jamo U+3130-U+318F=0、filler U+3164/U+FFA0=0 → 当前无暴露面、属预防性。"
                   "不加 jamo tripwire（现语料为零、加了永不触发＝常驻空转；跨项目复用有误伤合法 jamo 的未验证风险）。"
                   "本批只为 M25 区间语法补了 mech_lang --selftest 区间断言（此前区间能力无回归保护）。"
-                  "将来接他人译的组合文字批量时再议升级为改闸门。指针 _ledger_P.md／_GAP收口可行性.md 第三节。"),
+                  "将来接他人译的组合文字批量时再议升级为改闸门。指针 内部台账P／内部台账GAP 第三节。"),
        {"gui.rpy": gui(text_font=FONT_C),
         "scripts/day01.rpy": SRC_ONE_NARRATION, "scripts/day02.rpy": SRC_EMPTY, "scripts/day03.rpy": SRC_EMPTY,
         "tl/%s/scripts/day01.rpy" % LANG: block(
