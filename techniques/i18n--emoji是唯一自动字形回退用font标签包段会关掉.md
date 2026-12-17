@@ -16,7 +16,7 @@
 - ⚠️ 最容易踩的一条：**`{font=…}` 会把 emoji 回退整段关掉**——短路条件 `if not ts.default_font or (style.emoji_font is None)`，而 `default_font=False` 的唯一入口就是 `{font}` 标签 → [SDK:renpy/text/text.py:1215]、[SDK:renpy/text/text.py:1479-1484]；官方对 `emoji_font` 的描述"With … no font text tag is in use"与此一致（两路独立 🔁）[DOC:style_properties.html]。
 - 副作用要一起记账：每次切 emoji 都新建段 → **段边界处的连字与 pair 字距不会形成**、`{feature:}`/`{axis:}` 逐段生效、`shaper "freetype"` 时 `font_features` 还被整个丢弃（`FTFont(...)` 不收 features）→ [SDK:renpy/text/text.py:1250-1270]、[SDK:renpy/text/font.py:752-759]。
 - 巡检口径 🔧：emoji/键帽/国旗是"整块单元"（最长 10 码点、按一段算宽），译文里 level≥1 符号会让一行凭空多一个字体段与一次 shaping 重启；溢出判定按"整块宽度 + 可能不同的基线"来看，别按码点数估。
-- 许可记账 ✅：默认 `emoji_font "TwemojiCOLRv0.ttf"` 随引擎附带，出处 `renpy/common/TwemojiCOLRv0.txt`（jdecked/twemoji + Emoji-COLRv0；**代码 MIT、图形 CC-BY 4.0**）→ 分发时对 emoji 图形有署名义务；换自有 emoji 字体是许可与字形一致性的双赢 [SDK:renpy/common/TwemojiCOLRv0.txt]。
+- 许可记账 ✅：默认 `emoji_font "TwemojiCOLRv0.ttf"` 仍写在 00style.rpy:174 [SDK:renpy/common/00style.rpy:174]，8.6.2 实际随 SDK 的是 `renpy/common/TwemojiCOLRv0.woff2`，由 `config.renamed_files` 把 `.ttf` 名映射过去 [SDK:renpy/config.py:1755]；许可文本 8.6.2 起并入 SDK 根 `LICENSE.txt`（jdecked/twemoji + Emoji-COLRv0；**代码 MIT、图形 CC-BY 4.0**）→ 分发时对 emoji 图形有署名义务；换自有 emoji 字体是许可与字形一致性的双赢 [SDK:LICENSE.txt:246-250]、[DOC:license.html]。
 
 ## 出处
 

@@ -36,7 +36,7 @@ NVL 另有独立旋钮：`config.nvl_page_ctc = None` [SDK:renpy/common/00nvl_mo
 
 ### ④ 想让提示会动，正解是给 displayable，别指望字符串
 
-四条落地路径的分支点在 [SDK:renpy/character.py:525-543]：`"screen-variable"`／存在 `screen ctc`／`"fixed"` → `_ctc`（常驻层屏 [SDK:renpy/common/00library.rpy:488]），否则 nestled 系列包进 `CTCPauseHolder`（[SDK:renpy/character.py:210]，`CTCPauseHolder(self.ctc._duplicate(args))` `:239/:859`）。
+四条落地路径的分支点在 [SDK:renpy/character.py:525-543]：`"screen-variable"`／存在 `screen ctc`／`"fixed"` → `_ctc`（常驻层屏 [SDK:renpy/common/00library.rpy:470]），否则 nestled 系列包进 `CTCPauseHolder`（[SDK:renpy/character.py:210]，`CTCPauseHolder(self.ctc._duplicate(args))` `:239/:859`）。
 
 两条由此而来的硬行为：
 

@@ -60,7 +60,7 @@ zlib 收益不足 5% 就不压 [SDK:renpy/update/generate.py:130]；**RPA 归档
 
 | 需求 | 选 | 判据 |
 |---|---|---|
-| 要能被更新器修/回滚、可审计安装态 | 官方 DLC/更新器 | 需要服务器（问 1、问 2）；账本 `current.json` + `get_installed_packages()` [SDK:renpy/common/00updater.rpy:1603] |
+| 要能被更新器修/回滚、可审计安装态 | 官方 DLC/更新器 | 需要服务器（问 1、问 2）；账本 `current.json` + `get_installed_packages()` [SDK:renpy/common/00updater.rpy:987] |
 | 玩家自行下载 zip 手工投放（无服务器 / 内容政策不允许上架） | 自建 searchpath 双轨 | 素材轨可热挂载，脚本轨必须重启；无账本 ⇒ 只能靠**探针文件**判存在（手法见 `workflow--无服务器发可选内容补丁的素材脚本双轨挂载法.md`） |
 | 只想把首包变小但不想搭服务器 | web 分阶下载 / 下载器游戏 | 前者只在 `variant=='web' and format=='zip'` 生效且需真实 HTTP 源 [SDK:launcher/game/web.rpy:55]；后者是**另一个 Ren'Py 工程**且两包必须同引擎版本 [DOC:downloader.html] |
 
@@ -69,7 +69,7 @@ zlib 收益不足 5% 就不压 [SDK:renpy/update/generate.py:130]；**RPA 归档
 - 引擎一手回读（行号全部本轮或上轮回读核实）：
   [SDK:renpy/common/00updater.rpy:185]、[SDK:renpy/common/00updater.rpy:464]、[SDK:renpy/common/00updater.rpy:975]、
   [SDK:renpy/common/00updater.rpy:901]、[SDK:renpy/common/00updater.rpy:998]、[SDK:renpy/common/00updater.rpy:1030]、
-  [SDK:renpy/common/00updater.rpy:1603]、[SDK:renpy/update/generate.py:130]、[SDK:renpy/update/common.py:171]、
+  [SDK:renpy/common/00updater.rpy:987]、[SDK:renpy/update/generate.py:130]、[SDK:renpy/update/common.py:171]、
   [SDK:renpy/update/common.py:181]、[SDK:renpy/update/common.py:277]、[SDK:renpy/update/download.py:130]、
   [SDK:renpy/update/download.py:209]、[SDK:renpy/update/generate.py:39]、[SDK:renpy/update/update.py:257]、
   [SDK:renpy/update/update.py:459]、[SDK:renpy/update/update.py:544]、[SDK:renpy/update/update.py:623]、
@@ -94,7 +94,7 @@ zlib 收益不足 5% 就不压 [SDK:renpy/update/generate.py:130]；**RPA 归档
 - **不要**用 `python -m renpy.update <url> <dir>`（即 `update.py main()`）去打补丁：它构造完 `Update` 就结束了，
   没调 `init()`/`update()`，是半成品 [SDK:renpy/update/update.py:636]–[SDK:renpy/update/update.py:649]。
 - **不要**在 zsync 路径上花时间：官方称其过时 [DOC:updater.html]、默认 `build.update_formats=["rpu"]` [DOC:build.html]；
-  且该分支里有一处调用 `renpy.update.deferred.defer_unlink` 而 `deferred.py` **无此定义**（⚠️ 引擎自身缺陷，【卡1】§四-8）。
+  8.6.2 已把 zsync/`unpack()` 分支整条移除（8.5.3 该分支曾有一处调用 `renpy.update.deferred.defer_unlink` 而 `deferred.py` **无此定义**，随移除消失，【卡1】§四-8）。
 - **不要**把"没有 `update/` 目录"读成"这游戏不支持更新"——mac app 包的更新器本就不可用 [DOC:build.html]，
   而 `android/ios/web` 三内置包全部 `update=False, dlc=True` [SDK:renpy/common/00build.rpy:430]–[SDK:renpy/common/00build.rpy:432]（同表上还有 `gameonly` [:421]）。
 - **不要**为了省事手写更新器：`allow_cancel=True` 入参会被体内无条件覆盖成 False [SDK:renpy/common/00updater.rpy:238]（⚠️），

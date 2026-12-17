@@ -19,7 +19,7 @@
 ## 出处
 
 - skills/renpy-vn-translation/references/text-wrap-font-fallback.md 第 1–6 节（本队一手蒸馏，含四张 131072 项断点表与 29×29 矩阵的解表读数）。
-- [SDK:renpy/text/text.py:862-891]、[SDK:renpy/text/linebreak.pxi:3-51]、[SDK:renpy/text/linebreak.pxi:104-109]、[SDK:renpy/common/00style.rpy:140]、[SDK:renpy/common/00style.rpy:163]、[SDK:renpy/common/00compat.rpy:298-300]、[SDK:renpy/text/extras.py:272]。
+- [SDK:renpy/text/text.py:862-898]、[SDK:renpy/text/text.py:869-884]（language→annotate 分派）、[WEB:https://raw.githubusercontent.com/renpy/renpy/master/renpy/text/linebreak.pxi]（8.6.2 SDK 已不分发 `linebreak.pxi` 明文，CLASSES 与四张断点表见上游源）、[SDK:renpy/common/00style.rpy:140]、[SDK:renpy/common/00style.rpy:163]、[SDK:renpy/common/00compat.rpy:313-315]、[SDK:renpy/text/extras.py:275]。
 - [DOC:style_properties.html]（`language`/`layout` 合法值枚举，"The three Japanese breaking modes are taken from the CSS3 text module"）、[DOC:text.html]（推荐 `japanese-normal` 起点、`renpy.language_tailor()` 配置折行）、[DOC:other.html]（`language_tailor` 的 cls ＝ UAX #14 Table 1 类别）。
 - 官方**没有** "kinsoku" 这个词（113 页 + `.py`/`.pxi` + `.rpy`/`.rpym` 四通道零命中；阳性对照：同口径命中 `{rt}`×6、`{rb}`×3）；官方口径是 "line breaking / linebreaking class" ＋ UAX #14 ＋ CSS3 三档。
 
@@ -42,4 +42,4 @@
 - 主代理收口实机：用同一句中文长译文在 `unicode / japanese-normal / western / anywhere` × `tex / greedy` 六种组合下截图，把"断点位置差"落成基线，把本卡的 ⚠️/❓ 升到 ✅。
 - 若确认 `splits_from` 会残留旧折行 → 追加一条"改 language 后必须换交互/重建 displayable"的操作步骤，并回写库房第 1/6 节。
 - 若 `extras.textwrap()` 实测可用 → 把它接进 skills/renpy-vn-translation/scripts/ 的译文巡检（预折行宽度报警），并在 SKILL.md 加一行路标（由主代理统一加）。
-- 出现真实项目需求"按语言切断点表"时，补一节把 `renpy.language_tailor()` 的可用 cls 名（来自 `CLASSES` 名表 → [SDK:renpy/text/linebreak.pxi:52-102]）列成速查。
+- 出现真实项目需求"按语言切断点表"时，补一节把 `renpy.language_tailor()` 的可用 cls 名（来自上游 `linebreak.pxi` 的 `CLASSES` 名表 / UAX #14 Table 1 → [WEB:https://raw.githubusercontent.com/renpy/renpy/master/renpy/text/linebreak.pxi]、[DOC:other.html]；8.6.2 入口别名见 [SDK:renpy/text/text.py:3193]）列成速查。

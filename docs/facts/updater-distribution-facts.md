@@ -25,7 +25,7 @@
 
 | 文件 | 内容 | 写入者 | 读取者 | 缺失后果 |
 |---|---|---|---|---|
-| `update/current.json` | `{模块: {directories:[…], files:[…], xbit:[…]}}`，**只有名字** [SDK:renpy/update/common.py:277] | `save_state` [SDK:renpy/common/00updater.rpy:1540] | `load_state` [SDK:renpy/common/00updater.rpy:851]、`check_versions` 的左侧 | 空 ⇒ `allow_empty` 为假时报错；等价于"本机什么都没装" |
+| `update/current.json` | `{模块: {directories:[…], files:[…], xbit:[…]}}`，**只有名字** [SDK:renpy/update/common.py:277] | `save_state` [SDK:renpy/common/00updater.rpy:929] | `load_state` [SDK:renpy/common/00updater.rpy:750]、`check_versions` 的左侧 | 空 ⇒ `allow_empty` 为假时报错；等价于"本机什么都没装" |
 | `update/version.json` | 每模块 `version`/`pretty_version`/**`renpy_version`** | `rpu_update` 末段 [SDK:renpy/common/00updater.rpy:503] | `get_alternate_base` [SDK:renpy/bootstrap.py:124]、`UpdateVersion` 的缓存判定 | 无此文件 ⇒ 引擎认为"没用过下载基目录"，直接用 `basedir` |
 
 `rpu_update()` 的**顺序本身是防御设计**（读态 → 取 file list → 构造 Update → `init()` → 确认 → **先删 `version.json`** → `update()` → 写新态 → 再写回 `version.json`）：
@@ -89,11 +89,10 @@
    Windows 允许删除打开中的 exe 的错觉来自这里，别指望当场删。
 7. **CLI 直跑是半成品**：`update.py` 的 `main()` 扫本地、取 `<url>/game.files.rpu`、构造 `Update(...)` 后**就结束了**，没调 `init()`/`update()` [SDK:renpy/update/update.py:636]–[SDK:renpy/update/update.py:649]
    ⇒ `python -m renpy.update <url> <dir>` 形态不会打补丁（真正驱动是 §五 的 rpy 层）。文件头注释还写着 `Constants from 00updater.py`（实际在 `.rpy`）[SDK:renpy/update/update.py:36]。
-8. ⚠️ **引擎自身一处可疑调用**：`renpy.update.deferred.defer_unlink(i)` 出现在
-   [SDK:renpy/common/00updater.rpy:1532] 与 [SDK:renpy/common/00updater.rpy:1538]（位于 `unpack()` [SDK:renpy/common/00updater.rpy:1412] 的 zsync 收尾段），
-   但 `renpy/update/deferred.py` 全文**没有 `defer_unlink` 定义**（四通道复核：`deferred.py` 只有 `delete/process_deferred_line/process_deferred/process_deleted/defer_rename/defer_delete/init`，
-   全 SDK grep `defer_unlink` 只命中这两处调用）。⇒ 该分支一旦走到就 `AttributeError`。
-   影响面：zsync 属官方声明的过时格式 [DOC:updater.html]，默认 `build.update_formats=["rpu"]` [DOC:build.html] ⇒ 正常 rpu 链路碰不到。⚠️（静态读数，未实机触发）
+8. ⚠️ **8.5.3 的一处可疑调用，8.6.2 已随 zsync 链路移除**：8.5.3 的 `00updater.rpy` `unpack()` zsync 收尾段调用了 `renpy.update.deferred.defer_unlink(i)`，
+   但 `renpy/update/deferred.py` 全文**没有 `defer_unlink` 定义**（当时四通道复核：`deferred.py` 只有 `delete/process_deferred_line/process_deferred/process_deleted/defer_rename/defer_delete/init`，
+   全 SDK grep `defer_unlink` 只命中那两处调用）⇒ 该分支一旦走到就 `AttributeError`；影响面仅限已标过时的 zsync [DOC:updater.html]，默认 `build.update_formats=["rpu"]` [DOC:build.html] 的正常 rpu 链路碰不到。
+   8.6.2 复核：`00updater.rpy` 已无 `unpack()`/zsync 分支，现行 `renpy/` 源码 grep `defer_unlink` **0 命中**（旧调用随 zsync 一并移除）[SDK:renpy/common/00updater.rpy]、[SDK:renpy/update/deferred.py]。⚠️（源码静态读数，未实机触发）
 
 ## 五、Python 层与 rpy 层的分工（谁在什么时机做什么）
 
@@ -119,9 +118,9 @@ rpy 层要点（全部一手回读）：
   ⇒ **段表本身另有一层摘要**（防止签名过的 json 与实际 file list 不配对）。
 - `check_versions()` [SDK:renpy/common/00updater.rpy:1001]：先处理 `add`（DLC），再对 current_state ∩ updates 做版本等值判定。
 - 通道选择：`add_dlc_state()` 里 `has_rpu = "rpu_url" in …`、`has_zsync = "zsync_url" in …`，`prefer_rpu or "RPU_UPDATE" in os.environ` 决定砍掉另一条 [SDK:renpy/common/00updater.rpy:977]–[SDK:renpy/common/00updater.rpy:988]。
-- 可行性闸门：`can_update()` ⇒ `not renpy.mobile` 之外还要求 rsa 可用且能取到已装包 [SDK:renpy/common/00updater.rpy:1623]；文档口径"更新目录被删了就完全不可能" [DOC:updater.html]。
-- 频率闸：`UpdateVersion(url, check_interval=3600*6, simulate=None, **kwargs)`——**每 URL 每会话最多联系一次**，且不短于 6 小时；未联系时返回上次缓存值 [SDK:renpy/common/00updater.rpy:1766]，与 [DOC:updater.html] 一致。
-- 游戏内命令入口 `update_command()` [SDK:renpy/common/00updater.rpy:1808]；下载型 API `start_game_download(url, **kwargs)` [SDK:renpy/common/00updater.rpy:1857] / `continue_game_download(screen="downloader")` [SDK:renpy/common/00updater.rpy:1887]。
+- 可行性闸门：`can_update()` ⇒ `not renpy.mobile` 之外还要求 rsa 可用且能取到已装包 [SDK:renpy/common/00updater.rpy:1007]；文档口径"更新目录被删了就完全不可能" [DOC:updater.html]。
+- 频率闸：`UpdateVersion(url, check_interval=3600*6, simulate=None, **kwargs)`——**每 URL 每会话最多联系一次**，且不短于 6 小时；未联系时返回上次缓存值 [SDK:renpy/common/00updater.rpy:1149]，与 [DOC:updater.html] 一致。
+- 游戏内命令入口 `update_command()` [SDK:renpy/common/00updater.rpy:1191]；下载型 API `start_game_download(url, **kwargs)` [SDK:renpy/common/00updater.rpy:1240] / `continue_game_download(screen="downloader")` [SDK:renpy/common/00updater.rpy:1270]。
 - UI 是两个 screen：`screen updater(u)` 与 `screen downloader(u)`（进度条读 `u.progress`）[DOC:updater.html]。
 
 ## 六、"补丁装没装"的判定：把两张卡拼成完整口径
@@ -129,7 +128,7 @@ rpy 层要点（全部一手回读）：
 | 问题 | 判据 | 归属 |
 |---|---|---|
 | 玩家本地有没有这包内容（**文件视角**） | 有没有"只有补丁里才有的文件"参与编译；`renpy.loadable(探针文件)`；init 三档建位；`build.archive`+`build.classify` 出独立封包 | `techniques/save--内容补丁装没装用文件是否参与编译表达-init三档建位覆盖对账-build-archive-classify出独立封包.md` |
-| 更新器**认不认**这套装过（**状态视角**） | `update/current.json` 有无该模块条目（`load_state` [:851]）、`get_installed_packages()` 返回的 DLC 包名列表 [SDK:renpy/common/00updater.rpy:1603]、`updater.get_installed_state()` [SDK:renpy/common/00updater.rpy:1573] | 本卡 |
+| 更新器**认不认**这套装过（**状态视角**） | `update/current.json` 有无该模块条目（`load_state` [:750]）、`get_installed_packages()` 返回的 DLC 包名列表 [SDK:renpy/common/00updater.rpy:987]、`updater.get_installed_state()` [SDK:renpy/common/00updater.rpy:957] | 本卡 |
 | 装了之后**引擎会不会真用它** | `get_alternate_base(basedir, always=False)`：`update/version.json` 不存在 ⇒ 回 `basedir`；存在则逐模块比 `renpy_version` 前三段与 `renpy.version_only`，**不等就回 `basedir`** [SDK:renpy/bootstrap.py:124]–[SDK:renpy/bootstrap.py:190]（android→`$ANDROID_PRIVATE/base`，iOS→Application Support，桌面→`<basedir>/base`） | 本卡 |
 | 首发安装怎么触发传输 | `add_dlc_state()` 把新模块的 `version` **写成 0** [SDK:renpy/common/00updater.rpy:998] ⇒ 下一轮等值判定必然不等 ⇒ 进入 modules 被真正下载 | 本卡 |
 
@@ -199,7 +198,7 @@ rpy 层要点（全部一手回读）：
   引擎侧对应内置包 `package("gameonly", "null", "all", "Game-Only Update for Mobile", hidden=True)` [SDK:renpy/common/00build.rpy:421]
   —— **`null` 格式＝只产更新、不产主包**（`build.package` 的 format 文档还写明"空字符串不建任何格式，这是 dlc 得以实现的方式" [DOC:build.html]）。
 - 下载器游戏是**另一个 Ren'Py 工程**：<100MB、`define config.save = False`（否则它的存档会污染主游戏）、`splashscreen` 里
-  `updater.start_game_download(URL)` → 交互提示 → `updater.continue_game_download()`，`downloader.download_total` 可换算 MB 给用户看 [DOC:downloader.html]、[SDK:renpy/common/00updater.rpy:1857]。
+  `updater.start_game_download(URL)` → 交互提示 → `updater.continue_game_download()`，`downloader.download_total` 可换算 MB 给用户看 [DOC:downloader.html]、[SDK:renpy/common/00updater.rpy:1240]。
 - 两个包**必须同引擎版本**，否则下载器会先去更新主游戏 [DOC:downloader.html] ⇒ 与 §六 的 `renpy_version` 门是同一件事的两面。
 - 信任链做法：把主游戏构建产出的 `public_key.pem` 复制进下载器游戏的 base 目录 [DOC:downloader.html]（对应 `find_update_pem()` 的搜索序，见 §十）。
 
