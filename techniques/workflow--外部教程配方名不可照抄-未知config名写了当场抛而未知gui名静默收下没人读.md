@@ -21,7 +21,7 @@ BL|deadkey_enter_skipping_transition_write|'EXC=Exception:config.enter_skipping_
 BL|deadkey_save_suffix_write|'EXC=Exception:config.save_suffix is not a known configuration variable.'
 ```
 
-四条老配方键（`allow_slow_text`／`skip_after`／`enter_skipping_transition`／`save_suffix`）**全部炸**，读也一样炸（`cfg_skip_after_read`、`cfg_enter_skipping_transition` 两条读数同上形制）。
+四条老配方键（`allow_slow_text`／`skip_after`／`enter_skipping_transition`／`save_suffix`）**全部炸**（8.6.2 四通道复核：四个名字仍 0/0/0/0），读也一样炸（`cfg_skip_after_read`、`cfg_enter_skipping_transition` 两条读数同上形制）。
 
 ⇒ 结论口径：**这些不是"静默死键"**。老配方里 `config.skip_after = 5` 这类行在新版是**起游就挂**的硬失败，不是"写了没用"。老工程升版报 `is not a known configuration variable` 就是这一族。
 
@@ -30,7 +30,7 @@ BL|deadkey_save_suffix_write|'EXC=Exception:config.save_suffix is not a known co
 同一条探针里 `setattr(gui, "more_text", "x")` 读数回 `None`（**不抛**）——`gui` 是普通模块，没有 config 那层校验。而 `more_text` 这个"老 CTC 提示符变量"在本版：
 
 - GUI 模板 `<RenPySDK>\gui\game\gui.rpy`、`screens.rpy` 里 **0 命中**
-- 8.5.3 的 113 页文档里 `more_text` 只作为**示例 label 名**出现（`text.html` 里那句 `{a=jump:more_text}`），不是变量
+- 8.5.3 的 113 页与 8.6.2 的 117 页文档里 `more_text` 都只作为**示例 label 名**出现（`text.html` 里那句 `{a=jump:more_text}`），不是变量
 - 出厂默认值在 [SDK:renpy/defaultstore.py:401-404]：`ctc=None, ctc_pause=None, ctc_timedpause=None, ctc_position="nestled"`
 
 ⇒ `define gui.more_text = "▼"` 会**安静地写进一个没人读的变量**，画面毫无变化、零报错。这类是三脸里最难查的，必须靠"名实双向核对"而不是靠跑起来看。
@@ -42,8 +42,8 @@ BL|deadkey_save_suffix_write|'EXC=Exception:config.save_suffix is not a known co
 ### 三步核对流程（本批用的就是这套）
 
 1. **沙盒现读**：`hasattr(renpy, name)` / `hasattr(store, name)`，一趟出全表（本批一次点验 16 个 exports 名＋21 个 Action 名）；顺带 `inspect.signature()` 把真实形参抄下来，别照教程写。
-2. **SDK 四通道**：`.py` / `common`+`gui`+`launcher` 的 `.rpy`·`.rpym` / 8.5.3 的 113 页文档 / 大小写与拼写变体复扫，**同批带一枚已知存在的名字作阳性对照**（本批用 `FileAction`、`character_callback`、`get_screen`）。
-3. **文档页名核对**：名字在不在文档里、文档说它作用在哪一层。文档缺页 ⛔ 等于"不存在"（本批 `modal_blocks_timer`、`config.auto_choice_delay` 都是文档没讲清而源码讲清了）。
+2. **SDK 四通道**：`.py` / `common`+`gui`+`launcher` 的 `.rpy`·`.rpym` / 8.5.3 的 113 页与 8.6.2 的 117 页文档 / 大小写与拼写变体复扫，**同批带一枚已知存在的名字作阳性对照**（本批用 `FileAction`、`character_callback`、`get_screen`）。
+3. **文档页名核对**：名字在不在文档里、文档说它作用在哪一层。文档缺页 ⛔ 等于"不存在"（8.6.2 复核：`modal_blocks_timer` 仍只源码有，py2/rpy3/doc0；`config.auto_choice_delay` 已进 `doc/config.html`，py2/doc3）。
 
 实测到的两族名清单（8.5.3，`hasattr` 现读）：
 
@@ -52,6 +52,8 @@ BL|deadkey_save_suffix_write|'EXC=Exception:config.save_suffix is not a known co
 | `renpy.get_saved`、`renpy.get_save_time`、`renpy.get_image`、`renpy.save_signature` | `renpy.newest_slot`、`slot_mtime`、`slot_json`、`rename_save`、`unlink_save`、`list_slots`、`last_say`、`get_showing_tags` |
 | `SaveSlotName`、`SlotName`、`FileLatest`、`FileRollback`、`PageNameUp` | `FileSlotName`、`FileNewest`、`FileSaveName`、`FileTime`、`FileJson`、`FileUsedSlots` |
 | `RestartInteraction`（Action）、`ToggleTextCps` | `renpy.restart_interaction()`（函数）、`preferences.text_cps` |
+
+8.6.2 四通道复核：上表两列名字的词边界仍全 0（`SlotName` 仅 `FileSlotName` 子串；`renpy.get_image` 的子串命中均为 `get_image_bounds`/`get_image_load_log`）；`gui.more_text` 0/0/0/0，裸 `more_text` doc2 是示例 label。
 
 ## 出处
 

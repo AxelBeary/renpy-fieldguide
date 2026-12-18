@@ -1,7 +1,7 @@
 # 血条补间 animated-value 三件套：按变化量算时长 + warper 查表 + 到值停表（`ExtraAnimatedValue` 是第三方件、非官方）
 
 > L-SHADER-A 蒸馏（2026-10-10 批）。方法来自 MIT 仓 **RenpyRemix/extra-animated-value**（© 2020 Remix，MIT，可吸纳方法·须自写实现·留出处）。
-> ⚠️ **定性纠偏**：官方只有 `AnimatedValue`（[SDK:renpy/common/00barvalues.rpy:46]，`class AnimatedValue(BarValue, DictEquality)`）。`ExtraAnimatedValue` / `ValueImage` **不是官方 API**——全 SDK `.py`/`.rpy` 四通道零命中（已带 `AnimatedValue` 阳性对照）。当第三方件对待，别在卡里/代码里写成引擎自带。
+> ⚠️ **定性纠偏**：官方只有 `AnimatedValue`（[SDK:renpy/common/00barvalues.rpy:46]，`class AnimatedValue(BarValue, DictEquality)`）。`ExtraAnimatedValue` / `ValueImage` **不是官方 API**——全 SDK `.py`/`.rpy` 四通道零命中（已带 `AnimatedValue` 阳性对照）。8.6.2 四通道复核：`ExtraAnimatedValue`/`ValueImage` 均 0/0/0/0，阳性对照 `AnimatedValue` 0/3/10/13。当第三方件对待，别在卡里/代码里写成引擎自带。
 
 ## 适用场景
 血条/进度条/HUD 数值要"掉一滴短动画、掉一半长动画"，曲线可选，动画跑完彻底停（不空转烧帧），数值文本跟着实时变，甚至按档位交叉溶解换图。全部在 `AnimatedValue` 之上补三个件。

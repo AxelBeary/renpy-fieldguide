@@ -10,7 +10,7 @@ B 站教程（黑凤梨A4 BV1mk4y1v7sU 最新存档标记／BV1fW4y1u7xA 删除�
 
 ### ① 名字先对上（本仓沙盒 `hasattr` 现读，8.5.3.26051504）
 
-不存在：`renpy.get_saved`、`renpy.get_save_time`、`renpy.save_signature`、`SaveSlotName`、`SlotName`、`FileLatest`、`FileRollback`、`PageNameUp`。
+不存在：`renpy.get_saved`、`renpy.get_save_time`、`renpy.save_signature`、`SaveSlotName`、`SlotName`、`FileLatest`、`FileRollback`、`PageNameUp`。8.6.2 四通道复核：以上名字词边界仍全 0（`SlotName` 仅 `FileSlotName` 子串）。
 存在：`renpy.newest_slot`、`slot_mtime`、`slot_json`、`rename_save`、`unlink_save`、`list_slots`；Action 侧 `FileAction`、`FileSave`、`FileLoad`、`FileDelete`、`FileNewest`、`FileSlotName`、`FileSaveName`、`FileTime`、`FileJson`、`FileUsedSlots`、`FileCurrentPage`、`QuickSave`、`FileTakeScreenshot`（定义集中在 [SDK:renpy/common/00action_file.rpy:187] 起那一片，逐条行号：187／196／226／236／258／279／324／334／343／439／514／560／632／747）。
 
 存档"名字"不是 `renpy.save()` 的参数——实测签名（现读）：

@@ -13,7 +13,7 @@
                         # 自闭合：config.self_closing_custom_text_tags["para"] = paragraph_tag
 ```
 
-注册口与差异（先证再写）：件用 **`config.custom_text_tags["bt"]=…`**（本机 SDK py3 / [DOC:custom_text_tags.html] 8.5.3 的 113 页命中＝✅官方）；**还用 `config.self_closing_custom_text_tags`**（py3/doc3＝✅官方，用于 `{omega}`/`{para}` 这类无闭合的标签）。派工单点名的 **`config.replaced_text_tags` 本机四通道全零（py0/rpy0/doc0，含大小写换扫描复核）⇒ ⚠️ 本机 SDK 查无此配置名**，且同批阳性对照 `custom_text_tags` 非零证明通道灵敏；不得当官方 API 写（已上报 ledger 订正）。
+注册口与差异（先证再写）：件用 **`config.custom_text_tags["bt"]=…`**（本机 SDK py3 / [DOC:custom_text_tags.html] 8.5.3 的 113 页命中＝✅官方）；**还用 `config.self_closing_custom_text_tags`**（py3/doc3＝✅官方，用于 `{omega}`/`{para}` 这类无闭合的标签）。派工单点名的 **`config.replaced_text_tags` 本机四通道全零（py0/rpy0/doc0，含大小写换扫描复核）⇒ ⚠️ SDK 查无此配置名（8.6.2 四通道复核仍 0/0/0/0）**，且同批阳性对照 `custom_text_tags` 4/0/5/9、`self_closing_custom_text_tags` 4/0/4/8 证明通道灵敏；不得当官方 API 写（已上报 ledger 订正）。
 
 **动效标签区别于普通自定义标签的关键（这才是增量）**：
 - 标签回调把每个字符包成一个 `renpy.Displayable` 子类（`BounceText/FadeInText/ScareText/ChaosText/RotateText/SwapText/MoveText`），内部再 `renpy.text.text.Text(单字)` 作 child ⇒ 文本**不再是"文本"而是"一串图形"**。
@@ -25,7 +25,7 @@
 **素材层另裁**：仓库 `game/` 塞了演示字体——`font_licenses/LICENSE.txt` 是 **Apache-2.0**（Roboto Slab），其余 `OFL*.txt`＝**SIL OFL 1.1**（Grenze/Pacifico/Syne/Turret），另有 `FOT-PopJoyStd-B.otf`＝Paper Mario 同人字体（条款另判）。⇒ **代码 MIT ≠ 字体 MIT**：字体各有独立许可，商用/内嵌前须逐字体裁，别把代码条款套到字体上。
 
 ## 验证状态
-⚠️ **未实机跑**：调用面/逐字 CDD/样式不继承/注册口/字体多许可 ＝ ✅ 一手读上游源码、README、font_licenses。`custom_text_tags`/`self_closing_custom_text_tags` 官方存在＝✅ SDK 实证；`replaced_text_tags`＝⚠️ 本机查无、不作官方结论。帧价＝❓。
+⚠️ **未实机跑**：调用面/逐字 CDD/样式不继承/注册口/字体多许可 ＝ ✅ 一手读上游源码、README、font_licenses。`custom_text_tags`/`self_closing_custom_text_tags` 官方存在＝✅ SDK 实证；`replaced_text_tags`＝⚠️ 查无（8.6.2 四通道仍 0/0/0/0）、不作官方结论。帧价＝❓。
 
 ## 反例
 - 以为 `{b}{bt}粗且跳{/bt}` 里 `{bt}` 段会自动粗体 → **不会**，样式不进 child；须件内 DispTextStyle 显式带（或直接写 `{bt}{b}…`)。

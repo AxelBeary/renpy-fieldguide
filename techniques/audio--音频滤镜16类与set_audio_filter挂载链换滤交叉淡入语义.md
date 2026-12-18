@@ -42,7 +42,7 @@
 
 ### 二、挂载链：只有 `renpy.music.*` 对外，`renpy.sound.set_audio_filter` 不存在
 
-一手核 `sound.py`（仅 80 行）：它只 `set_mixer`/`set_queue_empty_callback` 转发 music，**没有** `set_audio_filter`；`audio.html` 全文也**只有** `renpy.music.set_audio_filter()`（`rg renpy\.sound\.set_audio_filter <RenPySDK>\doc` → 零命中）。
+一手核 `sound.py`（8.6.2 为 82 行）：它只 `set_mixer`/`set_queue_empty_callback` 转发 music，**没有** `set_audio_filter`；`audio.html` 全文也**只有** `renpy.music.set_audio_filter()`（`rg renpy\.sound\.set_audio_filter <RenPySDK>\doc` → 零命中）。
 ⇒ 要给 sound 通道加滤镜，用 `renpy.music.set_audio_filter("sound", ...)`（channel 传 "sound" 即可），**不存在** `renpy.sound.set_audio_filter(...)`。
 
 两层实现（一手源码）：
@@ -81,7 +81,7 @@ renpy.music.set_audio_filter(channel, audio_filter, replace=False, duration=0.01
 - `[DOC:audio.html]` — 公开 API 仅 `renpy.music.set_audio_filter()`（签名 `channel, audio_filter, replace=False, duration=0.016`）
 - `[SDK:renpy/audio/music.py:705]` `:725` `:728` — 对外层与 `to_audio_filter`、after_rollback 抬 replace
 - `[SDK:renpy/audio/audio.py:769]` `:782` `:793` `:500` `:985` — Channel.set_audio_filter/Crossfade 构造/primary 旗/三级音量/register_channel
-- `[SDK:renpy/audio/sound.py]` — 全文 80 行，证实 sound 侧无 set_audio_filter
+- `[SDK:renpy/audio/sound.py]` — 8.6.2 全文 82 行，证实 sound 侧无 set_audio_filter
 - 查重：`Get-ChildItem techniques -Filter audio--*` 现查仅 `audio--MusicRoom…` 一张（MusicRoom 解锁题，与本卡滤镜/交叉淡入题不撞）；`techniques/` 搜"交叉淡入"零命中。
 
 ## 验证状态

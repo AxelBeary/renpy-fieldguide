@@ -10,7 +10,7 @@
 
 ### ① 名字与出厂值
 
-- `gui.more_text` 在 GUI 模板 `gui.rpy`／`screens.rpy` 里 **0 命中**；113 页文档里 `more_text` 只作为**示例 label 名**出现（`text.html` 那句 `{a=jump:more_text}`）⇒ 它是旧名，不是"没人写的变量"。
+- `gui.more_text` 在 GUI 模板 `gui.rpy`／`screens.rpy` 里 **0 命中**（8.6.2 四通道复核 0/0/0/0）；8.5.3 的 113 页与 8.6.2 的 117 页文档里 `more_text` 都只作为**示例 label 名**出现（`text.html` 那句 `{a=jump:more_text}`）⇒ 它是旧名，不是"没人写的变量"。
 - 现名是 **CTC**（Click To Continue），出厂默认在 [SDK:renpy/defaultstore.py:401-404]：
 
   ```

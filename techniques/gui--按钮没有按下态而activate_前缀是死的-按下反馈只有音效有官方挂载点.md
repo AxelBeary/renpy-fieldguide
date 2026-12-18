@@ -17,10 +17,10 @@
 引擎在运行时**真正会设上去**的前缀，只有这几个（逐个读到设置点）：
 `idle_`、`hover_`、`insensitive_`，以及带 `selected_` 前缀叠加的那几族。
 
-而 `activate_` 这个字符串**在整个引擎里只出现一次**——在 SL2 解析器的
+而 `activate_` 这个字符串**没有任何运行时设置点**（8.6.2：只出现在 SL2 解析器清单、`ImageButton` 的 `activate_=` 参数与样式默认表键）——在 SL2 解析器的
 "语法上允许的前缀清单"里（`slparser.py`）。也就是说：
 **`activate_background "x.png"` 能被解析、能通过 lint、不报任何错，但引擎永远不会切到这个前缀**，
-所以那张图永远不显示。`ImageButton` 的 `state_children` 字典里确实备了一个 `activate_` 键，
+所以那张图永远不显示。`ImageButton` 的 `state_children` 字典里确实备了一个 `activate_` 键（[SDK:renpy/display/behavior.py:1355]），
 可没有任何一条代码路径会去取它。
 
 所以正确的做法是这四条，按代价排：
@@ -56,7 +56,7 @@
 ## 出处
 
 - `[SDK:renpy/sl2/slparser.py]` — 合法样式前缀清单，`"activate_"` 与 `idle_`/`hover_`/
-  `insensitive_`/`selected_*` 并列（**这是 `"activate_"` 在全引擎的唯一出现处**）
+  `insensitive_`/`selected_*` 并列（8.6.2 复核：另有 `styledata/stylesets.py:671,710` 的样式默认表键；但仍无运行时设置点）
 - `[SDK:renpy/display/behavior.py]` — `Button` 只设 `self.role + "idle_"` 与
   `self.role + "insensitive_"`；`ImageButton.state_children` 备好八个键但 `activate_` 无人取；
   `Bar` 在 `bar_activate` 事件里设的是 **`hover_`** 前缀（不是 `activate_`）
@@ -75,13 +75,13 @@
   —— **本批证实该断言到 8.5.3 仍成立**，并补上"`activate_` 也是死的"这一层
 - 社区一手：tid 1540（ZYKsslm 自造长按按钮 CDM）——**本批发现其大半需求已被官方 `alternate` 覆盖**
 - **普查方法与阳性对照**（负证据纪律）：以带引号的字面量 `"activate_"` 全引擎普查，
-  结果 1 处命中（仅清单）；**同一搜法在 `behavior.py` / `dragdrop.py` / `displayable.py`
+  8.6.2 结果为 4 处边界命中（`slparser.py:40` 清单、`behavior.py:1355` 参数、`stylesets.py:671,710` 样式默认表键）；**同一搜法在 `behavior.py` / `dragdrop.py` / `displayable.py`
   能查到 `idle_` / `hover_` / `insensitive_` / `selected_hover_` / `selected_idle_` 的真实设置点**，
   证明该通道对这类调用点有灵敏度，故"零设置点"结论有效。
 
 ## 验证状态
 
-✅ **一手（源码级，8.5.3.26051504 / 2026-09-28）**：
+✅ **一手（源码级，8.5.3.26051504 / 2026-09-28；8.6.2 复核结论不变）**：
 `activate_` 无运行时设置点、`pressed_` 仅用于指针、`activate_sound` 真实被播、
 `Bar` 激活走 `hover_`、`Button` 无 `pressed` 参数、长按由 `alternate` + `config.longpress_*` 实现
 —— 六条均为直接读到代码，可回读复算。

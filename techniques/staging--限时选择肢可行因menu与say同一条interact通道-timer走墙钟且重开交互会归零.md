@@ -42,7 +42,7 @@
 
 ## 反例
 
-- ⛔ **把 `RestartInteraction` 当 Action 用**：不存在（本仓四通道＋沙盒 `hasattr` 双口径 0 命中；只有函数 `renpy.restart_interaction()`）。更要命的是它的影响面：**任何一次重开交互都会让 `timer` 的 `st` 归零**（`st` 是"本显示对象本次 showing 的时长"）⇒ 菜单里只要触发重算（参数变、屏重建），倒计时就悄悄从头计。这是"限时选项时间不准"的头号成因，比语法错更难查。
+- ⛔ **把 `RestartInteraction` 当 Action 用**：不存在（本仓四通道＋沙盒 `hasattr` 双口径 0 命中；8.6.2 四通道复核仍 0/0/0/0；只有函数 `renpy.restart_interaction()`）。更要命的是它的影响面：**任何一次重开交互都会让 `timer` 的 `st` 归零**（`st` 是"本显示对象本次 showing 的时长"）⇒ 菜单里只要触发重算（参数变、屏重建），倒计时就悄悄从头计。这是"限时选项时间不准"的头号成因，比语法错更难查。
 - ⛔ **在结算里去 `Call` 一个新屏**：`interact()` 检查 `context.interacting` 后直接 raise [SDK:renpy/display/core.py:2350] ⇒ 交互里起交互硬炸。要新上下文只走 `jump_out_of_context`。
 - ⛔ **把 timer 挂在随交互生灭的屏上**：交互结束会清掉 transient 层与所有 `_transient` 屏（`renpy/ui.py` 的 `interact` docstring 自陈，[SDK:renpy/ui.py:277]）⇒ 等于每次交互重头计时。计时器要挂在**常驻屏**（`show screen` 且不在菜单那次交互里 show）。
 - ⛔ **拿 `config.auto_choice_delay` 实现"超时走 A 选项"**：它只随机（`random.choice`），玩家会看到"每次超时选的都不一样"。

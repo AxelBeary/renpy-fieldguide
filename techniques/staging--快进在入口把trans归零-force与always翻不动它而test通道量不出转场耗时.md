@@ -32,7 +32,7 @@ BL|cfg_skip_during_text|False   BL|pref_skip_unseen|False
 BL|pref_transitions|2           （preferences.py:126-128 注释：2 = All transitions）
 ```
 
-⇒ **老教程里的 `config.skip_after`、`config.enter_skipping_transition` 在本版根本不存在**，而且它们⛔ 是"静默死键"——写与读都当场抛 `Exception: config.X is not a known configuration variable.`（本仓实测四条：`allow_slow_text`／`skip_after`／`enter_skipping_transition`／`save_suffix`，见 [techniques/workflow--外部教程配方名不可照抄-未知config名写了当场抛而未知gui名静默收下没人读.md]）。
+⇒ **老教程里的 `config.skip_after`、`config.enter_skipping_transition` 在本版根本不存在**，而且它们⛔ 是"静默死键"——写与读都当场抛 `Exception: config.X is not a known configuration variable.`（本仓实测四条：`allow_slow_text`／`skip_after`／`enter_skipping_transition`／`save_suffix`，见 [techniques/workflow--外部教程配方名不可照抄-未知config名写了当场抛而未知gui名静默收下没人读.md]）。8.6.2 四通道复核：这四个 config 名仍全 0（117 页文档），保留 8.5.3 实测的"当场抛"语义。
 
 ### ③ "连点吃转场"是另一条链，别和快进混
 

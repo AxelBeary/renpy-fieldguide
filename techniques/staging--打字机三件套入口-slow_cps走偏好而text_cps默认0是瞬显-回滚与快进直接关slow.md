@@ -76,7 +76,7 @@ UI 走 `Preference("text speed", …)`，官方在同一个文件里给了三档
 
 ## 反例
 
-- ⛔ **`define config.allow_slow_text = False`**：本版**无此键**，而且它⛔ 是"静默死键"——写上去当场抛（实测）。老配方里这条会直接炸起游。禁打字只有一正解：`Character(..., slow=False)` 或 `style … slow_cps None`。同理 `config.slow_text_during`、样式 `slow_x_faster`／`slow_y_faster`／`slow_left_right`／`slow_at_page_break` 一并查无。
+- ⛔ **`define config.allow_slow_text = False`**：本版**无此键**，而且它⛔ 是"静默死键"——写上去当场抛（实测）。老配方里这条会直接炸起游。禁打字只有一正解：`Character(..., slow=False)` 或 `style … slow_cps None`。同理 `config.slow_text_during`、样式 `slow_x_faster`／`slow_y_faster`／`slow_left_right`／`slow_at_page_break` 一并查无。8.6.2 四通道复核：上述名字仍全 0/0/0/0（117 页文档）。
 - ⛔ **`slow_cps True` 当"设成慢速"**：它是"跟随偏好"，偏好为 0 时＝瞬显（①）。
 - ⛔ **`s[:i]` 切片自造打字机**：切坏组合字形与中文断词，还要自己处理 `{p}`/`{w}` 段与 `{_start}` 已读段——引擎那侧已读部分⛔ 占打字时间。
 - ⛔ **给每个字配音效**：引擎**没有逐字回调挂载点**（节奏在 `textsupport` 与 GPU uniform 里，Python 层拿不到"每出一字"事件）⇒ 只能 `redraw`／`slow_done` 两端口近似。照教程 `renpy.sound.play` 挂到每字是错形。

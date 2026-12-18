@@ -19,7 +19,7 @@
    - `-1400` **早于绝大多数 init**（含 `init python`、多数 `init 0`），所以 gui.rpy 与你的脚本在任何常规时机都能引用这些名字。你想自加一个全局命名转场、并希望"别处 init 里就能用"，就把 `define` 放进 `init -1400:`。[SDK:renpy/common/00definitions.rpy:323]
    - `move` / `ease` 全家（`moveinleft…moveoutbottom`）不是逐个 `define`，而是工厂 `define.move_transitions("move", 0.5)` 一次生成（[315,320-321]）——自定一批同族位移转场用这个工厂，别手写十几个。[SDK:renpy/common/00definitions.rpy:315]
 
-2. **白闪/闪光灯 ＝ `Fade` 换色，不是什么"MultipleFlash"**：官方示例 `flashbulb = Fade(0.2, 0.0, 0.8, color='#fff')`（[SDK:tutorial/game/indepth_transitions.rpy:8]）——三段是 `(out, hold, in)`，`hold=0.0`＋白 `color` 即"闪白"。⚠️ **`MultipleFlash` 在引擎与示例全树（.py/.rpy/doc，大小写不敏感）零命中，判为不存在**（见"反例"）。要"闪几下"用 `MultipleJump` 之类不存在；官方口径就是 `Fade(color=)` 或叠多次 `with`。
+2. **白闪/闪光灯 ＝ `Fade` 换色，不是什么"MultipleFlash"**：官方示例 `flashbulb = Fade(0.2, 0.0, 0.8, color='#fff')`（[SDK:tutorial/game/indepth_transitions.rpy:8]）——三段是 `(out, hold, in)`，`hold=0.0`＋白 `color` 即"闪白"。⚠️ **`MultipleFlash` 在引擎与示例全树（.py/.rpy/doc，大小写不敏感）零命中，判为不存在；8.6.2 四通道复核 `MultipleFlash`/`MultipleJump` 仍 0/0/0/0（阳性对照 `CropMove` 21/15/26、`start_predict` 8/1/14）**（见"反例"）。`MultipleJump` 之类仍不存在；要多段组合的官方口径是 `Fade(color=)`、叠多次 `with`，或用真实存在的 `MultipleTransition([...])`（[SDK:renpy/display/transition.py:102]，store 别名 [SDK:renpy/defaultstore.py:217]，[DOC:transitions.html]）。
 
 3. **`Pixellate(time, steps)` 两参**：`pixellate = Pixellate(1.0, 5)`（[SDK:renpy/common/00definitions.rpy:329]）——第一参时长、第二参像素块粒度（越大越马赛克）。示例另给 `Dissolve(1.0)` 慢溶解（[SDK:tutorial/game/indepth_transitions.rpy:5]）。
 
@@ -39,7 +39,7 @@
 
 ## 验证状态
 
-⚠️/❓ 全部为**静态读官方源码与示例原文**所得，并行期禁跑引擎，**未做运行时对拍**（转场观感、`delay` 整数倍的实际收束、ImageDissolve 局部生效边界都需真机确认）。类构造与 `init -1400` 时机为源码直读 ✅；`MultipleFlash` 不存在为四通道零命中 ✅（阳性对照：同通道 `CropMove`/`start_predict` 大量命中）。
+⚠️/❓ 全部为**静态读官方源码与示例原文**所得，并行期禁跑引擎，**未做运行时对拍**（转场观感、`delay` 整数倍的实际收束、ImageDissolve 局部生效边界都需真机确认）。类构造与 `init -1400` 时机为源码直读 ✅；`MultipleFlash` 不存在为四通道零命中 ✅（8.6.2 复核仍 0/0/0/0；阳性对照：同通道 `CropMove`/`start_predict` 大量命中）。
 
 ## 反例
 

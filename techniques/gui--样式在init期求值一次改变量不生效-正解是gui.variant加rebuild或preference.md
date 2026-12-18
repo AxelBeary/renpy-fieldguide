@@ -90,7 +90,7 @@ textbutton "开始" style ui_btn_style
   "样式只能在 init 期定义"这一半（见 `skills/renpy-ui/references/styles-gui.md` 一族），
   **没有一张卡给出"那运行时怎么办"**。
 - ⚠️ **本卡曾差点臆造 API**：写作过程中先按记忆写了 `SetStyleProperty`，
-  回全量文档与引擎源码双查**均零命中**（阳性对照 `SetScreenVariable` 命中 24 处），
+  回全量文档与引擎源码双查**均零命中**（8.6.2 四通道复核 `SetStyleProperty`/`SetStyleKey` 仍 0/0/0/0；阳性对照 `SetScreenVariable` 0/14/20/34，旧口径 24 处），
   `SetStyleKey` 同样零命中。⇒ 运行时改样式**没有**这样一个动作，正解是上面三条。
   参见 `qa--臆造API名黑名单-写config或renpy前先在SDK-grep.md`。
 
@@ -102,7 +102,7 @@ textbutton "开始" style ui_btn_style
   `gui.variant` / `_apply_rebuild` / `gui.rebuild` / `gui.preference` 四个定义与其
   docstring 措辞（含 "very slow" 警告）、`redefine(["store.gui"])` 这一步，均逐行读到。
   "样式在 init 求值一次"由样式定义位于 `init python` 这一结构事实支撑。
-- ❌ **`SetStyleProperty` / `SetStyleKey` 不存在**——双通道查证否，带阳性对照。
+- ❌ **`SetStyleProperty` / `SetStyleKey` 不存在**——8.6.2 四通道复核仍 0/0/0/0，带阳性对照。
 - ❓ **三条通路均未实机验证**：本批没有跑过"注册 `@gui.variant` 后调 `rebuild()` 看样式变了"，
   也没有验证 `gui.preference` 的默认值时序约束。
   ⇒ 落地前请先做一次最小复现，尤其通路 C 的**耗时**要自己量一次再决定用在哪儿。

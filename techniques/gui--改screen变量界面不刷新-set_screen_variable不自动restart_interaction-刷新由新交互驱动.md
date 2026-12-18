@@ -25,7 +25,7 @@
 ## 验证状态
 
 - ⚠️ 源码亲读（docstring 与调用体逐行核对），**并行期未实机跑端到端**；"set 后不 restart 界面不动 / restart 后翻画面"的实际现象待主代理串行验证。
-- ❗ `renpy.sustain` 是臆造名、引擎无此 API（负证据四通道＋阳性对照见 screen-mechanics.md §6）——别拿它当"续帧刷新"的腿。
+- ❗ `renpy.sustain` 是臆造名、引擎无此 API（负证据四通道＋阳性对照见 screen-mechanics.md §6）——别拿它当"续帧刷新"的腿。8.6.2 四通道复核 `renpy.sustain` 仍 0/0/0/0。
 
 ## 反例
 

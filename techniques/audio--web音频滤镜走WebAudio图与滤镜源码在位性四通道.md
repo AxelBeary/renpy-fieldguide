@@ -65,7 +65,7 @@
 - `deallocate_audio_filter(af)`：`__del__` 钩（挂在 `renpysound.deallocate_audio_filter`）用 `renpyAudio.deallocateFilter(afid)` 释放 JS 资源。**[SDK:renpy/audio/webaudio.py:527]**
 - `replace_audio_filter(channel, filter, primary)`：桌面 `Channel.set_audio_filter` 通过它把 Crossfade 推下去；web 侧同样先 `load_audio_filter` 拿 afid，再 `call("replace_audio_filter", channel, afid, primary)`。`music.py:725`/`audio.py:793` 那套 Crossfade+primary 语义在 web 是**同构复用**的。**[SDK:renpy/audio/webaudio.py:445]**
 
-**JS 侧（`_audio_filter.js`）实际实现的构造器只有 9 个**（读全文 266 行清点）：
+**JS 侧（`_audio_filter.js`）实际实现的构造器只有 9 个**（8.6.2 读全文 265 行清点）：
 
 | JS 构造器 | 底层 WebAudio 节点 | 覆盖的桌面滤镜 |
 |---|---|---|
@@ -122,8 +122,8 @@ Web：`webaudio.py:play` / `queue` 只把 `audio_filter`、`start`、`end` 等�
 - `[SDK:renpy/__init__.py:551]` — `late_imports()` 无条件 `import renpy.audio.filter`
 - `[SDK:renpy/audio/music.py:728]` `:426` — `to_audio_filter` 调用点、桌面 `get_pos` None 语义
 - `[SDK:renpy/audio/audio.py:769]` `:782` `:793` — 换滤恒建 Crossfade、primary 旗
-- `[SDK:renpy/audio/webaudio.py]` — 全 668 行：`proxy_with_channel`(89)/`proxy_call_both`(109)/`load_audio_filter`(441)/`audio_filter_constructor`(406)/`deallocate_audio_filter`(478)/`video_only`(33)/`global_pause`(295)/`periodic`(635)/`can_play_types`(660)/`get_pos`(323)
-- `[SDK:renpy/common/_audio_filter.js]` — 全 266 行，9 个 JS 构造器 + `allocateFilter/deallocateFilter/getFilter/connectFilter/disconnectFilter`
+- `[SDK:renpy/audio/webaudio.py]` — 8.6.2 全 717 行：`proxy_with_channel`(90)/`proxy_call_both`(110)/`load_audio_filter`(490)/`audio_filter_constructor`(455)/`deallocate_audio_filter`(527)/`video_only`(34)/`global_pause`(344)/`periodic`(684)/`can_play_types`(709)/`get_pos`(372)
+- `[SDK:renpy/common/_audio_filter.js]` — 8.6.2 全 265 行，9 个 JS 构造器 + `allocateFilter/deallocateFilter/getFilter/connectFilter/disconnectFilter`
 - `[SDK:renpy/common/_audio.js]` — `get_pos`(699) `get_duration`(766) `loop` 只在视频路径 (290/1006/1009)
 - `[SDK:renpy/display/core.py:1004]` `[SDK:renpy/preferences.py:215]` — `web_cache_preload` 生效点与默认值
 - `[SDK:renpy/common/00preferences.rpy]` — web_cache_preload 偏好屏开关 + `loadCache()`/`clearCache()` JS 侧动作

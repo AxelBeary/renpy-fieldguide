@@ -1,4 +1,4 @@
-# 说话人高亮没有内置通道：回调形参里没有 `who`，而 config 级回调会被角色自带 callback 顶掉
+# 说话人高亮没有一键压暗通道：`config.speaking_attribute` 只给说话人加属性，回调形参里也没有 `who`
 
 ## 适用场景
 
@@ -8,7 +8,7 @@ B 站教程把这写成"简单几步"，但它给的抓手名（`_current_charac
 
 ## 做法
 
-**① 先接受一个事实：引擎没有"说话人聚焦"这个能力面。** 四通道（`.py` / `common`+`gui`+`launcher` 的 `.rpy`·`.rpym` / 8.5.3 的 113 页文档 / 换大小写复扫，阳性对照 `character_callback` 同批命中）判语：无 `dim`／`highlight`／`speaking` 一族公开口。官方最接近的东西语义还相反——侧影 `renpy.get_side_image` 是"给说话人**加**一个显示"，不是"压暗其余"。
+**① 先接受一个事实：引擎没有"一键压暗其余"的聚焦能力面。** 8.6.2 四通道（`.py` / `common`+`gui`+`launcher` 的 `.rpy`·`.rpym` / 117 页文档 / 换大小写复扫，阳性对照 `character_callback` 同批命中）判语：`dim`／`highlight` 无公开口、`_current_character` 0 命中；`speaking` 族里与本主题直接相关的是 `config.speaking_attribute`（给当前说话角色的图像自动加一个 attribute，[SDK:renpy/config.py:766]、[SDK:renpy/character.py:1335-1338]、[DOC:config.html]），它**不压暗其他立绘**。官方最接近的东西语义还相反——侧影 `renpy.get_side_image` 是"给说话人**加**一个显示"，不是"压暗其余"。读数：`dim` 边界 0/0/0/0、`_current_character` 0/0/0/0；`highlight`/`speaking` 的命中均为注释/参数/散文，不是标识符。
 
 **② 抓手一：回调里没有 `who`，只有 `what`。** 本仓沙盒把回调收到的实参原样打印出来：
 
@@ -56,8 +56,8 @@ BL|all_cb_kw|(['args_len','interact','please_ignore_unknown_keyword_arguments','
 
 ## 反例
 
-- ⛔ **`_current_character`**：本仓四通道 0 命中；写了就是 `NameError` 或拿到 `None`。
-- ⛔ **`renpy.get_image(name)`**：不存在（同上，阳性对照 `get_screen`／`image_exists` 命中）。要判"在不在屏上"用 `get_showing_tags`／`showing`，要判"定义过没有"才用 `image_exists`——后者**不等于在屏上**。
+- ⛔ **`_current_character`**：本仓与 8.6.2 四通道均 0 命中；写了就是 `NameError` 或拿到 `None`。
+- ⛔ **`renpy.get_image(name)`**：不存在（同上；8.6.2 边界仍 0，子串命中均为 `get_image_bounds`/`get_image_load_log`；阳性对照 `get_screen`／`image_exists` 命中）。要判"在不在屏上"用 `get_showing_tags`／`showing`，要判"定义过没有"才用 `image_exists`——后者**不等于在屏上**。
 - ⛔ **`if renpy.showing(tag) is False`**：`showing` 不在屏时给 `None`（实测），这条恒假。
 - ⛔ **把 `config.character_callback` 当全局钩子**：角色一旦自带 `callback` 就整条失效（实测 0 次）。要全局就 `config.all_character_callbacks`。
 - ⛔ **回调里裸写 `speaker = x`**：那是函数局部变量，screen 读不到；要写 store 顶层（`store.speaker = x`）并保证它是 `default` 声明过的名字。

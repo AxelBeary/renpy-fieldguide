@@ -96,7 +96,7 @@ label _game_menu(*args, _game_menu_screen=_game_menu_screen, **kwargs):
 - `[SDK:renpy/common/00action_menu.rpy]` — `ShowMenu` 的 `_args` 默认取
   `store._game_menu_screen`，且屏名/label 名都找不到时会试加 `_screen` 后缀
 - `[SDK:renpy/ui.py]` — `gamemenus()` 以 `_game_menu_screen=args[0]` 传参
-- **`config.context_menu` 不存在的查证**：`.py` + `.rpy` + `doc/` 三通道零命中
+- **`config.context_menu` 不存在的查证**：`.py` + `.rpy` + `doc/` 三通道零命中（8.6.2 四通道复核仍 0/0/0/0；现行旋钮 `config.game_menu_action` 为 0/3/4）
   （按本仓负证据纪律跑齐三通道；参见 `qa--官方-lint-不查-label-可达性…` 与
   `qa--臆造API名黑名单…` 两张卡的四通道口径）
 - 社区一手：renpy.cn 掘金批 tid 1236（P1b 登记，原帖属 7.x 时代）——
@@ -109,7 +109,7 @@ label _game_menu(*args, _game_menu_screen=_game_menu_screen, **kwargs):
 ✅ **一手（源码级，8.5.3.26051504 / 2026-09-28）**：
 两个旋钮的默认值与语义、`_invoke_game_menu` 分叉、`_game_menu` 首行闸门、
 `layout.defaults()` 的回填条件、splashscreen 的存-还原、`replay_scope` 的默认值——
-全部逐行读到，可回读复算。`config.context_menu` 不存在为三通道查证。
+全部逐行读到，可回读复算。`config.context_menu` 不存在为三通道查证，8.6.2 四通道复核仍 0。
 
 ❓ **未实机验证**：本批**没有**跑起来观测"设 `_game_menu_screen = None` 后右键确实无反应"、
 或"在带 `save_screen` label 的工程里设 None 会被回填"。

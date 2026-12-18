@@ -24,14 +24,14 @@
   - `Delay` 只加**延迟**（几秒后叠回），不改采样读取速度 → 不是倍速；
   - `Gain(db)` / `Multiply(factor)` 是**静态增益**（`Gain(db)` 定 dB、`Multiply` 乘因子，`GainNode` 那类），不是响度归一，也不动时长；
   - `Comb`/`Reverb` 是染色，不是变速。
-- **机制侧一手佐证**：`rg -i "def.*(rate|speed|pitch|tempo|stretch)|playback.?rate|time.?stretch" <RenPySDK>\renpy\audio\*.py` → **0 命中**。即整个音频 Python 层没有"播放速率/音高"这一参数面可挂。
+- **机制侧一手佐证**：`rg -i "def.*(rate|speed|pitch|tempo|stretch)|playback.?rate|time.?stretch" <RenPySDK>\renpy\audio\*.py` → **0 命中**（8.6.2 语料重跑同一 regex 仍 0）。即整个音频 Python 层没有"播放速率/音高"这一参数面可挂。
 - 结论：**倍速播放、变调（不改时长/改时长两种都要）在官方运行时 API 结构上做不到**。上游长期有"控制音频播放速度"的功能请求，说明官方至今未内建（属外部线索、本批未联网核实 → 记 ❓，不作为 SDK 事实）。
 - **思路侧（非一手，只学方向，不可当硬引用）**：社区里那一类"AudioSpeed"式的做法，其可行形态是**在素材加载期把变速/变调结果预处理进音频数据**（即针对 `AudioData` 层面做重采样/伸缩后再交给播放），而**不是**在通道上挂 filter。要点是：**改素材属性 ≠ 改滤镜**。
 
 ### 三、混音总线治理：官方只有"静态三级相乘音量"，没有动态处理（一手核：无 duck/压缩/限幅/归一）
 
 - 官方 mixer 模型 = `chan_volume × mixer_volume × main_volume` 三级**静态相乘**（`audio.py:500`–513，见音量条卡），外加 mute 独立判定。
-- **机制侧一手佐证**：`rg -i "duck|sidechain|compressor|limiter|normali[sz]e|loudnorm" <RenPySDK>\renpy\audio\*.py` → **0 命中**（唯一命中的 `busy` 是通道忙查询 `webaudio.py:362`，与"总线 bus"无关）。
+- **机制侧一手佐证**：`rg -i "duck|sidechain|compressor|limiter|normali[sz]e|loudnorm" <RenPySDK>\renpy\audio\*.py` → **0 命中**（8.6.2 语料重跑同一 regex 仍 0；唯一命中的 `busy` 是通道忙查询 `webaudio.py:362`，与"总线 bus"无关）。
 - ⇒ **官方无侧链 ducking（说话时压低 BGM）、无压缩/限幅、无形似响度归一的动态处理**。17 类里最接近"总线"的 `Mix`/`Multiply` 也只是**并联求和 / 定增益**，没有"依据一路信号去调制另一路"的能力。
 - 常见"语音自动压低背景音乐"这种需求，官方只能靠**脚本手动** `renpy.music.set_volume(..., channel="music")` 在 voice 起停时切换（本质是应用层自己拼二阶音量包络），**没有引擎内建的 sidechain**。
 - **思路侧（非一手）**：① 离线用 ffmpeg `loudnorm`（EBU R128）在渲染阶段把素材响度对齐——归一化属于**素材预处理**，落在"二、"同一条判据（改素材不改滤镜）；② 运行时的动态响度/ducking，社区有以 MIT 许可的独立 DSP 库为底座自研 `AudioLoudness` 一路，接法仍是**在 `AudioData` 上处理、load 期生效**，而非扩 filter 类。二者本批均未实机核 → ⚠️/❓，只取"处理放在素材载体侧"这一思路。
@@ -43,7 +43,7 @@
 
 ### 五、跨端边界（一句话引到 web 卡，不展开）
 
-即便退到"能挂 filter"的面上，桌面 17 类到 web 也**非全落地**：`_audio_filter.js` 只实装 9 个构造器，`Reverb` 无同名 JS 实现（❓）、`Delay`/`Comb` 的子通道 delay 列表在 web 只用 `delay[0]`（退化）；8.6.2 新增的 `Gain(db)` 在未变的 `_audio_filter.js` 里也没有同名构造器（⚠️ 未实证）。详见 `audio--web音频滤镜走WebAudio图与滤镜源码在位性四通道`。⇒ 做"跨端一致"设计时，能假定可用的滤镜子集比桌面的 17 类更小。
+即便退到"能挂 filter"的面上，桌面 17 类到 web 也**非全落地**：`_audio_filter.js` 只实装 9 个构造器，`Reverb` 无同名 JS 实现（❓）、`Delay`/`Comb` 的子通道 delay 列表在 web 只用 `delay[0]`（退化）；8.6.2 新增的 `Gain(db)` 在未变的 `_audio_filter.js` 里也没有同名构造器（⚠️ 未实证；8.6.2 复核：`_audio_filter.js` 与 8.5.3 SHA256 相同、仍 9 个构造器，web 可用性仍 ❓/⚠️）。详见 `audio--web音频滤镜走WebAudio图与滤镜源码在位性四通道`。⇒ 做"跨端一致"设计时，能假定可用的滤镜子集比桌面的 17 类更小。
 
 ## 出处
 

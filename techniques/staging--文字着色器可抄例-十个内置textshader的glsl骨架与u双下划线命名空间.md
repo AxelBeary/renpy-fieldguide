@@ -34,7 +34,7 @@
 
 ## 验证状态
 - ✅ 一手读码（8.5.3 原读；8.6.2 复核 `glsl=300` 方言、`fragment_color` 与 `in`/`out`）：十个件的注册点与骨架、kwargs 前缀分流、`private_uniforms=True` 写死、`u__`→`u_textshader_` 展开、`adjust_duration` 机制、`redraw=0.0`、参数串四种写法、三条 Text 侧异常、`oversample` 的两个 config 门。
-- ⚠️ 存疑（未实测）：`a_text_*` 四个每字形 attribute 的绑定源头（SDK 明文查无，判定在编译扩展内）；`{shader=}` 与 `config.custom_text_tags` 组合做口癖特效——**本批仍未测**，旧库房该行仍留 ❓。
+- ⚠️ 存疑（未实测）：四个每字形 attribute（`a_text_time`/`a_text_center`/`a_text_min_time`/`a_text_index`）的声明与文档可见（声明见 [SDK:renpy/common/00textshader_ren.py:47]、[:72]、[:132]、[:203]，使用点如 [:51]；[DOC:shader_parts.html]），但把顶点缓冲写入它们的 Python/Cython 绑定源在 `.py` 明文中未定位（疑在编译扩展内）——不是「SDK 明文查无这四个名字」；`{shader=}` 与 `config.custom_text_tags` 组合做口癖特效——**本批仍未测**，旧库房该行仍留 ❓。
 - ❓ 未证实：并行期禁跑引擎，本卡无实跑读数；高 DPI 下漏乘 `u_text_to_drawable` 的位移偏差比例只到机制层。
 
 ## 反例

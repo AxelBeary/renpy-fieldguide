@@ -94,7 +94,7 @@ zlib 收益不足 5% 就不压 [SDK:renpy/update/generate.py:130]；**RPA 归档
 - **不要**用 `python -m renpy.update <url> <dir>`（即 `update.py main()`）去打补丁：它构造完 `Update` 就结束了，
   没调 `init()`/`update()`，是半成品 [SDK:renpy/update/update.py:636]–[SDK:renpy/update/update.py:649]。
 - **不要**在 zsync 路径上花时间：官方称其过时 [DOC:updater.html]、默认 `build.update_formats=["rpu"]` [DOC:build.html]；
-  8.6.2 已把 zsync/`unpack()` 分支整条移除（8.5.3 该分支曾有一处调用 `renpy.update.deferred.defer_unlink` 而 `deferred.py` **无此定义**，随移除消失，【卡1】§四-8）。
+  8.6.2 的引擎运行时已把 zsync/`unpack()` 分支整条移除（launcher 的构建工具与 [DOC:build.html] 文档仍保留旧 zsync 构建格式，官方称 8.7 才移除；8.5.3 该分支曾有一处调用 `renpy.update.deferred.defer_unlink` 而 `deferred.py` **无此定义**，随移除消失，【卡1】§四-8）。
 - **不要**把"没有 `update/` 目录"读成"这游戏不支持更新"——mac app 包的更新器本就不可用 [DOC:build.html]，
   而 `android/ios/web` 三内置包全部 `update=False, dlc=True` [SDK:renpy/common/00build.rpy:431]–[SDK:renpy/common/00build.rpy:433]（同表上还有 `gameonly` [:422]）。
 - **不要**为了省事手写更新器：`allow_cancel=True` 入参会被体内无条件覆盖成 False [SDK:renpy/common/00updater.rpy:212]（⚠️），

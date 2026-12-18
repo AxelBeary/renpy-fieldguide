@@ -39,7 +39,7 @@
 - ✅ 一手（源码声明）：三函数 docstring 带 `:doc: translation`，即官方**意图**把它们放进 translation 参考页。
 - 🔴 **名字口径四通道自证**（因官方参考页缺锚，先自证再落笔，遵契约 §四.3）：
   1. `.py` 通道——命中（`persistentexports.py`，名实依据）。
-  2. 8.5.3 的 113 页文档通道——grep `id="renpy.seen_translation"` **＝ 0 命中**（`translation.html` 亦 0）⇒ 声明了 `:doc: translation` 却没渲染成 API 参考锚，属**官方文档渲染缺口**（缺口本身是可读数）。
+  2. 8.6.2 的 117 页文档通道——grep `id="renpy.seen_translation"` **＝ 0 命中**（`translation.html` 亦 0；同批阳性对照 `id="renpy.seen_image"`、`id="renpy.mark_image_seen"` 各 1 页命中）⇒ 声明了 `:doc: translation` 却没渲染成 API 参考锚，属**官方文档渲染缺口**（缺口本身是可读数）。
   3. changelog 通道——命中，8.4.0 段以无 `href` 的 `<code>` 记录，与"参考页缺锚"互证。
   4. 大小写不敏感复核——仓库长期资产对三名为 **0 命中**（详见事实卡 §七）。
   - **阳性对照**（证文档通道有灵敏度、0 是真缺锚不是通道坏）：同口径 grep `id="renpy.slot_json"` / `id="renpy.save"` 在 `save_load_rollback.html` **命中**。

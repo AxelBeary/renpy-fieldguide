@@ -23,7 +23,7 @@ renpy.list_saved_games(regexp=r".", fast=False)
 - `regexp`：**默认是 `r"."`**（匹配"名字里至少含一个字符"的档），不是"全部"。
   要确定收全，显式传 `".*"`。
 - `fast=True`：走快速路径（不读完整元信息），只要名字/存在性时用它，省一次全量反序列化。
-- **没有 `expired` 这个参数**。凡在文档、台账、脚本里写 `expired=` 的，都是错的
+- **没有 `expired` 这个参数**。凡在文档、台账、脚本里写 `expired=` 的，都是错的。8.6.2 静态复核：签名 `loadsave.py:504` 仍 `(regexp=r".", fast=False)`，四通道 `expired` 边界 0（CI 唯一子串是 `TimeoutExpired`），原 8.5.3 的 `TypeError` 实测保留
   （本批就是照旧写法传了一次，直接被引擎拒）。
 
 ### 2. 返回的是元组列表，不是名字列表

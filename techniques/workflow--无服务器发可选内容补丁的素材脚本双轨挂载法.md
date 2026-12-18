@@ -30,7 +30,7 @@
    引擎侧点位：`config.searchpath` 定义 [SDK:renpy/config.py:138]、消费 [SDK:renpy/loader.py:434]、
    归档扫描 [SDK:renpy/loader.py:456]、三个可访问容器 `archives` [SDK:renpy/loader.py:104] /
    `loadable_cache` [SDK:renpy/loader.py:311] / `index_files` [SDK:renpy/loader.py:235]。
-   ⚠️ 判据：这三个名字**不是文档化 API**（8.5.3 的 113 页未列为推荐用法），用了就要承担版本变动风险，必须整体包在 `try/except` 里并把失败写成"未装"而不是崩。
+   ⚠️ 判据：这三个名字**不是文档化 API**（8.5.3 的 113 页与 8.6.2 的 117 页均未列为推荐用法；8.6.2 读数：`index_files` py4/doc0、`loadable_cache` py9/doc0、`archives` py20/rpy22/doc21 但 doc 是 build 通用词），用了就要承担版本变动风险，必须整体包在 `try/except` 里并把失败写成"未装"而不是崩。
 4. **脚本轨**：探到脚本类载荷（`.rpy/.rpyc/.rpym/.rpymc/_ren.py`，**或归档内有 `.rpyc`**）就**不假装能热装载**——
    把补丁目录追加进 `RENPY_SEARCHPATH` 环境变量（`::` 分隔，不是 `:`）[SDK:renpy.py:266]–[SDK:renpy.py:267]，
    置一个 `restart_pending` 状态，等下次启动由 `predefined_searchpath` 读进去 [SDK:renpy/main.py:345]。

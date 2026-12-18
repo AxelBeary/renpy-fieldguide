@@ -16,7 +16,7 @@
 
 | | `Gallery`（图像鉴赏） | `MusicRoom`（音乐房间） |
 |---|---|---|
-| 有没有"解锁"setter | **有**：`unlock(*images)`、`unlock_image(...)` | **没有**，一个都没给 |
+| 有没有"解锁"setter | **有**：`unlock(*images)`、`unlock_image(...)` | **没有**，一个都没给（8.6.2 四通道复核 `MusicRoom.unlock` 仍 0/0/0/0；`Gallery.unlock` 仍存在） |
 | 判"是否已解锁"的依据 | 自己的解锁集合 | `renpy.seen_audio(filename)` |
 
 `MusicRoom.is_unlocked()` 的全部逻辑就是两条：
