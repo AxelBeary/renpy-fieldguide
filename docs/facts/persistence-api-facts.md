@@ -201,13 +201,13 @@ define 卡讲"store 变量名进不进 roots"；本节讲 **persistent 字段与
 ---
 
 ## 七、负证据四通道读数（仓库长期资产命中情况）
-对 `techniques/`、`docs/`、`skills/`、`scripts/`、`tools/`（大小写不敏感）扫描本域名字：
+对 `techniques/`、`docs/`、`skills/`、`scripts/`、`tools/`（大小写不敏感）扫描本域名字（本卡落地前读数）：
 
 | 名字 | 仓库长期资产 | 引擎侧（真身，一手） | 结论 |
 |---|---|---|---|
 | `register_persistent` | **0 命中** | `persistent.py:317` + `persistent.html` | 真 API，本卡补口 |
 | `save_token` / `savetoken` | **0 命中**（仅领地表/契约内出现） | `savetoken.py` 全文 | 真子系统，本卡首覆 |
-| `seen_translation` / `mark_translation_seen` | **0 命中** | `persistentexports.py:156,177` + changelog 8.4.0 | 真 API，但官方参考页缺锚 |
+| `seen_translation` / `mark_translation_seen` | **0 命中（本卡落地前）** | `persistentexports.py:156,177` + changelog 8.4.0 | 真 API，但官方参考页缺锚 |
 | `persistent_callback` | **0 命中**（deep-map/WORKFLOWS 均未记） | `config.py:1577` + `persistent.py:145` | 真 config，本卡补迁移正解 |
 | `suspend_rollback` | 有（minigame-capability-facts、deep-map） | `rollbackexports.py:144` | 已散写，本卡收敛（§四） |
 | `save_json_callbacks` | **有**：deep-map（一行）、fabricated-names 阳性对照、research | `config.py:549` | 名已知，但**挂点/覆盖次序无人写**（本卡 §2.4） |

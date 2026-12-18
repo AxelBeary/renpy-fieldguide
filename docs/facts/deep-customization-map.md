@@ -139,7 +139,7 @@
 > **章节号变更声明（2026-09-12）**：本轮新增 §8「L7 性能与工程诊断」层，故原 §8（覆盖矩阵）→ **§9**、原 §9（验证记录）→ **§10**。历史文件（`（未公开的内部台账）|C-*.md`、`（未公开的内部台账）|C/*`、`交接记录/*`、沙盒 `c_probe.rpy`）中指向旧 §8/§9 的引用按本声明对读，不回改历史记录；§2–§7 与 §0/§1 号未变。
 
 - 方法：所有 API 名与配置变量名先经去标签正则对照 `<RenPySDK>\doc`（113 个 HTML）核验；再由独立子代理逐条交叉复核全部论断（2026-09-08，含 register_statement 全部 22 个参数名、21 个 Lexer 方法名、44 个引用页面存在性、关键 Warning 原文）。子代理指出的 2 处硬伤（`renpy.interact` 应为 `ui.interact`、页面数 113 非 118）与 6 处表述瑕疵（Canvas 写法、say 界面 id 强制范围、say 替换警示出处、shader part 分类、label_callbacks 第二参数语义、mode_callbacks 出处）**均已修正入文**。
-- 已知边界：~~`config.overlay_functions` 在本地文档集中不存在（勿使用）~~（**2026-09-14 按附录 H.1b 订正**：文档 0 命中但源码在位且引擎自用，可用、只是未文档化）；Dialogue History 机制在 history.html，新版 `screen history()` 示例代码在 changelog.html；`quick_menu` / `file_slots` 两个 screen 名在本地文档集无记载，故未列入 L1 清单。
+- 已知边界：~~`config.overlay_functions` 在本地文档集中不存在（勿使用）~~（**2026-09-14 按附录 H.1b 订正**：文档 0 命中但源码在位且引擎自用，可用、只是未文档化）；Dialogue History 机制在 history.html，新版 `screen history()` 示例代码在 changelog.html；`quick_menu` / `file_slots` 两个 screen 名在本地文档集无记载，故未列入 L1 清单（8.6.2 文档 117 页仍 0 命中；二者定义在 `gui/game/screens.rpy:238/601`，属 GUI 模板代码）。
 - **2026-09-12 本轮增补（L1–L7 索引 + 附录 A–H 明细 104 条）**：方法不同于一开始的文档集核验——本轮以**脚本机器回读 + 逐条语义复核**双通道：只读脚本 `_map-fill-anchorcheck.ps1` 从调研报自动抽取全部锚点 token（132 个 SDK + 64 个 DOC，避免手抄错），逐个取回真实行内容 + 最近 `def`/`class` 签名 + docstring 首行；另用五轮定向探针做文档页反向索引（8.5.3 的 113 页全量去标签）、全 SDK `register_command("` 计数、负向词大小写不敏感专项复搜、关键签名逐个取 docstring。**三态裁决**：CONFIRMED / 行号偏移（改真实行号）/ 语义错或不存在（改写或退附录 H）。SDK 锚点 125 HIT / 1 MISS（确为空行）/ 5 NA（原文未给行号，已补）；DOC 锚点 60 页在位 / 4 页名不成立。**本轮不跑引擎实测**，故观感/开销/跨端限制/组合可行性一律标 ❓。详见 `（未公开的内部台账）` 与同目录存证脚本。
 
 ---
@@ -209,7 +209,7 @@
 - `Movie` 的 **`group=`**（与 `renpy.music` 通道组联动，一起暂停/停止）+ `movie_stop`/`movie_start`/`movie_start_fullscreen` + `config.main_menu_stop_channels` —— 回主菜单是否停 MV 音轨可控；全屏 MV 一条 API。[SDK:renpy/display/video.py:50,61,85]、[SDK:renpy/common/00start.rpy:76]
 - ⚠️ `Placeholder(base=None, full=False, flip=None, text=None)` + `guess_base`:92（按 image tag 猜性别并缓存到 `persistent._placeholder_gender`:109）—— 素材没到位也能跑完整演出：缺图自动换成带名字的灰模，且**仅 `config.developer` 生效**（:106），不会污染正式版；素材在 `common/_placeholder/boy.png`、`girl.png`。[SDK:renpy/common/00placeholder.rpy:24,37,92,106,109]、[DOC:changelog.html]、[DOC:displayables.html]
 - ⚠️ `config.automatic_images` + `automatic_images_strip` / `automatic_images_minimum_components=2` —— 扫 `game/` 下 .png/.jpg 按 `' '`/`'/'`/`'_'` 拆名自动 `renpy.image()`，零成本“图片命名即定义”。**但需知道三件事**：① 它住在 `00obsolete.rpy`，该文件 L22 官方自述“defines variables and functions that are **obsolete** in modern version of Ren'Py”；② 默认值 `None`（关闭）；③ 8.6.2 文档 117 页复核零命中 → **可用但不是官方推荐的现行做法**。[SDK:renpy/common/00obsolete.rpy:22,66,69,72,77,120,121]
-- LayeredImage 的属性布尔表达式：`When`:140 / `WhenOr`:159 / `WhenAnd`:177 / `WhenNot`:195 / `WhenAttribute`:212 + `Layer`:232 / `Attribute`:309 / `Condition`:395 / `ConditionGroup`:482 / `Always`:518 / `LayeredImage`:562 / `LayeredImageProxy`:1534 + `image_format` 模板化命名（`format_function`:50）+ 官方 lint 集成（`lint_layeredimage`:1482）—— `When(WhenNot("angry"), WhenOr("smile","blush"))` 这种组合条件决定“何时露哪层”，正是 L2 layeredimage 空缺的官方答案。⚠️ **`When` 家族四个名字 8.6.2 文档 117 页复核零命中**（只有 `image_format` 在 layeredimage.html 有据）。[SDK:renpy/common/00layeredimage_ren.py:50,140,159,177,195,212,232,309,395,482,518,562,1482,1534]、[DOC:layeredimage.html]
+- LayeredImage 的属性布尔表达式：`When`:140 / `WhenOr`:159 / `WhenAnd`:177 / `WhenNot`:195 / `WhenAttribute`:212 + `Layer`:232 / `Attribute`:309 / `Condition`:395 / `ConditionGroup`:482 / `Always`:518 / `LayeredImage`:562 / `LayeredImageProxy`:1534 + `image_format` 模板化命名（`format_function`:50）+ 官方 lint 集成（`lint_layeredimage`:1482）—— `When(WhenNot("angry"), WhenOr("smile","blush"))` 这种组合条件决定“何时露哪层”，正是 L2 layeredimage 空缺的官方答案。⚠️ **`When` 家族四个名字 8.6.2 文档 117 页复核零命中**（只有 `image_format` 在 layeredimage.html 有据）；`When` 本身是英文常用词，裸词命中不可作判据。[SDK:renpy/common/00layeredimage_ren.py:50,140,159,177,195,212,232,309,395,482,518,562,1482,1534]、[DOC:layeredimage.html]
 - `MouseDisplayable` —— 把当前鼠标指针/其周围画面作为一个 displayable，用于检视器、录屏、“把手也画进画面”的 meta 演出；官方还允许 cursor 为 `None`。[SDK:renpy/common/00mousedisplayable.rpy:24]、[DOC:mouse.html]
 - `Camera()` displayable（可作为 `show`/`add` 对象的 3D 镜头）+ `renpy.set_physical_size()` —— 角色展示台/转盘/相机抖动的官方三件套（`camera:` 语句已常见，`Camera()` 作为对象则少人知）。[SDK:renpy/display/transform.py:35]、[SDK:renpy/exports/displayexports.py:1133]、[DOC:3dstage.html]、[DOC:other.html]
 
@@ -290,22 +290,22 @@
 
 ### 附录 H · 勘误、不存在的名字黑名单、存疑清单（不计入 104 条）
 
-#### H.1a 不存在的名字黑名单（8.5.3 源码与 113 页文档均零命中，四通道＋阳性对照复核确认；制式见 CONVENTIONS §7-4）
+#### H.1a 不存在的名字黑名单（8.5.3 首次复核：源码与 113 页文档均零命中；8.6.2 按 py 172 / rpy 136 / doc 117 四通道重扫仍成立，阳性对照全过；制式见 CONVENTIONS §7-4）
 
-- `Flash` displayable —— 不存在；“闪光”实为**转场** `define flash = Fade(0.1, 0.0, 0.5, color="#fff")`（`transition.py:240`）与 tutorial 的 `flashbulb`。注意小写 `flash` 存在、大写 `Flash` 类不存在。
+- `Flash` displayable —— 不存在；“闪光”是 Fade 的官方写法示例（Fade docstring 的 `transition.py:240`；可在自己的游戏里 `define flash = Fade(0.1, 0.0, 0.5, color="#fff")`），tutorial 的 `flashbulb` 也是示例工程内定义；SDK 运行时/公共脚本没有名为 `flash` 的内置转场，更无大写 `Flash` 类。
 - `Pixelate` —— 不存在，实名 **`Pixellate`**（`transition.py:267`，文档 transitions.html L89）。
 - `MotionBlur` —— 不存在；模糊靠 `blur` transform property + `renpy.blur` shader。
 - `ThinkingBubble` —— 不存在；气泡对话的官方实现是 `BubbleCharacter`。
-- `ImageGrid` —— 不存在。
+- `ImageGrid`（含 `im.ImageGrid`）/ `im.SpriteSheet` —— 不存在（8.6.2 四通道三名字均 0/0/0/0）。
 - `Matrix4` —— 不存在为公开名（全 SDK 仅命中 `glUniformMatrix4fv` 这一 GL 函数名字符串）；矩阵类型实名 `Matrix`（收 4/9/16 个数）。
-- `config.text_surrogate_escapes` —— 本版本不存在（源码与文档 0 命中）；只有 Python 层的 `surrogateescape` 编解码用法。若后续版本引入需回填。
-- `config.replaced_text_tags` —— **本轮新发现**：调研报列出此名，但源码与 8.5.3 文档 113 页均 0 命中→ 8.5.3 不存在（8.6.2 文档 117 页复核：config.replaced_text_tags 仍 0 命中）；自定义标签只靠 `config.custom_text_tags` + `config.self_closing_custom_text_tags`（后者实测在 `config.py:643`）。
-- `common/_shader/*.glsl` 目录与任何 `.glsl`/`.vert`/`.frag` 文件 —— 全 SDK 不存在（`<RenPySDK>\rapt\` 下的 `.frag`/`.vert` 属 Android/SDL 侧，不算 Ren'Py shader）；内置 GLSL 以字符串形式全部在 `_shaders.rpym`。
-- `common/_sprites.rpy` —— 不存在；Sprite/SpriteManager 实现在 `renpy/display/particle.py`，文档页是 `sprites.html`。
-- `renpy.interact` —— 不存在，实名 `ui.interact()`（本轮沿用旧版结论，未改）。
+- `config.text_surrogate_escapes` —— 8.6.2 四通道 0 命中（py/rpy/doc/ci，裸名亦 0）；只有 Python 层的 `surrogateescape` 编解码用法。若后续版本引入需回填。
+- `config.replaced_text_tags` —— **本轮新发现**：调研报列出此名，但源码与 8.5.3 文档 113 页均 0 命中→ 8.5.3 不存在（8.6.2 四通道 py/rpy/doc/ci、裸名亦 0，仍 0 命中）；自定义标签只靠 `config.custom_text_tags` + `config.self_closing_custom_text_tags`（后者实测在 `config.py:643`）。
+- `common/_shader/*.glsl` 目录与任何 `.glsl`/`.vert`/`.frag` 文件 —— Ren'Py 引擎/公共脚本/工具目录经文件系统通道直查不存在，也无 `common/_shader/` 目录；完整 SDK 的 `<RenPySDK>\rapt\` 全树确有 2 个 `.frag` + 2 个 `.vert`（android-35/36 各 1+1）（Android/SDL 平台资源，不算 Ren'Py shader）；内置 GLSL 以字符串形式全部在 `_shaders.rpym`。
+- `common/_sprites.rpy` —— 不存在（8.6.2 文件系统通道直查仍无此文件）；Sprite/SpriteManager 实现在 `renpy/display/particle.py`，文档页是 `sprites.html`。
+- `renpy.interact` —— 不存在（8.6.2 四通道 0 命中），实名 `ui.interact()`。
 - `config.save_name_callback` —— 不存在（含剥前缀的 `save_name_callback`，py/rpy/doc 三作 0）；真身是 `config.save_json_callbacks`（列表）。[SDK:renpy/config.py:549]（B4 核查批 2026-09-14 并入）
-- `FileExists`（screen 函数/文件动作语义） —— 不存在；8.6.2 文档 117 页复核唯一命中是 `[DOC:reserved.html]` 里的 Python 内置异常 `FileExistsError`，勿混；存档判空用 `FileLoadable`/`FileUsedSlots` + `renpy.can_load`；官方两份索引页的 `File*` 家族 21 个成员无此名。[DOC:py-function-class-index.html]、[DOC:genindex.html]（B4 批并入）
-- `FileSlotInfo` —— 不存在；真身是 `FileJson(name, key=None, empty=…, missing=…)` [SDK:renpy/common/00action_file.rpy:279] + `renpy.slot_json()` [SDK:renpy/loadsave.py:656] + `renpy.get_save_data()` [SDK:renpy/loadsave.py:737]。（B4 批并入）
+- `FileExists`（screen 函数/文件动作语义） —— 不存在；8.6.2 四通道：py 0 / rpy 0 / doc 仅 `[DOC:reserved.html]` 的 Python 内置异常 `FileExistsError` 1 处 / ci 同，勿混；存档判空用 `FileLoadable`/`FileUsedSlots` + `renpy.can_load`；官方两份索引页的 `File*` 家族 21 个成员无此名。[DOC:py-function-class-index.html]、[DOC:genindex.html]（B4 批并入）
+- `FileSlotInfo` —— 不存在（8.6.2 四通道 0/0/0/0）；真身是 `FileJson(name, key=None, empty=…, missing=…)` [SDK:renpy/common/00action_file.rpy:279] + `renpy.slot_json()` [SDK:renpy/loadsave.py:656] + `renpy.get_save_data()` [SDK:renpy/loadsave.py:737]。（B4 批并入）
 - `renpy.atl.compile` —— **模块级**不存在；模块级只有 `compile_all()` [SDK:renpy/atl.py:305]，`compile` 只作为 ATL 类方法存在（[SDK:renpy/atl.py:650] 等 13 处）；裸子串搜 `renpy.atl.compile` 会得 3 处 `compile_all`/`compile_queue` 假阳性。[SDK:renpy/atl.py:682] 是 `self.atl.compile(...)` 方法调用，勿误读为模块函数。（B4 批并入）
 
 > 详表与检索陷阱见 `techniques/qa--臆造API名黑名单-写config或renpy前先在SDK-grep.md`，本处不重复列表。
@@ -343,7 +343,7 @@
 - `TextShader` 与 `config.custom_text_tags` 组合用于角色口癖特效——两个入口都有证据，组合可行性未测。
 - 译文块内拆行与 `pass` 删原文行的具体写法（F7）——只核到页归属（translation.html），未钉到可复现语句形态。
 - `project.json` 的 `renpy_launcher` 键（E25）——**✅静态核实（2026-09-15 S 路）**：键确实存在，[SDK:renpy/launcher/game/project.rpy:110,112,181]（`data['renpy_launcher']` 与 `get_renpy_launcher()`），launcher 的 [SDK:renpy/launcher/game/front_page.rpy:176-190] 用其 `open_directory`/`edit_file` 子键；文档侧在 [DOC:developer_tools.html]（两通道 + 阳性对照：`project.json` 在文档集 2 命中）。
-- `updater.json` 的具体制作细节（E16）——`update --simulate` 已核到命令与旗标；该文件名已从“updater.html 零命中”升级为**全本地语料四通道零命中**（2026-09-15 S 路：`.py`（renpy+launcher）0 / `.rpy`（common+gui+launcher）0 / 8.5.3 文档 113 页 0，含大小写不敏感复核；阳性对照：文档里 `UPDATER` 不敏感 **299** 命中 ⇒ 通道有灵敏度）。制作细节在本地**无一手依据**，需上游 / 网络（已移交 N 路）。
+- `updater.json` 的具体制作细节（E16）——`update --simulate` 已核到命令与旗标；该文件名已从“updater.html 零命中”升级为**全本地语料四通道零命中**（2026-09-15 S 路读数；8.6.2 复核 py 172 / rpy 136 / doc 117 / ci 仍 0；文件系统通道直查全 SDK 无此文件）：`.py`（renpy+launcher）0 / `.rpy`（common+gui+launcher）0 / 8.5.3 文档 113 页 0，含大小写不敏感复核；阳性对照：文档里 `UPDATER` 不敏感 **299** 命中 ⇒ 通道有灵敏度）。制作细节在本地**无一手依据**，需上游 / 网络（已移交 N 路）。
 - 以官方免费素材起步的**许可边界**：`_roundrect`/`_outline`/`_theme_*`/`blindstile.png` 等受 Ren'Py 自身许可覆盖，但本项目“版权零搬运”红线更严——**只登记名字与路径，一律不往仓库或沙盒复制任何图片本体**。
 
 ### 附录 I · B4 核查批口径补正（2026-09-14，一手锚点已核，不计入 104 条）
@@ -353,7 +353,7 @@
 #### I.1 透明视频：遮罩通道口径（红通道是一手事实，movie.html 对此沉默）
 
 - Movie 遮罩**只采样遮罩片的红通道**：桌面 [SDK:renpy/display/module.py:199-212]（`alpha_munge` docstring 原话 "This samples the red channel from src"，:208 `red = byte_offset(src)[0]`）、调用侧 [SDK:renpy/display/video.py:202-205]；Web [SDK:renpy/common/_shaders.rpym:225-227]（8.6.2 改 GLSL 300 后为 :225 `float l__mask = texture(tex1, v_tex_coord).r;`、:227 `fragment_color = vec4(texture(tex0, v_tex_coord).rgb * l__mask, l__mask);`，仍是只取红通道；挂载点 [SDK:renpy/display/video.py:255] `rv.add_shader("renpy.alpha_mask")`）⇒ **桌面与 Web 跨平台一致取红**。✅一手
-- `[DOC:movie.html]` 全篇对 "red channel" **三通道判据 0 命中**（大小写敏感／不敏感／词边界），该页 mask 口径只有 "white being full opacity and black being full transparency" ⇒ **写透明视频以 `alpha_munge` 实现为准，不得照 movie.html 的黑/白口径写彩色遮罩**。缺口范围限定：指 movie.html 与两份 changelog 的沉默，**不是“官方文档全无此说法”**。
+- `[DOC:movie.html]` 全篇对 "red channel" **三通道判据 0 命中**（大小写敏感／不敏感／词边界），该页 mask 口径只有 "white being full opacity and black being full transparency" ⇒ **写透明视频以 `alpha_munge` 实现为准，不得照 movie.html 的黑/白口径写彩色遮罩**。缺口范围限定：指 8.5.3 时 movie.html 与两份 changelog 的沉默；8.6.2 复核 movie.html 仍 0 命中，changelog.html 新增 1 处词边界 `red channel`（讲 `renpy.red_to_alpha` shader，非 movie mask），**不是“官方文档全无此说法”**。
 - 官方现成红通道句在另两页，可直接引用：`[DOC:im.html]`（"It replaces the alpha channel of `base` with the red channel of `mask`."）与 `[DOC:displayables.html]`（"…`im.AlphaMask()`, which uses the mask's red channel."）。⚠️ 实名是 **`im.AlphaMask`**，`im.alpha_mask` 不存在（py/rpy/doc 三通道 0）。
 - 精确判词：**非灰度遮罩（R≠G≠B，或把数据放在 A/G/B 上的遮罩）会错；纯灰度 R=G=B 时取红＝取亮度**，movie.html 的黑/白口径在灰度情形不算错、只是不全。工程口径：做遮罩一律用**纯灰度（R=G=B）**蒙版，不要指望 alpha 通道。
 - 引擎内两套 mask 通道口径勿混引：`AlphaMask()` displayable 与 `renpy.mask` shader 取 `mask.a`（[SDK:renpy/common/_shaders.rpym:230-245]）；movie mask 与 `im.AlphaMask`/`renpy.alpha_mask` shader 取 `mask.r`（[SDK:renpy/common/_shaders.rpym:216-228]）。

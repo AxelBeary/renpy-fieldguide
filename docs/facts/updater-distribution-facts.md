@@ -8,7 +8,7 @@
 > **标注口径**：并行期禁启引擎（契约 §三.1）⇒ 源码静态读数记 ✅，"运行时会/不会"级断言一律 ⚠️/❓。
 > **分工**：`techniques/save--内容补丁装没装用文件是否参与编译表达-init三档建位覆盖对账-build-archive-classify出独立封包.md` 管"封包与本地存在性表达"；
 > 本卡管"更新器眼里的安装态 + 传输与落盘机制"。两卡不重叠，交叉引用在 §六。
-> **2026-12 复核**：本卡锚点/行号已按本机 SDK **8.6.2** 全量重标（`00updater.rpy` 现 1410 行；zsync 通道与 `RPU_UPDATE` 已移除）；保留的 8.5.3 措辞均为历史读数。
+> **2026-12 复核**：本卡锚点/行号已按本机 SDK **8.6.2** 全量重标（`00updater.rpy` 现 1410 行；引擎运行时 zsync 通道与 `RPU_UPDATE` 已移除；launcher 的构建工具仍保留旧 zsync 构建格式）；保留的 8.5.3 措辞均为历史读数。
 
 ## 〇、八条一页结论
 
@@ -118,7 +118,7 @@ rpy 层要点（全部一手回读）：
 - `fetch_files_rpu()` [SDK:renpy/common/00updater.rpy:408]：取 file list 后 `hashlib.sha256(resp.content).hexdigest() != updates[module]["rpu_digest"]` ⇒ `File list digest does not match.` [SDK:renpy/common/00updater.rpy:423]
   ⇒ **段表本身另有一层摘要**（防止签名过的 json 与实际 file list 不配对）。
 - `check_versions()` [SDK:renpy/common/00updater.rpy:890]：先处理 `add`（DLC），再对 current_state ∩ updates 做版本等值判定。
-- 通道选择（8.6.2）：`add_dlc_state()` 只认 RPU——`has_rpu = "rpu_url" in self.updates[name]`，非 rpu 直接 `raise UpdateError("The update source does not support RPU updates.")`；旧 8.5.3 的 zsync 通道与 `RPU_UPDATE` 环境变量已随 zsync 整体移除，`prefer_rpu` 入参仍保留但文档自标 "No longer used, but kept for backwards compatibility" [SDK:renpy/common/00updater.rpy:876]–[SDK:renpy/common/00updater.rpy:888]、[SDK:renpy/common/00updater.rpy:1081-1082]。
+- 通道选择（8.6.2）：`add_dlc_state()` 只认 RPU——`has_rpu = "rpu_url" in self.updates[name]`，非 rpu 直接 `raise UpdateError("The update source does not support RPU updates.")`；旧 8.5.3 的 zsync 通道与 `RPU_UPDATE` 环境变量已随运行时 zsync 整体移除（launcher 构建工具仍保留旧 zsync 构建格式），`prefer_rpu` 入参仍保留但文档自标 "No longer used, but kept for backwards compatibility" [SDK:renpy/common/00updater.rpy:876]–[SDK:renpy/common/00updater.rpy:888]、[SDK:renpy/common/00updater.rpy:1081-1082]。
 - 可行性闸门：`can_update()` ⇒ `not renpy.mobile` 之外还要求 rsa 可用且能取到已装包 [SDK:renpy/common/00updater.rpy:1007]；文档口径"更新目录被删了就完全不可能" [DOC:updater.html]。
 - 频率闸：`UpdateVersion(url, check_interval=3600*6, simulate=None, **kwargs)`——**每 URL 每会话最多联系一次**，且不短于 6 小时；未联系时返回上次缓存值 [SDK:renpy/common/00updater.rpy:1149]，与 [DOC:updater.html] 一致。
 - 游戏内命令入口 `update_command()` [SDK:renpy/common/00updater.rpy:1191]；下载型 API `start_game_download(url, **kwargs)` [SDK:renpy/common/00updater.rpy:1240] / `continue_game_download(screen="downloader")` [SDK:renpy/common/00updater.rpy:1270]。
@@ -143,7 +143,7 @@ rpy 层要点（全部一手回读）：
 | 真名 | 出处 | 作用 |
 |---|---|---|
 | `RENPY_FORCE_UPDATE` | [SDK:renpy/common/00updater.rpy:162] | 构造期把 `force` 顶成 True ⇒ 版本相同也重打一遍（修复型更新） |
-| ~~`RPU_UPDATE`~~ | —（8.6.2 已移除） | 仅 8.5.3 的 `add_dlc_state` 用它强制优先 rpu；8.6.2 已无 zsync 通道，现行 `renpy/` 源码 0 命中 |
+| ~~`RPU_UPDATE`~~ | —（8.6.2 已移除） | 仅 8.5.3 的 `add_dlc_state` 用它强制优先 rpu；8.6.2 运行时已无 zsync 通道（launcher 构建端仍保留旧格式，[DOC:incompatible.html] 称 8.7 才移除创建能力），现行 `renpy/` 源码大小写敏感 0 命中（大小写不敏感 2 处为 `rpu_update()` 方法名 [SDK:renpy/common/00updater.rpy:371,462]） |
 | `RENPY_TEST_MONKEYPATCH` | [SDK:renpy/common/00updater.rpy:870] | 指向本地文件，内容被 `exec`（**测试用 RCE 口**） |
 | `RENPY_UPDATE_SIMULATE` | [SDK:launcher/game/updater.rpy:26] | launcher 自更新 UI 试装：`None`/`"available"`/`"not-available"`/`"error"`；源码注释原文要求 **release 必须为 None** |
 | `RENPY_CHANNELS_URL` | [SDK:launcher/game/updater.rpy:30] | 覆盖 SDK 渠道清单（默认官方 channels.json） |

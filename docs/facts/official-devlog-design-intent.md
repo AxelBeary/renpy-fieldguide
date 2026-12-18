@@ -57,7 +57,7 @@
 
 **本机 SDK 核实**（先证再写，契约 §九.2）：
 
-- 开关真名 `config.defer_tl_scripts`，**默认 False** `[SDK:renpy/config.py:1495]` ✅一手源码；注释原文 "Should loading of tl scripts be deferred?"。**派工单点名的 `defer_translations` 这个名字本机零命中**（`[SDK:renpy/config.py]` 内无此名）——按 §九.2 记为"查无此名，真名是 `defer_tl_scripts`"，不硬编。
+- 开关真名 `config.defer_tl_scripts`，**默认 False** `[SDK:renpy/config.py:1495]` ✅一手源码；注释原文 "Should loading of tl scripts be deferred?"。**派工单点名的 `defer_translations` 在 8.6.2 四通道（py/rpy/doc/ci，含裸名）0 命中**（`[SDK:renpy/config.py]` 内无此名）——按 §九.2 记为"查无此名，真名是 `defer_tl_scripts`"，不硬编。
 - 官方 doc 有专节 `translation.html#deferred-translation-loading`（本机 `<RenPySDK>\doc`）✅一手。
 
 **与本仓对照**：
